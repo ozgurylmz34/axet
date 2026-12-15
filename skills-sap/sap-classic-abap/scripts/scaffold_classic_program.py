@@ -9,9 +9,10 @@ Kaynak ekip araç setindeki aynı adlı script'in aXet'e uyarlanmış kopyası. 
   • ALV için ortak sınıf önerisi kaldırıldı (template-first; references/alv-report.md §1).
   • Sonda CLI yazma sırası METİN olarak yazdırılır; script hiçbir SAP çağrısı yapmaz, CLI'yi çalıştırmaz.
   • Müşteri ad alanı kararı foundation `ad_politikasi`'ndan (Z226): Z/Y ya da projede `sap-project.json` →
-    `customer_namespaces` ile bildirilmiş `/<NS>/` (+ proje kökünde `.conn_adt`; proje = env `AXET_SAP_PROJECT_DIR`
-    ya da çalışma dizini). Namespace'li programda gövde namespace'i taşır: `/NSPC/SD001_P_X` → include
-    `/NSPC/SD001_I_X_T01`; yerel dosya adı abapGit biçimidir (`#nspc#sd001_p_x.prog.abap`; `/` yol parçası olamaz).
+    `customer_namespaces` ile bildirilmiş `/<NS>/` (proje = env `AXET_SAP_PROJECT_DIR` ya da çalışma dizini; Z257:
+    `.conn_adt` gerekmez, bağlantısız projede de bildirim yeterli). Namespace'li programda gövde namespace'i taşır:
+    `/NSPC/SD001_P_X` → include `/NSPC/SD001_I_X_T01`; yerel dosya adı abapGit biçimidir
+    (`#nspc#sd001_p_x.prog.abap`; `/` yol parçası olamaz).
     ⚠ SINIR: uzunluk sınırları (26 / 30) namespace DAHİL sayılır; SAP'nin namespace'li program adı sınırı ÖLÇÜLMEDİ.
 
 Kullanım:
@@ -271,7 +272,8 @@ def main() -> int:
             # `ad_politikasi`). Git Bash `/` ile başlayan argümanı tırnaklı olsa da yol sanıp çevirir
             # (`/NS/PROG` → `C:/Program Files/Git/NS/PROG`; kaynak ekipte ölçüldü).
             print("NOT: namespace'li program adı (/<NS>/…) yalnız projede sap-project.json → customer_namespaces ile "
-                  "bildirilmişse (+ proje kökünde .conn_adt) kabul edilir; ad bir sürücü yolu gibi görünüyorsa Git Bash "
+                  "bildirilmişse kabul edilir (komut proje kökünden koşulur); ad bir sürücü yolu gibi görünüyorsa "
+                  "Git Bash "
                   "dönüştürmüş olabilir — komutun önüne MSYS_NO_PATHCONV=1 koy.", file=sys.stderr)
         # K-O① (2026-09-18): bu red sessizce aşılmıştı (ad desenine uymayan dosya elle yazıldı)
         print("HATIRLATMA: bu reddi aşmak için dosyaları elle yazma, deseni ya da `.rules.md`'yi "

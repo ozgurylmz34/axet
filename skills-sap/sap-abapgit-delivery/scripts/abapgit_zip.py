@@ -171,7 +171,8 @@ def object_name(info: dict) -> str:
 
 def customer_object(info: dict, project_dir: str | None = None, policy=None) -> tuple[bool, str]:
     """(müşteri adı mı, red ayrıntısı). Karar `ad_politikasi.musteri_adi_mi` (Z/Y · kilit nesnesi EZ/EY · projede
-    `sap-project.json` → `customer_namespaces` ile bildirilmiş `/<NS>/`, proje kökünde `.conn_adt` şartıyla).
+    `sap-project.json` → `customer_namespaces` ile bildirilmiş `/<NS>/`; Z257: `.conn_adt` gerekmez, proje kökü =
+    `project_dir`).
     Namespace'in İLK HARFİNE bakılmaz: bildirilmemiş `/ZNS/` RED, bildirilmiş `/NSPC/` kabul.
     ASCII dışı ad, büyük harfe ÇEVRİLMEDEN reddedilir: `.upper()` başka bir ASCII ada dönüştürür (`ß`→`SS`, `ﬁ`→`FI`,
     `ſ`→`S`, `ı`→`I`) ve dönüşmüş ad politikadan geçerdi; SAP nesne adı A-Z 0-9 _ (ve `/<NS>/`) taşır."""

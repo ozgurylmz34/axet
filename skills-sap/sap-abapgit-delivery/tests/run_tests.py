@@ -236,16 +236,30 @@ class RuleTests(Base):
         self.assertEqual(self.denied_objects(msgs), {"/ZNS/CL_X"}, msgs)
         self.assertTrue(all("bildirilmemiş" in m for m in msgs), msgs)
 
-    def test_namespace_without_connection_file_is_denied(self):
-        """Fail-closed: `.conn_adt` yokken liste hangi bağlantıya ait belirsiz → namespace kabulü KAPALI (Z/Y etkilenmez).
-        Çevrimdışı (bağlantısız) projede namespace desteği bu sürümde YOK."""
+    def test_namespace_without_connection_file_declaration_suffices(self):
+        """Z257 (kullanıcı kararı 2026-12-15 "bildirim yeterli"): bağlantısız (`.conn_adt` yok) projede
+        `sap-project.json` bildirimi yeterli → bildirilmiş `/NSPC/` KABUL; bildirilmemiş `/ZNS/` (Z229) RED."""
         self.declare_namespaces("/NSPC/", conn=False)
         self.write("src/#nspc#cl_x.clas.abap", ABAP_OK)
         self.write("src/#nspc#cl_x.clas.xml", CLAS_XML.format(name="/NSPC/CL_X", lang="T", descript="x"))
+        self.write("src/#zns#cl_x.clas.abap", ABAP_OK)
+        self.write("src/#zns#cl_x.clas.xml", CLAS_XML.format(name="/ZNS/CL_X", lang="T", descript="x"))
         self.write("src/zcl_demo.clas.abap", ABAP_OK + "* değişti\n")
+        self.assertFalse((self.project / ".conn_adt").exists())
+        msgs = self.a_fail_messages("src/#nspc#cl_x.clas.abap", "src/#zns#cl_x.clas.abap", "src/zcl_demo.clas.abap")
+        self.assertEqual(self.denied_objects(msgs), {"/ZNS/CL_X"}, msgs)
+        self.assertTrue(all("bildirilmemiş" in m for m in msgs), msgs)
+
+    def test_namespace_without_connection_file_and_declaration_is_denied(self):
+        """Z257 kontrol grubu: bağlantısız + bildirim YOK → namespace RED (davranış değişmedi); Z/Y etkilenmez."""
+        (self.project / "sap-project.json").write_text(json.dumps({"master_language": "TR"}), encoding="utf-8")
+        self.write("src/#nspc#cl_x.clas.abap", ABAP_OK)
+        self.write("src/#nspc#cl_x.clas.xml", CLAS_XML.format(name="/NSPC/CL_X", lang="T", descript="x"))
+        self.write("src/zcl_demo.clas.abap", ABAP_OK + "* değişti\n")
+        self.assertFalse((self.project / ".conn_adt").exists())
         msgs = self.a_fail_messages("src/#nspc#cl_x.clas.abap", "src/zcl_demo.clas.abap")
         self.assertEqual(self.denied_objects(msgs), {"/NSPC/CL_X"}, msgs)
-        self.assertTrue(all(".conn_adt" in m for m in msgs), msgs)
+        self.assertTrue(all("bildirilmemiş" in m for m in msgs), msgs)
 
     def test_namespace_body_must_be_valid(self):
         """Bildirilmiş namespace'te de gövde A-Z 0-9 _ olmalı (`musteri_adi_mi`)."""
