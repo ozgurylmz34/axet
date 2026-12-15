@@ -130,7 +130,7 @@ Satır örnekleri: `ortak-kutuphane.md` §7. Kontrol: `doc-checklist.md` DOC-FS-
    FS yazılırken her kaynak maddesi ve her görsel iz tablosunda bir kimliğe, `BİLGİ`'ye ya da gerekçeli
    `KAPSAM-DIŞI`'na bağlanır ve `kaynak_paketi.py iz` PASS olmadan FS incelemeye gitmez.
 2. **Eksik veri → dur ve sor.** İstenen süreç girdide yoksa ya da çok zayıfsa uydurma içerikle doldurulmaz; eksik açıkça
-   söylenir. Sorular araştırmayla bilgilendirilmiş, **tek seferde, seçenekli ve önerili** sorulur (`ask_user`).
+   söylenir. Sorular araştırmayla bilgilendirilmiş, **seçenekli ve önerili** sorulur (`ask_user`; biçim çekirdek §3: bağımsızlar bir arada, bağımlılar sırayla).
 3. **Taslak modu:** kullanıcı eksik bilgiye rağmen "taslak" isterse boşluklar makul varsayımla doldurulur ve her biri etiketlenir.
 4. **Standart SAP objesi uydurulmaz:** girdide olmayan tablo, işlem kodu, BAdI, API, IDoc, CDS adı FS'e yazılmaz.
 5. **Etiketler ve yerleri:**
