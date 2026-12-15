@@ -33,11 +33,11 @@ izlenmez.
 
 **Kesintiden sonra sürme (429, ağ kesintisi, oturum kapandı; kullanıcı "devam et" dedi):** adım 0'dan
 sonra **0b**'yi koş ve akışı onun söylediği adımdan sür. Bu turda tamamlanmış bir adımı yeniden koşma,
-yapılmış seçimi kullanıcıya yeniden sorma. Kanıt `.axet-guncelleme/` dosyalarının zamanıdır: bir adımın
-dosyası bu turun `hazirla.json`'undan sonra yazıldıysa o adım bu turda bitmiştir (dosyalar turlar
+yapılmış seçimi kullanıcıya yeniden sorma. Kanıt `.axet-guncelleme/` dosyalarının içine yazılan zamandır: bir
+adımın dosyası bu turun `hazirla.json`'undan sonra yazıldıysa o adım bu turda bitmiştir (dosyalar turlar
 arasında silinmez, "dosya var" yetmez). `hazirla` yanlışlıkla yeniden koşulsa da tur kapanmamışsa
-(RAPOR.md yazılmamış) ve 24 saatten yeniyse bu turun geri dönüş etiketini yeniden kullanır, yeni etiket
-atmaz ve motorun yarım yazdığı dosyaları commit'lemez. Kullanıcının elle değiştirdiği dosya varsa (içeriği
+(kapanış mührü — `uygulanan.json` — bu turda yazılmamış; FAIL veren kapanış turu kapatmaz) ve 24
+saatten yeniyse bu turun geri dönüş etiketini yeniden kullanır, yeni etiket atmaz ve motorun yarım yazdığı dosyaları commit'lemez. Kullanıcının elle değiştirdiği dosya varsa (içeriği
 motorun yazdığı içerik değilse) anlık commit ve yeni etiket atılır.
 
 | # | Adım | Komut | Beklenen | FAIL'de |

@@ -436,7 +436,7 @@ class Klon:
             ana = ana.parent
 
 
-def yayin_durumu(git_rc, etiket: str) -> str:
+def yayin_durumu(git_rc, etiket: str, icerilen: set[str] | None = None) -> str:
     """Bir yayının klonda İÇERİLİP içerilmediği — TEK KAYNAK (K-F, 2026-09-18).
 
     `git_rc(*args) -> int` çağıranın git koşucusudur (motor `Klon.git`, `session_brief` kendi
@@ -447,7 +447,13 @@ def yayin_durumu(git_rc, etiket: str) -> str:
     Neden ortak: `session_brief` ata testini YAPMIYORDU ⇒ yayını zaten içeren taze klonda
     "1 güncelleme kalemi bekliyor" satırı `%guncelle` sonrasında bile KALICI kalıyordu
     (motor o yayını plana hiç almadığı için kalem hiçbir zaman `uygulandi` olmuyordu).
+    `icerilen` (Z224, isteğe bağlı): çağıranın TEK çağrıyla okuduğu `git tag --merged HEAD` kümesi —
+    aynı ölçüt (etiket HEAD'in atası), toplu biçimde. Kümede olan etiket "icerildi"dir; olmayan
+    (ya da küme verilmemişse her etiket) aşağıdaki tek-tek ölçüme gider. Küme yalnız "icerildi"
+    cevabını kısaltır, "bekliyor"/"cozulemedi" ayrımı her zaman burada yapılır.
     """
+    if icerilen is not None and etiket and etiket in icerilen:
+        return "icerildi"
     if not etiket or git_rc("rev-parse", "--verify", "--quiet", f"{etiket}^{{commit}}") != 0:
         return "cozulemedi"
     if git_rc("merge-base", "--is-ancestor", etiket, "HEAD") == 0:
@@ -923,14 +929,13 @@ def bekleyen_kalemler(b: Baglam) -> Bekleyen:
     yeniden_onerilen = s.yeniden_onerilen
     # Z224: HEAD'in içerdiği etiketler TEK çağrıyla (eskiden yayın başına `rev-parse` +
     # `merge-base`; 31 yayında 62 süreç ve bu ölçüm onkontrol/hazirla/plan'da üç kez koşar).
-    # Yalnız "içerildi" cevabı kısaltılır: listede olmayan etiket eski tek-tek ölçüme gider
-    # (çözülemedi/bekliyor ayrımı orada kalır). Komut başarısızsa küme boş ⇒ eski yol.
+    # Küme `yayin_durumu`'na verilir (ata testi TEK KAYNAK kalır): yalnız "içerildi" cevabı
+    # kısalır, listede olmayan etiket eski tek-tek ölçüme gider. Komut başarısızsa küme boş ⇒ eski yol.
     m = k.git("tag", "--merged", "HEAD")
     icerilen = set(m.stdout.split()) if m.returncode == 0 else set()
     for yayin in b.yayinlar.get("yayinlar", []):
         etiket = yayin["etiket"]
-        durum_y = ("icerildi" if etiket in icerilen
-                   else yayin_durumu(lambda *a: k.git(*a).returncode, etiket))
+        durum_y = yayin_durumu(lambda *a: k.git(*a).returncode, etiket, icerilen)
         if durum_y == "cozulemedi":
             # Etiket çözülemiyorsa bu yayının İÇERİLİP içerilmediği de ÖLÇÜLEMEZ ⇒ bekleyen say.
             cozulemeyen.append(etiket)
@@ -3512,24 +3517,27 @@ def _motorun_yazdigi_mi(klon: Klon, yol: str, kayitlar: dict, bas: datetime.date
 def _tur_kapanmis_mi(klon: Klon) -> str | None:
     """Bu klondaki son tur (`hazirla.json`) artık SÜRDÜRÜLEMEZ mi — nedeni, ya da None (açık tur).
 
-    `hazirla` (etiketi yeniden kullanma) ve `devam` (kaldığın adım) AYNI ölçütü kullanır: mühür
-    (`uygulanan.json`) ya da RAPOR.md `hazirla.json`'dan sonra yazıldıysa tur kapanmıştır;
-    `DEVAM_AZAMI_SAAT`'ten eski yarım tur da sürdürülmez (plan bayatlamış olabilir)."""
+    `hazirla` (etiketi yeniden kullanma) ve `devam` (kaldığın adım) AYNI ölçütü kullanır.
+    Kapanış ölçütü YALNIZ mühürdür: `uygulanan.json`'da içerik `zaman`ı turun başlangıcından (`hazirla.json`
+    İÇERİĞİNDEKİ `zaman`) yeni bir kalem kaydı. Gerçek kapanışta (kod 0/3) mühür her zaman yazılır; kod 1'de
+    (KAPANMADI) yazılmaz ve tur SÜRER. RAPOR.md kapanış SAYILMAZ: kod 1'de de yazılır — onu sayınca
+    `hazirla` motorun yarım yazımlarını anlık commit'e alıp yeni etiket atıyor, `geri-al` yarım güncellemeyi
+    geri almıyordu (bağımsız inceleme tur 2, F2). Dosya zamanı (mtime) KULLANILMAZ: içerik aynıyken
+    `utime` kararı ters çeviriyordu (tur 2, F3). `DEVAM_AZAMI_SAAT`'ten eski yarım tur da sürdürülmez."""
     d = klon.durum_dizini
-    hazirla_dosya = d / "hazirla.json"
-    if not hazirla_dosya.is_file():
+    h = _oku(d / "hazirla.json", None)
+    if not isinstance(h, dict):
         return "hazirla.json yok"
-    bas = hazirla_dosya.stat().st_mtime
+    bas = _an(h.get("zaman"))
+    if bas is None:
+        return "hazirla.json zamanı okunamadı"
     uygulanan = _oku(d / "uygulanan.json", {}) or {}
     kalemler = uygulanan.get("kalemler") if isinstance(uygulanan, dict) else None
     for m in (kalemler or {}).values():
         an = _an(m.get("zaman")) if isinstance(m, dict) else None
-        if an is not None and an.timestamp() >= bas:
+        if an is not None and an >= bas:
             return "kapandi"
-    rapor = d / "RAPOR.md"
-    if rapor.is_file() and rapor.stat().st_mtime >= bas:
-        return "kapandi"
-    yas_saat = (time.time() - bas) / 3600
+    yas_saat = (datetime.datetime.now(datetime.timezone.utc) - bas).total_seconds() / 3600
     if yas_saat > DEVAM_AZAMI_SAAT:
         return f"bayat:{yas_saat:.0f}"
     return None
@@ -3541,8 +3549,9 @@ DEVAM_AZAMI_SAAT = 24   # bundan eski yarım tur "kaldığın yer" sayılmaz: pl
 def komut_devam(klon: Klon, args) -> int:
     """Z225: kesintiden (429, oturum kapanması) sonra akışın KALDIĞI adım — salt okur.
 
-    Kanıt `.axet-guncelleme/` dosyalarının zamanıdır: her adımın dosyası bu turun `hazirla.json`'undan
-    SONRA yazıldıysa o adım bu turda tamamlanmıştır. Dosyalar turlar arasında silinmez; bu yüzden
+    Kanıt `.axet-guncelleme/` dosyalarının İÇERİKTEKİ zamanıdır (`zaman`, plan.json'da `uretim`; dosya
+    zamanı değil): her adımın dosyası bu turun `hazirla.json` zamanından SONRA yazıldıysa o adım bu turda
+    tamamlanmıştır. Tur kapanmışsa (mühür) ya da bayatsa `_tur_kapanmis_mi` baştan başlatır. Dosyalar turlar arasında silinmez; bu yüzden
     "dosya var" değil "bu turda yazıldı" sorulur. Son satır makinece okunur:
     `SIRADAKİ: <adım no> — <komut>` (GUNCELLE.md akış tablosunun numaraları).
     """
@@ -3558,8 +3567,10 @@ def komut_devam(klon: Klon, args) -> int:
     if not isinstance(h, dict) or not hazirla_dosya.is_file():
         return _bitir("2", "guncelle.py onkontrol", "bu klonda yarım tur yok (hazirla.json yok)")
     etiket = h.get("etiket")
-    bas = hazirla_dosya.stat().st_mtime
-    yas_saat = (time.time() - bas) / 3600
+    bas_an = _an(h.get("zaman"))
+    bas = bas_an.timestamp() if bas_an is not None else float("inf")
+    yas_saat = ((datetime.datetime.now(datetime.timezone.utc) - bas_an).total_seconds() / 3600
+                if bas_an is not None else float("inf"))
     kapanis = _tur_kapanmis_mi(klon)
     if kapanis == "kapandi":
         return _bitir("2", "guncelle.py onkontrol",
@@ -3573,8 +3584,11 @@ def komut_devam(klon: Klon, args) -> int:
                       f"baştan başla; `hazirla` yeni bir geri dönüş noktası atar")
 
     def _bu_tur(ad: str) -> bool:
-        y = d / ad
-        return y.is_file() and y.stat().st_mtime >= bas
+        # İçerik zamanı (`zaman`; plan.json'da `uretim`) — dosya zamanı DEĞİL (tur 2, F3: `utime` kararı
+        # çeviriyordu). Zamanı okunamayan dosya bu turun SAYILMAZ (adım yeniden koşulur, güvenli taraf).
+        v = _oku(d / ad, None)
+        an = _an(v.get("zaman") or v.get("uretim")) if isinstance(v, dict) else None
+        return an is not None and an.timestamp() >= bas
 
     print(f"  tur: {etiket} ({yas_saat * 60:.0f} dk önce başladı)")
     print("  adım 3 hazirla: TAMAM — yeniden KOŞMA")

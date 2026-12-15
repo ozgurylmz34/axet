@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import argparse
 import contextlib
+import datetime
 import io
 import json
 import os
@@ -791,6 +792,43 @@ class Z224GitSurecButcesiTest(GuncelleTemel):
         self.assertLessEqual(s.get("check-attr", 0), 1, s)
 
 
+class Z224YayinDurumuTekKaynakTest(GeciciTest):
+    """Z224 toplu etiket okuması (`git tag --merged HEAD`) ata testini motorda İKİNCİ bir yoldan hesaplamamalı:
+    küme `yayin_durumu`'na girdi olarak verilir ve sonuç kümesiz çağrıyla AYNI olmalı (TEK KAYNAK, K-F)."""
+
+    @classmethod
+    def setUpClass(cls):
+        sys.path.insert(0, str(AXET_HOME / "scripts"))
+        import guncelle  # noqa: PLC0415
+        cls.g = guncelle
+
+    def test_kumeli_ve_kumesiz_ayni_sonuc(self):
+        d = self.tmp / "depo"
+        d.mkdir()
+        self.git(d, "init", "-q", "-b", "main")
+        for ad in ("a", "b"):
+            (d / ad).write_text(ad, encoding="utf-8")
+            self.git(d, "add", ad)
+            self.git(d, "commit", "-q", "-m", ad)
+            self.git(d, "tag", f"v-{ad}")
+        self.git(d, "checkout", "-q", "-b", "yan", "v-a")
+        (d / "c").write_text("c", encoding="utf-8")
+        self.git(d, "add", "c")
+        self.git(d, "commit", "-q", "-m", "c")
+        self.git(d, "tag", "v-yan")
+        self.git(d, "checkout", "-q", "main")
+
+        def rc(*a):
+            return subprocess.run(["git", "-C", str(d), *a], capture_output=True, env=self.env).returncode
+
+        icerilen = set(self.git(d, "tag", "--merged", "HEAD").stdout.split())
+        beklenen = {"v-a": "icerildi", "v-b": "icerildi", "v-yan": "bekliyor", "v-yok": "cozulemedi"}
+        for etiket, sonuc in beklenen.items():
+            self.assertEqual(self.g.yayin_durumu(rc, etiket), sonuc, etiket)
+            self.assertEqual(self.g.yayin_durumu(rc, etiket, icerilen), sonuc, f"{etiket} (kümeli)")
+            self.assertEqual(self.g.yayin_durumu(rc, etiket, set()), sonuc, f"{etiket} (boş küme)")
+
+
 class Z225KesintidenSurmeTest(GuncelleTemel):
     """Z225 (2026-12-15): 429/kesintiden sonra "devam et" akışı baştan almasın.
 
@@ -881,10 +919,81 @@ class Z225KesintidenSurmeTest(GuncelleTemel):
         self.assertEqual(self.f.calistir("hazirla").returncode, 0)
         self.assertEqual(self._siradaki(), "4")
 
+    def _muhur_yaz(self) -> None:
+        """Gerçek kapanışın (kod 0/3) bıraktığı iz: `uygulanan.json`'a bu turun zamanlı kalem mührü."""
+        yol = self.f.durum_dizini() / "uygulanan.json"
+        u = json.loads(yol.read_text(encoding="utf-8")) if yol.is_file() else {"surum": 1, "kalemler": {}}
+        u.setdefault("kalemler", {})["0.0.0-99"] = {
+            "etiket": "v-test", "durum": "uygulandi",
+            "zaman": datetime.datetime.now().astimezone().isoformat(timespec="seconds")}
+        yol.write_text(json.dumps(u, ensure_ascii=False), encoding="utf-8")
+
     def test_devam_kapanmis_turda_bastan_baslatir(self):
         self._ilk_yarisi()
-        (self.f.durum_dizini() / "RAPOR.md").write_text("# rapor\n", encoding="utf-8")
+        time.sleep(1.1)   # mühür zamanı hazırla zamanından SONRA olsun (saniye çözünürlüğü)
+        self._muhur_yaz()
         self.assertEqual(self._siradaki(), "2")
+
+    def test_tur2_F2_RAPOR_md_tek_basina_kapanis_SAYILMAZ(self):
+        """Bağımsız inceleme tur 2 F2: RAPOR.md kod 1'de (KAPANMADI) da yazılır ⇒ kapanış ölçütü değildir."""
+        self._ilk_yarisi()
+        (self.f.durum_dizini() / "RAPOR.md").write_text("# rapor\n## KAPANMADI — eksikler\n", encoding="utf-8")
+        self.assertNotEqual(self._siradaki(), "2")
+
+    def test_tur2_F2_FAIL_veren_kapanistan_sonra_tur_SURER(self):
+        """`kapanis` rc 1 (mühür yok) ⇒ `hazirla` bu turun etiketini yeniden kullanır, motorun yarım yazımlarını
+        commit'lemez; `devam` turu kapanmış SAYMAZ (eskiden "SIRADAKİ: 2" + yeni etiket ⇒ `geri-al` yarım
+        güncellemeyi geri almıyordu)."""
+        self._ilk_yarisi()
+        self.assertEqual(self.f.calistir("olc", "--asama", "once").returncode, 0)
+        self.f.calistir("uygula", "--otomatik")
+        r = self.f.calistir("kapanis")
+        self.assertEqual(r.returncode, 1, self.cikti(r))
+        self.assertTrue((self.f.durum_dizini() / "RAPOR.md").is_file(), "fixture kurgusu: kod 1'de de RAPOR var")
+        self.assertNotEqual(self._siradaki(), "2")
+        etiketler, head = self._etiketler(), self._head()
+        time.sleep(1.1)
+        r = self.f.calistir("hazirla")
+        self.assertEqual(r.returncode, 0, self.cikti(r))
+        self.assertIn("zaten atılmış", r.stdout)
+        self.assertEqual(self._etiketler(), etiketler)
+        self.assertEqual(self._head(), head, "yarım güncelleme anlık commit'e alınmamalı")
+
+    def test_tur2_F3_dosya_zamani_karari_degistirmez(self):
+        """Bağımsız inceleme tur 2 F3: karar `hazirla.json` İÇERİĞİNDEKİ zamandan; içerik aynı, dosya zamanı
+        25 saat geri ⇒ tur hâlâ açık, etiket yeniden kullanılır."""
+        self._ilk_yarisi()
+        hj = self.f.durum_dizini() / "hazirla.json"
+        eski = time.time() - 25 * 3600
+        os.utime(hj, (eski, eski))
+        self.assertEqual(self._siradaki(), "6")
+        etiketler = self._etiketler()
+        time.sleep(1.1)
+        r = self.f.calistir("hazirla")
+        self.assertEqual(r.returncode, 0, self.cikti(r))
+        self.assertIn("zaten atılmış", r.stdout)
+        self.assertEqual(self._etiketler(), etiketler)
+
+    def test_O1_yazim_disi_durumdaki_kayit_hash_tutsa_da_kullanicinin_sayilir(self):
+        """Bağımsız inceleme tur 2 Ö1: durum süzgeci tek başına sabitlenir — disk = `beklenen_sha` ama kayıt
+        `bekliyor` (motor YAZMAMIŞ) ⇒ dosya kullanıcınındır, anlık commit + yeni etiket."""
+        self._ilk_yarisi()
+        self.assertEqual(self.f.calistir("olc", "--asama", "once").returncode, 0)
+        self.f.calistir("uygula", "--otomatik")
+        yol = self.f.durum_dizini() / "durum.json"
+        dur = json.loads(yol.read_text(encoding="utf-8"))
+        aday = sorted(y for y, x in dur["dosyalar"].items()
+                      if x.get("durum") == "dogrulandi" and x.get("beklenen_sha")
+                      and (x.get("hedef_yol") or y) == y and (self.f.tuketici / y).is_file())
+        self.assertTrue(aday, "fixture kurgusu: doğrulanmış yazım yok")
+        dur["dosyalar"][aday[0]]["durum"] = "bekliyor"
+        yol.write_text(json.dumps(dur, ensure_ascii=False), encoding="utf-8")
+        etiketler = self._etiketler()
+        time.sleep(1.1)
+        r = self.f.calistir("hazirla")
+        self.assertEqual(r.returncode, 0, self.cikti(r))
+        self.assertNotIn("zaten atılmış", r.stdout)
+        self.assertEqual(len(self._etiketler()), len(etiketler) + 1)
 
     def _hazirla_json(self) -> dict:
         return json.loads((self.f.durum_dizini() / "hazirla.json").read_text(encoding="utf-8"))
@@ -894,7 +1003,8 @@ class Z225KesintidenSurmeTest(GuncelleTemel):
         o etiketi "bu turda atılmış" sayıp `hazirla.json` yazmıyordu, `devam` da "KAPANMIŞ" diyordu."""
         self._ilk_yarisi()
         eski = self._hazirla_json()
-        (self.f.durum_dizini() / "RAPOR.md").write_text("# rapor\n", encoding="utf-8")   # tur kapandı
+        time.sleep(1.1)
+        self._muhur_yaz()   # tur commit'siz kapandı (mühür yazıldı, HEAD etikette kaldı)
         self.assertEqual(self._head(), self.git(self.f.tuketici, "rev-parse",
                                                 f"refs/tags/{eski['etiket']}^{{commit}}").stdout.strip(),
                          "fixture kurgusu: HEAD eski etikette olmalı")
@@ -908,12 +1018,13 @@ class Z225KesintidenSurmeTest(GuncelleTemel):
         self.assertEqual(self._siradaki(), "4")
 
     def test_F2_bayat_yarim_turdan_sonra_hazirla_yeni_etiket_atar(self):
-        """`devam`ın 24 saat sınırı `hazirla`nın yeniden kullanımında da geçerli."""
+        """`devam`ın 24 saat sınırı `hazirla`nın yeniden kullanımında da geçerli (İÇERİK zamanıyla)."""
         self._ilk_yarisi()
-        eski = self._hazirla_json()["etiket"]
-        hj = self.f.durum_dizini() / "hazirla.json"
-        eskizaman = time.time() - (25 * 3600)
-        os.utime(hj, (eskizaman, eskizaman))
+        h = self._hazirla_json()
+        eski = h["etiket"]
+        h["zaman"] = (datetime.datetime.now().astimezone()
+                      - datetime.timedelta(hours=25)).isoformat(timespec="seconds")
+        (self.f.durum_dizini() / "hazirla.json").write_text(json.dumps(h), encoding="utf-8")
         time.sleep(1.1)
         r = self.f.calistir("hazirla")
         self.assertEqual(r.returncode, 0, self.cikti(r))
