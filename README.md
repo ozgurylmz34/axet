@@ -149,13 +149,18 @@ kapanış `KAPANDI — test borcu var: %testler` der ve `doctor` borç sürdük�
 ## Günlük kullanım
 - **Her yeni aXet oturumunu `%basla` ile aç.** Model oturum özetini (`scripts/session_brief.py`) taze çalıştırır,
   kimlik satırını ve özeti yazar (dal ve değişiklikler, template güncelliği, doctor uyarıları, SAP profili, aktif
-  paketin son kaydı, iş listesi, devir notları), sonra hangi işle devam edileceğini sorar. Açılış kendiliğinden
+  paketin son kaydı, iş listesi, devir notları). Ardından **önceki gün sonunun izini** (push'lanmamış dal ya da commit,
+  birleşmemiş dal, hiç commit'lenmemiş iş listesi) raporun ilk maddesi yapar, açık işleri üç kovada (bizde · bekleyen ·
+  tetik) gösterir, tek bir sonraki adım önerir, kısa bir kapanış tablosu yazar ve sen seçene kadar işe başlamaz.
+  Oturum ortasında `%basla` ("nerede kaldık") özeti taze koşup raporu yeniler. Açılış kendiliğinden
   tetiklenmez: aXet'te hook yok ve model, ilk mesaj bir emir ya da başka bir `%skill` olunca açılışı atlayabiliyor
   (ölçüldü). Özet `.axet-code/acilis-brief.md`'ye de yazılır (git'e girmez) ve her oturumda bağlama girer; `%basla`
   ile açmadığın oturumda model en fazla bu son özeti üretim saatiyle görür
 - `%yeni-proje` — yeni projeyi sorarak kur
 - `%gun-sonu` — kaldığın yeri yaz (SESSION_NOTES, iş listesi, devir notu), çalışma dalını commit + push et
-  (projenin uzak deposu yoksa push yapılmaz)
+  (projenin uzak deposu yoksa push yapılmaz). Prosedürdür: adım atlanmaz (gereksiz adım `gerekmedi — <neden>`), iş
+  listesindeki her kalem için karar verilir ve **önce → sonra tablosu** gösterilir, geçici dosyalar commit'e alınmaz,
+  gün **kapanış tablosuyla** biter
 - İş listesi: `.axet-code/memory/project_is-listesi.md` (açık maddenin tek yeri)
 - `%recall` — işe başlarken ekip/proje hafızası ve skill'lerde ilgili kayıtları ara
 - `%skill-audit` — dışarıdan skill/script almadan ya da tanımadığın projede çalışmadan önce inceleme
