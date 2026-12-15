@@ -253,8 +253,16 @@ def main() -> int:
     ap.add_argument("--force", action="store_true", help="Var olan dosyaların üzerine yaz")
     args = ap.parse_args()
 
-    prog = args.program.strip().upper()
-    onek, govde_koku, ad_parcasi, red = program_adi_coz(prog)
+    ham = args.program.strip()
+    prog = ham.upper()
+    if not ham.isascii():
+        # Büyük harfe çevirme ASCII dışı harfi başka bir ASCII ada dönüştürür (`ß`→`SS`, `ﬁ`→`FI`, `ſ`→`S`, `ı`→`I`)
+        # ve dönüşmüş ad desenden geçerdi ⇒ denetim ÇEVRİLMEDEN önceki ada uygulanır.
+        onek, govde_koku, ad_parcasi, red = None, None, None, (
+            f" · adda ASCII dışı karakter var ({ham!r}); büyük harfe çevrilince başka bir ada dönüşür — SAP adı "
+            "A-Z 0-9 _ (ve /<NS>/) taşır")
+    else:
+        onek, govde_koku, ad_parcasi, red = program_adi_coz(prog)
     if red is not None:
         print("[HATA] Ad deseni <GÖVDE>_P_<AD> ya da <GÖVDE>_R_<AD> olmalı; önek Z/Y ya da projede bildirilmiş /<NS>/ "
               "(sap-dev → references/naming.md §3-§4.1)." + red, file=sys.stderr)

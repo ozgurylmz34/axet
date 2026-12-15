@@ -253,6 +253,21 @@ class RuleTests(Base):
         self.write("src/#nspc#cl-x.clas.xml", CLAS_XML.format(name="/NSPC/CL-X", lang="T", descript="x"))
         self.assertEqual(self.denied_objects(self.a_fail_messages("src/#nspc#cl-x.clas.xml")), {"/NSPC/CL-X"})
 
+    def test_non_ascii_name_denied_before_upper(self):
+        """F2: `.upper()` ASCII dışı harfi başka bir ASCII ada çevirir (`ß`→`SS`, `ﬁ`→`FI`, `ſ`→`S`, `ı`→`I`); ad
+        büyütülmeden önce denetlenir ⇒ RED. KONTROL GRUBU: ASCII Z/Y ve bildirilmiş `#nspc#` adı aynen KABUL."""
+        self.declare_namespaces("/NSPC/")
+        dort = ["src/zcl_\u00df.clas.abap", "src/zcl_\ufb01x.clas.abap", "src/#n\u017fpc#cl_x.clas.abap",
+                "src/zcl_\u0131x.clas.abap"]
+        kontrol = ["src/zcl_ascii.clas.abap", "src/#nspc#cl_x.clas.abap"]
+        for rel in dort + kontrol:
+            self.write(rel, ABAP_OK + "* değişti\n")
+        _, data, _, _ = self.check("--files", *dort, *kontrol)
+        reddedilen = {f["file"] for f in data["findings"] if f["code"] == "ADR_0005_A"}
+        self.assertEqual(reddedilen, set(dort), data["findings"])
+        mesaj = [f["message"] for f in data["findings"] if f["code"] == "ADR_0005_A"]
+        self.assertTrue(all("ASCII dışı" in m for m in mesaj), mesaj)
+
     def test_policy_unavailable_namespace_fail_closed(self):
         """Foundation yoksa (kopya betik): Z/Y yerel desenle sürer, namespace'li nesne RED."""
         fake = self.d / "kopya_ns" / "skills-sap" / "sap-abapgit-delivery" / "scripts" / "abapgit_zip.py"

@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import shutil
 import sys
 from pathlib import Path
 
@@ -87,6 +88,39 @@ class ScaffoldNamespaceTest(GeciciTest):
             r = self.calistir(SCAFFOLD, prog, "--title", "Deneme", "--out", str(out), cwd=d)
             self.assertEqual(r.returncode, 2, prog + " " + self.cikti(r))
             self.assertFalse(out.exists() and any(out.iterdir()), prog)
+
+    def test_scaffold_ascii_disi_ad_buyutulmeden_reddedilir(self):
+        """F2: `.upper()` ASCII dışı harfi başka bir ASCII ada çevirir (`ß`→`SS`, `ﬁ`→`FI`, `ſ`→`S`, `ı`→`I`); denetim
+        büyütmeden önceki ada uygulanır ⇒ rc 2, dosya YOK. KONTROL GRUBU: ASCII Z ve bildirilmiş /NSPC/ adı KABUL."""
+        d = self._proje()
+        sonuc = {}
+        for i, prog in enumerate(["ZSD001_P_\u00df", "ZSD001_P_\ufb01X", "/N\u017fPC/SD001_P_X", "zsd001_p_\u0131x"]):
+            out = self.tmp / f"out_a{i}"
+            r = self.calistir(SCAFFOLD, prog, "--title", "Deneme", "--out", str(out), cwd=d)
+            sonuc[prog] = (r.returncode, "ASCII dışı" in r.stderr, out.exists() and any(out.iterdir()))
+        self.assertEqual(sonuc, {k: (2, True, False) for k in sonuc})
+        for i, prog in enumerate(["ZSD001_P_ASCII", "/NSPC/SD001_P_ASCII"]):
+            r = self.calistir(SCAFFOLD, prog, "--title", "Deneme", "--out", str(self.tmp / f"out_k{i}"), cwd=d)
+            self.assertEqual(r.returncode, 0, prog + " " + self.cikti(r))
+
+    def test_scaffold_politika_yuklenemezse_namespace_red_zy_devam(self):
+        """Foundation yoksa (kopya betik): Z/Y eski yerel desenle sürer, namespace'li ad RED (fail-closed) — abapGit
+        `test_policy_unavailable_namespace_fail_closed` karşılığı."""
+        kopya = self.tmp / "kopya" / "skills-sap" / "sap-classic-abap" / "scripts" / SCAFFOLD.name
+        kopya.parent.mkdir(parents=True)
+        shutil.copy(SCAFFOLD, kopya)
+        d = self._proje()
+        out_ns = self.tmp / "out_pns"
+        r = self.calistir(kopya, "/NSPC/SD001_P_X", "--title", "Deneme", "--out", str(out_ns), cwd=d)
+        self.assertEqual(r.returncode, 2, self.cikti(r))
+        self.assertIn("ad politikası yüklenemedi", r.stderr)
+        self.assertFalse(out_ns.exists() and any(out_ns.iterdir()))
+        out_zy = self.tmp / "out_pzy"
+        r = self.calistir(kopya, "ZSD001_P_DENEME", "--title", "Deneme", "--out", str(out_zy), cwd=d)
+        self.assertEqual(r.returncode, 0, self.cikti(r))
+        self.assertEqual(sorted(p.name for p in out_zy.iterdir()),
+                         sorted(["ZSD001_P_DENEME.prog.abap", "ZSD001_I_DENEME_T01.prog.abap",
+                                 "ZSD001_I_DENEME_C01.prog.abap", "ZSD001_I_DENEME_F01.prog.abap"]))
 
     def test_scaffold_zy_hukmu_eski_desenle_ayni(self):
         """KONTROL GRUBU: politika yolunun Z/Y hükmü eski yerel desenle (AD_DESENI) aynı; yapılandırma OKUNMAZ."""
