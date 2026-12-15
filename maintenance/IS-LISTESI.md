@@ -37,7 +37,7 @@
 
 **Z260 ⬜ (YENİ 2026-12-15, kulvar G — P8'in kalanı):** P8 B3 (checklist testi, `skills-sap/sap-code-review/tests/test_checklists.py`) yapılmadı — dosya G kulvarının kapsamı dışındaydı.
 
-**Z261 ❓ (YENİ 2026-12-15, kulvar S — çekirdek Issue adayı, kullanıcı onayı):** kaynak çekirdek `playbook/adt-cds.md:475-476` namespace'li `sqlViewName` önek uzunluğu hesabında aritmetik hata (aXet'te 0.5.25-26 ile düzeltildi). Çekirdeğe Issue açılsın mı?
+**Z261 ✅ (2026-12-15, kullanıcı kararı "Issue aç" → DEV_CORE Issue #484) — önceki: ❓ (YENİ 2026-12-15, kulvar S — çekirdek Issue adayı, kullanıcı onayı):** kaynak çekirdek `playbook/adt-cds.md:475-476` namespace'li `sqlViewName` önek uzunluğu hesabında aritmetik hata (aXet'te 0.5.25-26 ile düzeltildi). Çekirdeğe Issue açılsın mı? **KAPANIŞ 2026-12-15:** çekirdeğe Issue #484 açıldı (satır referanslı, `len()` tablosu: `/NS/SD001_V_` 12 · `/ABC/SD001_V_` 13 · `/NSPC/SD001_V_` 14). Çekirdek düzeltmesi çekirdeğin kendi akışında; aXet tarafı 0.5.25-26 ile zaten doğru.
 
 **Z262 ⬜ (YENİ 2026-12-15, kulvar G inceleme tur 2 — sistemde kalan doğrulama, ÖLÇÜLMEDİ, önceden var):** `guncelle.py isaretle --karar yerel` kaydı `durum=dogrulandi` + `beklenen_sha` = o anki disk hash'iyle yazılıyor ⇒ hazırlıktan sonra kullanıcının aynı dosyada yaptığı düzenleme `_motorun_yazdigi_mi`'de "motorun" sayılabilir; `geri-al` `.yerel` kopyası almadan ezebilir. Kapanış: sonda (karar yerel → kullanıcı düzenler → `hazirla` / `geri-al`) ile ölç; doğrulanırsa `yerel` kararını ayrı durumla kaydet + test.
 
@@ -259,7 +259,7 @@
 
 **Z234 ⬜ (YENİ 2026-11-17, 1.5.1 ölçümü):** ajan fazlarında `gate: approve` `run` kipinde ölçülemez ("no interactive UI available"); TUI'de ölçülmedi. Kapanış: TUI'de `sap-gelistirme` benzeri iki fazlı ajanla tek ölçüm.
 
-**Z235 ⬜ (YENİ 2026-11-17, tur 8 D):** AX-TBL-APPROVAL-01 ↔ C-TBL-CRE-02 kontrol listesi maddeleri örtüşüyor; ikisi de bilerek KALDI (biri onay, biri yaratma). Kapanış: tek maddede birleştirme kararı (kullanıcı).
+**Z235 ✅ (2026-12-15, kullanıcı kararı "ayrı kalsın") — önceki: ⬜ (YENİ 2026-11-17, tur 8 D):** AX-TBL-APPROVAL-01 ↔ C-TBL-CRE-02 kontrol listesi maddeleri örtüşüyor; ikisi de bilerek KALDI (biri onay, biri yaratma). Kapanış: tek maddede birleştirme kararı (kullanıcı). **KAPANIŞ 2026-12-15:** iki madde ayrı kalır (biri onayı, biri yaratmanın doğruluğunu ölçer); birleştirme yapılmaz.
 
 **Z236 ⬜ yeniden tanımlandı 2026-11-19 (denetim: tespit tersti — şablon `templates/ui5-freestyle/app/package.json` satır 12-13'te `deploy` ve `deploy-test` betikleri VAR ve yalın `fiori deploy` çağırıyorlar; `ui5-deploy.yaml:1` yalın `fiori deploy`'u YASAK sayıyor, `deploy-and-local-run.md:233` `*npm run deploy*` için deny veriyor ⇒ asıl açık: betikler yasaklı yolu öneriyor. Kapanış: betikleri kaldır ya da `deploy_ui.py` çağrısına çevir + README; kullanıcı kararı) — *eski metin:* şablonun `package.json`'ında deploy betiği yok (kaynak `deploy` alınmadı — K5). Kapanış: `deploy_ui.py` ile çağrı biçimini şablon README'sine yaz ya da betik ekle.
 

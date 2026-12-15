@@ -4984,7 +4984,7 @@
       ],
       "party": null,
       "status": "kismi",
-      "note": "2026-12-15 v0.5.25: §0 ilkeler (sıra sabit, `gerekmedi — <neden>`, her adım kanıt) · §4 kalem başına karar + önce→sonra tablosu · §8 geçici dosya: commit'e alınmaz, `.tmp/`'ye taşıma önerisi, SİLME YOK · §9 kapanış tablosu (`✗` varken \"gün kapandı\" yok). ALINMAYAN: §1 çalışan ajan/bekçi (aXet alt görevi tek yanıtla döner) · §5 tohum terfi gözlemi, §6 recall/Issue/izin bekleme/`--wt-denetim` (Claude'a özgü, rule-coverage #17/#18c) · §7 PR→CI→merge gün sonunda (aXet kararı: birleştirme `%commit-pr`'de, ayrı onay — rule-coverage #18) · §8 `gecici_temizlik.py` + `permissions.ask` tek onaylı silme (araç alınmadı → aşağıda C3 öneri). Adım numaraları 1-10 korundu (maintenance belgeleri adım 4/7/8'e atıf veriyor)"
+      "note": "2026-12-15 v0.5.25: §0 ilkeler (sıra sabit, `gerekmedi — <neden>`, her adım kanıt) · §4 kalem başına karar + önce→sonra tablosu · §8 geçici dosya: commit'e alınmaz, `.tmp/`'ye taşıma önerisi, SİLME YOK · §9 kapanış tablosu (`✗` varken \"gün kapandı\" yok). ALINMAYAN: §1 çalışan ajan/bekçi (aXet alt görevi tek yanıtla döner) · §5 tohum terfi gözlemi, §6 recall/Issue/izin bekleme/`--wt-denetim` (Claude'a özgü, rule-coverage #17/#18c) · §7 PR→CI→merge gün sonunda (aXet kararı: birleştirme `%commit-pr`'de, ayrı onay — rule-coverage #18) · §8 `gecici_temizlik.py` + `permissions.ask` tek onaylı silme (araç alınmadı → aşağıda C3 öneri). Adım numaraları 1-10 korundu (maintenance belgeleri adım 4/7/8'e atıf veriyor) · 2026-12-15 v0.5.25 (Z259 C3): §8 geçici dosya SİLME artık alındı — `scripts/gecici_temizlik.py` + `%gun-sonu` adım 7 `ask_user` onayı (Sil · Bırak)."
     },
     {
       "source": "DEV_CORE",
@@ -5212,7 +5212,7 @@
       ],
       "party": 2,
       "status": "-",
-      "note": "Kalanlar: console (CLI basinda UTF-8 ile telafi), ddic_aktivasyon (populate 2026-09-14 tasindi ama modul yine alinmadi: satir basina adt_activate/composite; tetik: cok-objeli tek istek DDIC aktivasyonu ihtiyaci), drift_imzasi (aXet karsiligi yok), send_mail (konu disi). Yeni dosya gelirse dosya bazinda satir ac. · 2026-11-17 tur 8 (çekirdek dd9ba0f..c457161): YENİ ad_politikasi.py → lib/utils/ad_politikasi.py (tek ad politikası, customer_namespaces sap-project.json, fail-closed, url_segmenti, iki katmanlı gramer, #ns# dosya adı, OData/FUGR yardımcıları); project_config 27ae65e yaml '#' ALMA (JSON) · 2026-11-17 tur 8 (çekirdek dd9ba0f..c457161): A2: YENİ cds_metin.py → lib/utils/cds_metin.py (cds_kod_metni tek kaynak; sap_adt_lib yeniden dışa açar)"
+      "note": "Kalanlar: console (CLI basinda UTF-8 ile telafi), ddic_aktivasyon (populate 2026-09-14 tasindi ama modul yine alinmadi: satir basina adt_activate/composite; tetik: cok-objeli tek istek DDIC aktivasyonu ihtiyaci), drift_imzasi (aXet karsiligi yok), send_mail (konu disi). Yeni dosya gelirse dosya bazinda satir ac. · 2026-11-17 tur 8 (çekirdek dd9ba0f..c457161): YENİ ad_politikasi.py → lib/utils/ad_politikasi.py (tek ad politikası, customer_namespaces sap-project.json, fail-closed, url_segmenti, iki katmanlı gramer, #ns# dosya adı, OData/FUGR yardımcıları); project_config 27ae65e yaml '#' ALMA (JSON) · 2026-11-17 tur 8 (çekirdek dd9ba0f..c457161): A2: YENİ cds_metin.py → lib/utils/cds_metin.py (cds_kod_metni tek kaynak; sap_adt_lib yeniden dışa açar) · 2026-12-15 v0.5.25 (Z257, kullanıcı kararı): aXet sapması — çekirdekte namespace kabulü `.conn_adt` varlığını şart koşar, aXet'te `sap-project.json` `customer_namespaces` bildirimi yeterli (bağlantısız proje); SAP yazma kapısı .conn_adt'siz tier_not_writable kalır."
     },
     {
       "source": "DEV_CORE",
@@ -6499,6 +6499,20 @@
     },
     {
       "source": "DEV_CORE",
+      "pattern": "scripts/gecici_temizlik.py",
+      "decision": "uyarla",
+      "targets": [
+        "scripts/gecici_temizlik.py",
+        "tests/test_gecici_temizlik.py",
+        "skills/gun-sonu/SKILL.md",
+        "config/permissions.json"
+      ],
+      "party": 1,
+      "status": "tamam",
+      "note": "2026-12-15 v0.5.25 (Z259 C3, kullanıcı kararı): listele → plan → --sil yalnız son planı uygular (yeniden doğrulama, bağın içine girmez, çapa/ters bağ/KORU). Farklar: silme alanı yalnız .tmp/* (is/ düzeni yok) · çapa .axet-code/memory/project_is-listesi.md + project_devir-*.md · ters bağ yalnız proje kökü · ön koşula template klonu eklendi · izin ön koşulu: global config + proje .axet-code.json'da kazanan kural ask · onay %gun-sonu ask_user (aXet'te ask run kipinde sormadan onaylar; TUI ÖLÇÜLMEDİ)."
+    },
+    {
+      "source": "DEV_CORE",
       "pattern": "scripts/*",
       "decision": "alinmaz",
       "targets": [],
@@ -6959,7 +6973,7 @@
       ],
       "party": 1,
       "status": "kismi",
-      "note": "2026-09-25 tur 2: proje dosyasi cekirdek sablonundan yenilendi (4 salt-okur allow kalibi + dd deny bicimi) -> aXet'e ALINMAZ, aXet permissions.json'da allow kurali yok (DEV_CORE claude/settings.template.json notu). 2026-12-15 v0.5.25: PostToolUseFailure kancası (post_tool_failure — Claude'a özgü olay) ve `gecici_temizlik.py --sil` ask kuralları ALINMADI: aXet'te karşılık olay/araç yok (geçici dosya silme aracı IS-LISTESI önerisi)."
+      "note": "2026-09-25 tur 2: proje dosyasi cekirdek sablonundan yenilendi (4 salt-okur allow kalibi + dd deny bicimi) -> aXet'e ALINMAZ, aXet permissions.json'da allow kurali yok (DEV_CORE claude/settings.template.json notu). 2026-12-15 v0.5.25: PostToolUseFailure kancası (post_tool_failure — Claude'a özgü olay) ve `gecici_temizlik.py --sil` ask kuralları ALINMADI: aXet'te karşılık olay/araç yok (geçici dosya silme aracı IS-LISTESI önerisi). · 2026-12-15 v0.5.25 (Z259 C3): `gecici_temizlik.py --sil` ask kuralı UYARLANDI → config/permissions.json bash ask `*.py --sil*` · `*py\" --sil*` · `*py' --sil*` (ask her deny'dan kısa olmalı)."
     },
     {
       "source": "PROVA",
@@ -7161,7 +7175,7 @@
       ],
       "party": 1,
       "status": "tamam",
-      "note": "2026-12-15 v0.5.25: Adım 0 (ajan), 4 (tohum), 5 (gözlemler), 6 (merge), 7 (`gecici_temizlik --sil`) alınmadı — gerekçeler howto-gun-sonu satırında"
+      "note": "2026-12-15 v0.5.25: Adım 0 (ajan), 4 (tohum), 5 (gözlemler), 6 (merge), 7 (`gecici_temizlik --sil`) alınmadı — gerekçeler howto-gun-sonu satırında · 2026-12-15 v0.5.25 (Z259 C3): adım 7 (`gecici_temizlik --sil`) artık uyarlandı — `ask_user` onayıyla."
     },
     {
       "source": "DEV_CORE",
