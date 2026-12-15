@@ -137,6 +137,16 @@ blast-radius / risk. Kanıtsız ilerleme yok.
 - Durum güdümlü: "Belge bloklu iken sistem teslimat oluşturulmasına izin vermemeli."
 - Her zaman geçerli: "Rapor her satırda para birimini göstermeli."
 
+### 6.1 Revizyon ve geçişte atıl bırakma (kapanıştan önce)
+Bir revizyon, geçiş ya da dalga kapanırken (iş "bitti" denmeden önce) **atıl taraması** yapılır — yalnız bu değişikliğin
+bıraktıkları değil, tarama sırasında görülen önceki değişikliklerin artıkları da kapsamdadır (kullanıcı kuralı):
+- **FE:** kullanılmayan util, fragment, i18n anahtarı, CSS, mock/localService verisi, manifest route/model.
+- **BE:** `adt_where_used` ile tüketicisi kalmamış Z nesnesi, servis bağı olmayan SRVD/SRVB, varyant `ReportId` artığı.
+- **Uygulama:** tile/menü bağı kalmamış uygulama.
+"Kullanılmıyor" hükmü kanıtla verilir (dinamik referans da aranır: dize ile kurulan ad, `CREATE OBJECT (lv_name)`, yapılandırma
+tablosu); emin değilsen **ŞÜPHELİ** yaz. Silme listesi kullanıcıya sunulur — SAP nesnesi onaysız silinmez (silme yazma
+kapısından geçer).
+
 ## 7. Çıkışta öğrenileni kaydet
 Yeni ders/desen → `%remember` (projeye özel → `.axet-code/memory/`; her projede geçerli → ekip hafızasına öneri, commit/PR ile).
 Modüle özgü yeni tuzak → modül paketine satır önerisi. Döngü: girişte prior-art oku ↔ çıkışta yaz.

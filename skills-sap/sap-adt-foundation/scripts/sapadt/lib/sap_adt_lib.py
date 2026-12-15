@@ -4522,7 +4522,9 @@ class SAPADTClient:
         object_type = self._extract_object_type(object_url)
         parent_uri = self._extract_parent_uri(object_url)
 
-        # Build activation request for pre-audit (syntax check only)
+        # Build activation request (preauditRequested=true, but the server does NOT honour it as
+        # check-only: a clean inactive version IS ACTIVATED). Earlier comment said "syntax check
+        # only" -- that was WRONG (measured 2026-07-31, inactive 1->0).
         activation_body = f'''<?xml version="1.0" encoding="UTF-8"?>
 <adtcore:objectReferences xmlns:adtcore="http://www.sap.com/adt/core">
   <adtcore:objectReference adtcore:uri="{object_url}" adtcore:type="{object_type}" adtcore:name="{object_name}" adtcore:parentUri="{parent_uri}"/>
@@ -5542,8 +5544,9 @@ class SAPADTClient:
 
     # NOTE: The old syntax_check() method has been removed because the SAP ADT
     # source endpoint does not support POST for syntax checking (returns 405).
-    # Use syntax_check_via_activation() instead, which uses the activation
-    # endpoint in pre-audit mode to perform syntax checks.
+    # syntax_check_via_activation() uses the activation endpoint (preauditRequested=true);
+    # it is NOT check-only -- a clean inactive version is ACTIVATED (measured 2026-07-31).
+    # Read-only syntax check = checkruns endpoint (`adt_syntax_check` tool).
 
     def get_object_structure(self, object_url, version='active'):
         """Get object structure and metadata"""
