@@ -156,6 +156,14 @@ class PlanTest(_Gecici):
         self.assertEqual(["sil"], [e.tur for e in self.plan(sap=False)])
 
 
+def _klon_kimligi(kok: Path) -> Path:
+    """Sahte klon: varlığı kimlik dosyasıyla ölçülür (`<klon>/scripts/ajan_kurulum.py`, G2b F1)."""
+    (kok / "agents").mkdir(parents=True, exist_ok=True)
+    (kok / "scripts").mkdir(parents=True, exist_ok=True)
+    (kok / "scripts" / "ajan_kurulum.py").write_text("# sahte klon kimliği\n", encoding="utf-8")
+    return kok
+
+
 class Z239KlonSahiplikTest(_Gecici):
     """Z239 (2026-12-15): işaret kuran klonun yolunu taşır; BAŞKA (var olan) klonun ajanına bu klon dokunmaz —
     ne `--sap` ile yönlendirir ne `--no-sap`/`--uninstall`/emekli temizliğiyle siler. Kuran klon artık yoksa
@@ -164,7 +172,7 @@ class Z239KlonSahiplikTest(_Gecici):
     def setUp(self):
         super().setUp()
         self.baska = Path(self._td.name) / "baska-klon"
-        (self.baska / "agents").mkdir(parents=True)
+        _klon_kimligi(self.baska)
         self.hedef.mkdir()
 
     def _yerlestir(self, ad: str, klon: str | None) -> Path:
@@ -197,6 +205,17 @@ class Z239KlonSahiplikTest(_Gecici):
             plan = self.plan(**kw)
             self.assertEqual(sorted((e.tur, e.hedef.name) for e in plan),
                              [("baska_klon", "sap-deneme.md"), ("baska_klon", "sap-emekli.md")], kw)
+            satirlar = {e.hedef.name: e.satir() for e in plan}
+            if kw.get("kaldir") or not kw["sap"]:
+                # G2b F3: kaldırma bağlamında devir SİLMEDİR — ipucu `--kaldir --devral`
+                for s in satirlar.values():
+                    self.assertIn("--kaldir --devral", s, kw)
+                    self.assertIn("kaldırmak için", s, kw)
+            else:
+                self.assertNotIn("--kaldir", satirlar["sap-deneme.md"])
+                self.assertIn("bu klonu kullanacaksan", satirlar["sap-deneme.md"])
+                self.assertNotIn("--kaldir", satirlar["sap-emekli.md"])
+                self.assertIn("kaldırmak için", satirlar["sap-emekli.md"])
             ak.uygula(plan)
             self.assertTrue(yol.exists() and emekli.exists(), kw)
 
@@ -206,10 +225,113 @@ class Z239KlonSahiplikTest(_Gecici):
         plan = self.plan(sap=True)
         self.assertEqual([e.tur for e in plan], ["guncelle"])
         self.assertIn("kuran klon artık yok", plan[0].satir())
+        self.assertIn("bu klon devralıyor", plan[0].satir())
         self._yerlestir("sap-deneme.md", olu)
         plan = self.plan(sap=False)
         self.assertEqual([e.tur for e in plan], ["sil"])
         self.assertIn("kuran klon artık yok", plan[0].satir())
+        # G2b F3: silme notu devir demez
+        self.assertIn("sahipsiz ajan kaldırılıyor", plan[0].satir())
+        self.assertNotIn("devral", plan[0].satir())
+
+    def _sahiplik(self, klon: str) -> str:
+        return ak.sahiplik(self._yerlestir("sap-deneme.md", klon).read_text(encoding="utf-8"))
+
+    def test_bos_artik_dizin_klon_sayilmaz(self):
+        """G2b F1: silinemeyen boş worktree dizini (ya da yalnız `agents/` kalmış artık) klon değildir ⇒ sahipsiz;
+        kontrol grubu: aynı dizine kimlik dosyası konunca "baska"."""
+        artik = Path(self._td.name) / "artik-worktree"
+        (artik / "agents").mkdir(parents=True)
+        self.assertEqual(self._sahiplik(artik.as_posix()), "sahipsiz")
+        self.assertEqual([e.tur for e in self.plan(sap=False)], ["sil"])
+        _klon_kimligi(artik)
+        self.assertEqual(self._sahiplik(artik.as_posix()), "baska")
+
+    def test_varlik_olculemezse_baska(self):
+        """G2b: kimlik dosyasının `os.stat`'ı FileNotFoundError DIŞINDA bir OSError verirse (yetki, ağ) klon "yok"
+        sayılmaz — `Path.exists()` bunu yutup False döndürebilirdi (⇒ devir/silme)."""
+        olu = Path(self._td.name) / "silinmis-worktree"
+        gercek_stat = os.stat
+
+        def yetkisiz(yol, *a, **kw):
+            if str(yol).endswith("ajan_kurulum.py"):
+                raise PermissionError(13, "erişim engellendi", str(yol))
+            return gercek_stat(yol, *a, **kw)
+
+        with mock.patch.object(ak.os, "stat", side_effect=yetkisiz):
+            self.assertEqual(self._sahiplik(olu.as_posix()), "baska")
+            self.assertEqual([e.tur for e in self.plan(sap=False)], ["baska_klon"])
+        self.assertEqual(self._sahiplik(olu.as_posix()), "sahipsiz")  # kontrol grubu: yamasız "yok"
+
+    def test_varlik_Path_exists_yutsa_da_baska(self):
+        """G2b: `Path.exists()` her OSError'ı yutup False dönen biçime (`os.path.exists` gibi; daha yeni Python
+        sürümlerinde böyle — bu makinede yalnız 3.12 var, o sürüm ölçülmedi) geçse de sonuç değişmemeli: sahiplik
+        `Path.exists`'e değil açık `os.stat`'a dayanır. Yama o biçimi taklit eder."""
+        olu = Path(self._td.name) / "silinmis-worktree"
+        metin = self._yerlestir("sap-deneme.md", olu.as_posix()).read_text(encoding="utf-8")
+        gercek_stat = os.stat
+
+        def yetkisiz(yol, *a, **kw):
+            if str(yol).endswith("ajan_kurulum.py"):
+                raise PermissionError(13, "erişim engellendi", str(yol))
+            return gercek_stat(yol, *a, **kw)
+
+        with mock.patch.object(ak.os, "stat", side_effect=yetkisiz), \
+                mock.patch.object(ak.Path, "exists", lambda self, *a, **kw: os.path.exists(self)):
+            self.assertFalse((olu / "scripts" / "ajan_kurulum.py").exists())  # yamalı exists "yok" der
+            self.assertEqual(ak.sahiplik(metin), "baska")
+
+    def test_samefile_olculemezse_baska(self):
+        with mock.patch.object(ak.os.path, "samefile", side_effect=OSError(5, "ölçülemedi")):
+            self.assertEqual(self._sahiplik(self.baska.as_posix()), "baska")
+        self.assertEqual(self._sahiplik(self.baska.as_posix()), "baska")
+
+    def test_surucu_ya_da_paylasim_ulasilamazsa_baska(self):
+        """G2b: çıkarılmış disk / kopuk ağ paylaşımı da FileNotFoundError verir (ölçüldü Windows 3.12: `Q:\\`
+        winerror 3, `\\\\yok-host\\pay\\` winerror 53) ⇒ klonun kökü ulaşılamıyorsa "baska"; kök ulaşılabilirken
+        kimlik yoksa "sahipsiz" (kontrol grubu)."""
+        olu = Path(self._td.name) / "silinmis-worktree"
+        gercek_stat = os.stat
+        kok = olu.anchor
+
+        def kok_yok(yol, *a, **kw):
+            if str(yol) == kok:
+                raise FileNotFoundError(2, "sürücü yok", str(yol))
+            return gercek_stat(yol, *a, **kw)
+
+        with mock.patch.object(ak.os, "stat", side_effect=kok_yok):
+            self.assertEqual(self._sahiplik(olu.as_posix()), "baska")
+        self.assertEqual(self._sahiplik(olu.as_posix()), "sahipsiz")
+
+    @unittest.skipUnless(os.name == "nt", "sürücü harfi yalnız Windows")
+    def test_gercek_olmayan_surucu_baska(self):
+        bos = next((h for h in "QWJKZYXV" if not os.path.exists(f"{h}:\\")), None)
+        if bos is None:
+            self.skipTest("boş sürücü harfi yok")
+        self.assertEqual(self._sahiplik(f"{bos}:/axet"), "baska")
+
+    def test_goreli_yol_baska(self):
+        self.assertEqual(self._sahiplik("goreli/klon"), "baska")
+
+    def test_ayni_klona_baglanan_yol_bu(self):
+        """G2b F2: işaretteki yol bu klona çıkan bir bağ (Windows junction / POSIX symlink) ise metin farklı ama klon
+        aynıdır ⇒ "bu" (samefile dalı). Bu klon geçici bir sahte klondur — bağ gerçek depoya kurulmaz."""
+        gercek = _klon_kimligi(Path(self._td.name) / "gercek-klon")
+        bag = Path(self._td.name) / "bag-klon"
+        if os.name == "nt":
+            import _winapi
+            _winapi.CreateJunction(str(gercek), str(bag))
+        else:
+            os.symlink(gercek, bag, target_is_directory=True)
+        try:
+            with mock.patch.object(ak, "AXET_HOME", gercek):
+                self.assertEqual(self._sahiplik(bag.as_posix()), "bu")
+                self.assertEqual(self._sahiplik(self.baska.as_posix()), "baska")  # kontrol grubu
+        finally:
+            if os.name == "nt":
+                os.rmdir(bag)  # önce bağ (hedefe dokunmadan), sonra geçici ağaç
+            else:
+                os.unlink(bag)
 
     def test_eski_isaret_yolsuz_bugunku_davranis_ve_not(self):
         self._yerlestir("sap-deneme.md", None)
@@ -570,8 +692,7 @@ class DoctorAjanTest(unittest.TestCase):
         return [(s, m) for s, m in self.doctor.results if "ajan" in m]
 
     def test_Z239_baska_klonun_ajani_WARN_PASS_degil(self):
-        baska = Path(self._td.name) / "baska-klon"
-        baska.mkdir()
+        baska = _klon_kimligi(Path(self._td.name) / "baska-klon")
         ak.uygula(ak.planla(sap=True))
         (s, m), = self.durum(True)
         self.assertEqual("PASS", s, m)

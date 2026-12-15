@@ -56,7 +56,14 @@ ikinci bir klon (ya da worktree) varsa:
   temizliği de onları SİLMEZ. Ajan `BAŞKA KLONUN KURDUĞU AJAN (<yol>) — dokunulmadı` diye bildirilir; `doctor` WARN verir.
   Gerekçe: eskiden ajanlar sessizce worktree'ye yönleniyor, worktree silinince var olmayan yolu gösteriyordu.
   Atlamak kayıpsız ve geri alınabilir, ezmek değil.
-- Ajanları bilerek o klona taşımak için: `python scripts/ajan_kurulum.py --devral` (o klonda).
+- Ajanları bilerek o klona taşımak için: `python scripts/ajan_kurulum.py --devral` (o klonda); başka klonun ajanlarını
+  bu klondan kaldırmak için `python scripts/ajan_kurulum.py --kaldir --devral`. `install.py` `--devral` vermez.
 - İşaretteki klon artık yoksa (silinmiş worktree) ajan sahipsizdir: koşan klon onu devralır ya da kaldırır, satıra not düşer.
+  Klonun varlığı dizinle değil kimliğiyle ölçülür (`<klon>/scripts/ajan_kurulum.py`): silinemeyen boş bir worktree
+  dizini klon sayılmaz.
 - İşarette yol okunamıyorsa (eski ya da elle bozulmuş işaret) eski davranış sürer: koşan klonunki sayılır, not düşer.
-- Sınır: başka klonun yolu ulaşılamaz bir sürücüdeyse (çıkarılmış disk) o klon "yok" sayılır ve devralınır.
+- Klonun sürücüsü ya da ağ paylaşımı ulaşılamıyorsa (çıkarılmış disk, kopuk ağ) ya da varlığı ölçülemiyorsa (yetki
+  hatası) klon "yok" DEĞİL "başka" sayılır, ajana dokunulmaz: yanlış "yok" ajanı devralır ya da siler, yanlış
+  "başka" yalnız güncellemeyi durdurur.
+- Sınır: sürücü/paylaşım kökü ulaşılabilir ama klonun bulunduğu alt bağlama noktası boşsa (POSIX'te bağlanmamış
+  `/mnt/...`) klon "yok" sayılır ve devralınır.

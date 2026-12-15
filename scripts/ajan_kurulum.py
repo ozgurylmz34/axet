@@ -14,12 +14,15 @@ Klon sahipliği (Z239, 2026-12-15): işaretteki yol BAŞKA, hâlâ var olan bir 
 klon ya da worktree) bu klon o dosyaya dokunmaz — ne yönlendirir (`--sap`) ne siler (`--no-sap`/`--uninstall`/emekli);
 yalnız `baska_klon` olarak bildirir. Gerekçe: eskiden worktree'de koşan `install.py --sap` ana klonun ajanlarını sessizce
 worktree'ye yönlendiriyordu; worktree silinince ajanlar var olmayan yolu gösterir. Atlamak geri alınabilir ve
-kayıpsızdır; ezmek değildir. Bilinçli devir: `python scripts/ajan_kurulum.py --devral`. İşaretteki klon artık YOKSA
-dosya sahipsizdir: bu klon devralır/kaldırır (not düşülür). İşarette yol okunamıyorsa (eski/elle bozulmuş işaret)
+kayıpsızdır; ezmek değildir. Bilinçli devir: `python scripts/ajan_kurulum.py --devral` (kaldırırken `--kaldir
+--devral`). İşaretteki klon artık YOKSA (kimliği `<klon>/scripts/ajan_kurulum.py` yok ve klonun sürücüsü/paylaşımı
+ulaşılabilir; ayrıntı `sahiplik()`) dosya sahipsizdir: bu klon devralır/kaldırır (not düşülür). Sürücü/paylaşım
+ulaşılamıyorsa (çıkarılmış disk, kopuk ağ) klon "baska" sayılır. İşarette yol okunamıyorsa (eski/elle bozulmuş işaret)
 bugünkü davranış sürer, not düşülür.
 
 Kullanım (kütüphane): `planla(sap=True)` → eylem listesi · `uygula(plan)` → yazar.
-Komut satırı: `python scripts/ajan_kurulum.py [--kaldir] [--dry-run]` (install.py bunu kendisi çağırır).
+Komut satırı: `python scripts/ajan_kurulum.py [--kaldir] [--devral] [--dry-run]` (install.py bunu kendisi çağırır;
+`--devral`'ı hiçbir zaman vermez).
 """
 from __future__ import annotations
 
@@ -179,7 +182,13 @@ def sahiplik(metin: str) -> str:
       "baska"    — başka, HÂLÂ VAR olan bir klon ⇒ dokunulmaz
       "sahipsiz" — işaretteki klon artık yok ⇒ bu klon devralır/kaldırır
       "eski"     — işarette yol okunamıyor ⇒ bugünkü davranış (bu klonunmuş gibi) + not
-    Ölçülemeyen karşılaştırma (OSError) "baska" sayılır: dokunmamak geri alınabilir, ezmek/silmek değildir."""
+    Klonun varlığı dizinle değil KİMLİKLE ölçülür: `<klon>/scripts/ajan_kurulum.py` (silinemeyen boş worktree dizini
+    klon değildir — G2b F1). Varlık `os.stat` ile açıkça denenir (`Path.exists()` bazı Python sürümlerinde her OSError'ı
+    yutup False döner ⇒ "yok" ⇒ silme): yalnız FileNotFoundError/NotADirectoryError "yok"tur; başka her OSError
+    (yetki, ağ) "baska" sayılır. "Yok" yalnız klonun kökü (sürücü / UNC paylaşımı) ULAŞILABİLİRKEN geçerlidir: çıkarılmış
+    disk ve ağı kopuk paylaşım da FileNotFoundError verir (ölçüldü Windows, Python 3.12: `Q:\\` winerror 3,
+    `\\\\yok-host\\pay\\` winerror 53) ⇒ kök ulaşılamıyorsa "baska". Yön: yanlış "yok" devir/silmeye, yanlış "baska"
+    yalnız güncellemenin durmasına yol açar; dokunmamak geri alınabilir, ezmek/silmek değildir."""
     yol = kuran_klon(metin)
     if yol is None:
         return "eski"
@@ -187,7 +196,15 @@ def sahiplik(metin: str) -> str:
     try:
         if os.path.normcase(os.path.normpath(str(kuran))) == os.path.normcase(os.path.normpath(str(bu))):
             return "bu"
-        if not kuran.exists():
+        try:
+            os.stat(kuran / "scripts" / "ajan_kurulum.py")
+        except (FileNotFoundError, NotADirectoryError):
+            if not kuran.anchor:
+                return "baska"  # göreli yol: neye göre olduğu ölçülemez
+            try:
+                os.stat(kuran.anchor)
+            except (FileNotFoundError, NotADirectoryError):
+                return "baska"  # sürücü / paylaşım ulaşılamıyor: klon yok değil, görünmüyor
             return "sahipsiz"
         return "bu" if os.path.samefile(kuran, bu) else "baska"
     except OSError:
@@ -202,23 +219,26 @@ class Eylem:
     eski_konum: bool = False  # motorun okumadığı eski dizindeki işaretli kopya (v0.5.22 Windows)
     klon: str | None = None   # baska_klon: işaretteki (kuran) klon · sahipsiz devirde de eski sahip
     not_: str = ""            # sahipsiz devir / eski işaret notu
+    kaldirma: bool = False    # baska_klon: devralınırsa eylem SİLME olur (emekli ajan ya da --kaldir/--no-sap bağlamı)
+    bayrak: str = "--devral"  # baska_klon: bu eylemi devralarak yapan komutun bayrakları
 
     def satir(self) -> str:
         if self.tur == "baska_klon":
-            return (f"{self.hedef.name}: BAŞKA KLONUN KURDUĞU AJAN ({self.klon}) — dokunulmadı; bu klonu kullanacaksan "
-                    f"python \"{AXET_HOME / 'scripts' / 'ajan_kurulum.py'}\" --devral")
+            amac = "bu klondan kaldırmak için" if self.kaldirma else "bu klonu kullanacaksan"
+            return (f"{self.hedef.name}: BAŞKA KLONUN KURDUĞU AJAN ({self.klon}) — dokunulmadı; {amac} "
+                    f"python \"{AXET_HOME / 'scripts' / 'ajan_kurulum.py'}\" {self.bayrak}")
         acik = {"yaz": "kurulacak", "guncelle": "güncellenecek", "ayni": "güncel",
                 "sil": "kaldırılacak", "cakisma": "AYNI ADLI KULLANICI AJANI VAR — dokunulmadı"}[self.tur]
         ek = f" (eski konum, motor okumuyor: {self.hedef.parent})" if self.eski_konum else ""
         return f"{self.hedef.name}: {acik}{ek}{' — ' + self.not_ if self.not_ else ''}"
 
 
-def _sahiplik_notu(metin: str) -> tuple[str, str | None, str]:
-    """(sahiplik, kuran klon, not)."""
+def _sahiplik_notu(metin: str, silme: bool = False) -> tuple[str, str | None, str]:
+    """(sahiplik, kuran klon, not). `silme`: eylem kaldırma (not devri değil silmeyi anlatır)."""
     s = sahiplik(metin)
     yol = kuran_klon(metin)
     if s == "sahipsiz":
-        return s, yol, f"kuran klon artık yok ({yol}), bu klon devraldı"
+        return s, yol, f"kuran klon artık yok ({yol}), " + ("sahipsiz ajan kaldırılıyor" if silme else "bu klon devralıyor")
     if s == "eski":
         return s, None, "eski işaret: kuran klon yazılı değil, bu klonunki sayıldı"
     return s, yol, ""
@@ -269,9 +289,12 @@ def planla(sap: bool, kaldir: bool = False, kaynak: Path | None = None, hedef_di
                 continue
             mevcut = _oku(f)
             if mevcut is not None and bizim_mi(mevcut):
-                sah, yol, not_ = _sahiplik_notu(mevcut)
+                sah, yol, not_ = _sahiplik_notu(mevcut, silme=True)
                 if sah == "baska" and not devral:
-                    plan.append(Eylem("baska_klon", f, klon=yol))
+                    # Devir burada SİLMEDİR: kaldırma bağlamında (--kaldir / install --no-sap / --uninstall) komut
+                    # `--kaldir --devral`; kurulumda (ajan bu klonun kaynağında yok = emekli) `--devral` onu kaldırır.
+                    plan.append(Eylem("baska_klon", f, klon=yol, kaldirma=True,
+                                      bayrak="--kaldir --devral" if (kaldir or not sap) else "--devral"))
                 else:
                     plan.append(Eylem("sil", f, klon=yol if sah != "bu" else None, not_=not_))
     if eski_dizin is not None and eski_dizin.is_dir():
