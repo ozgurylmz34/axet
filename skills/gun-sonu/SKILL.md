@@ -37,7 +37,9 @@ description: >
 3. **Paket `SESSION_NOTES.md`** (SAP projesinde bir pakette çalışıldıysa): `## Kayıtlar` altına **en üste** yeni kayıt —
    Yapıldı (SAP objesi: push / aktivasyon / sistemden okuma doğrulaması) · Sıradaki · Bloklayanlar · Yeni ders.
 4. **İş listesi** `.axet-code/memory/project_is-listesi.md`:
-   - Aktif maddeyi güncelle: `- <iş> — durum: <…> · sonraki adım: <…> · ayrıntı: <dosya>`.
+   - Aktif maddeyi güncelle: `- <iş> — durum: <…> · sonraki adım: <…> · ayrıntı: <dosya>`. Kalem başkasının dönüşünü
+     bekliyorsa durumu `bekliyor (<kim>: <ne>)` yaz (ör. `bekliyor (kullanıcı: test sonucu)`); `%basla` onu "Bekleyen"
+     kovasına koyar. Dönüş gelince etiketi kaldır.
    - Bugün kapanan maddeyi `## Arşiv`e tarihle taşı; `## Aktif işler`de bırakma.
    - Tetiğe bağlı ertelenen işi `## Ertelenmiş tetikler`e yaz: `- <tetik> → <iş> (kaynak, tarih)`.
    - **Ertelenmiş tetikleri süpür:** bugün dokunulan paket/konunun `## Ertelenmiş tetikler` kalemlerini tara; bugün
@@ -54,8 +56,14 @@ description: >
 7. **WIP commit:**
    - `git diff` oku: kimlik bilgisi, `.conn*`, `.env`, geçici dosya, alakasız değişiklik girmeyecek.
    - **Geçici dosyalar:** `git status`'ta geçici dosya (ekran görüntüsü, deneme çıktısı, `*.log`) görünüyorsa commit'e
-     alma; gitignore'lu `.tmp/`'ye taşınmasını öner (ekip dersi "geçici dosyalar .tmp/'ye"). Gün sonunda **silme yok**;
-     silme komutu kullanıcıya hazır komut olarak da verilmez. Temizliği kullanıcı ayrıca ister.
+     alma; gitignore'lu `.tmp/`'ye taşınmasını öner (ekip dersi "geçici dosyalar .tmp/'ye").
+   - **`.tmp/` temizliği** (proje kökünde): `python "<AXET_HOME>/scripts/gecici_temizlik.py"` — salt okur listeler
+     (yalnız `.tmp/`'nin doğrudan alt girdileri; 7 günden eski, araç durumu olmayan, iş listesinde ya da devir notunda
+     anılmayan) ve plan yazar. `ADAY: 0` ise geç. Aday varsa listeyi göster ve sor — `ask_user`: `Sil` · `Bırak`;
+     "kırılacak referans" satırı yoksa önerin `Sil`, varsa `Bırak`. **Yalnız cevap `Sil` ise** aynı turda
+     `python "<AXET_HOME>/scripts/gecici_temizlik.py" --sil` (`--sil` betikten hemen sonra gelir; araç başka konumu
+     reddeder). Cevap `Bırak` ya da cevap yoksa silme yok. Elle `rm`/`Remove-Item` yok; silme komutunu kullanıcıya
+     hazır komut olarak da verme. Araç `[RED]` derse çıktıyı aynen bildir, dolanma.
    - Bozuk/yarım yazılmış dosyayı commit etme; checkpoint'e "commit edilmedi: <dosya>, <neden>" yaz.
    - `main` ya da `master` üzerindeysen önce `git switch -c wip/<YYYY-AA-GG>-<kisa-konu>` (değişiklikler yeni dalda kalır).
    - **Başka günün `wip/` dalındaysan** (dal adındaki tarih bugün değil): iş listesinde bugünkü işin maddesi `dal: <bu dal>`
@@ -91,6 +99,7 @@ description: >
     | 4 | İş listesi | ✓ | N kapandı · M yeni · K güncellendi |
     | 5 | Devir notu | ✓ / gerekmedi — <neden> | … |
     | 6 | Ders | ✓ / gerekmedi — <neden> | … |
+    | 7a | Geçici `.tmp/` | ✓ N silindi / gerekmedi — aday yok / bırakıldı | `gecici_temizlik.py` `ADAY:` / `SİLİNEN:` satırı |
     | 7 | WIP commit | ✓ / ✗ | `git log -1 --oneline` |
     | 8 | Push | ✓ / push yok (remote yok) / ✗ | push çıktısı |
     | 9 | Doğrula | ✓ | `git status` · brief satırı |

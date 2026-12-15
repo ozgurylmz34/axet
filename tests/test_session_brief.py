@@ -550,3 +550,36 @@ class OncekiGunSonuTest(GeciciTest):
         self.assertIn("wip/x (upstream tanımsız; origin/wip/x ile fark ÖLÇÜLEMEDİ)", metin)
         self.assertNotIn("( commit", metin)
         self.assertNotIn("push'suz iş yok", metin)
+
+
+class IsListesiKovaTest(GeciciTest):
+    """C2 (Z259, 2026-12-15): aktif kalemin `durum: bekliyor (<kim>)` kova etiketi özetin başlık satırında sayılır;
+    etiket yoksa `İŞ LİSTESİ` çıktısı eskisiyle aynıdır."""
+
+    def bolum(self, aktif: list[str]):
+        import session_brief as sb
+        d = self.proje()
+        f = d / sb.IS_LISTESI
+        t = f.read_text(encoding="utf-8")
+        t = t.replace("## Aktif işler\n", "## Aktif işler\n" + "".join(s + "\n" for s in aktif), 1)
+        self.yaz(f, t)
+        return sb.is_listesi(d)
+
+    def test_etiketsiz_cikti_eskisiyle_ayni(self):
+        out = self.bolum(["- rapor X — durum: kodlanıyor · sonraki adım: test", "- iş Y — durum: bekliyor onay"])
+        self.assertEqual(out[0], "Aktif işler: 2")                       # parantezsiz "bekliyor" etiket değildir
+        self.assertEqual(out[3], "Ertelenmiş tetikler: 0")
+
+    def test_bekliyor_etiketi_kim_ile_sayilir(self):
+        out = self.bolum(["- rapor X — durum: kodlanıyor",
+                          "- iş Y — durum: bekliyor (kullanıcı: test sonucu) · sonraki adım: düzelt",
+                          "- iş Z — Durum: Bekliyor (müşteri)",
+                          "- iş W — durum: bekliyor (kullanıcı: onay)"])
+        self.assertEqual(out[0], "Aktif işler: 4 (`bekliyor` etiketli 3: kullanıcı, müşteri · etiketsiz 1)")
+        self.assertIn("  - iş Y — durum: bekliyor (kullanıcı: test sonucu) · sonraki adım: düzelt", out)
+
+    def test_sablonun_ornek_etiketi_sayilmaz(self):
+        import session_brief as sb
+        d = self.proje()
+        self.assertIn("bekliyor (", (d / sb.IS_LISTESI).read_text(encoding="utf-8"))   # şablon örneği yorumda
+        self.assertEqual(sb.is_listesi(d)[0], "Aktif işler: 0")

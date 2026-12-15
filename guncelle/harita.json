@@ -357,7 +357,8 @@
         "scripts/project_precommit.py",
         "scripts/merge_pr.py",
         "scripts/tarayici_hazirla.py",
-        "scripts/testler.py"
+        "scripts/testler.py",
+        "scripts/gecici_temizlik.py"
       ],
       "yukleme": "kullanıcı/bakımcı terminalden çalıştırır; aXet bağlamına yüklenmez",
       "etkin": "aninda",
@@ -369,7 +370,8 @@
         "tests/test_precommit.py",
         "tests/test_merge_pr.py",
         "tests/test_tarayici_hazirla.py",
-        "tests/test_testler.py"
+        "tests/test_testler.py",
+        "tests/test_gecici_temizlik.py"
       ],
       "test": [{"komut": "python tests/run_tests.py", "cwd": ".", "on_kosul": "repo dışı izole TMP önerilir (repo içi TMP'de 28 yanlış FAIL ölçüldü — RAPOR §4)"}],
       "risk": "yuksek",

@@ -436,6 +436,11 @@ def _maddeler(text: str, baslik: str) -> list[str]:
             if s.strip().startswith(("- ", "* ")) and not re.search(r"^[-*]\s*<", s.strip())]
 
 
+# Kova etiketi (şablon `project_is-listesi.md`): başkasını bekleyen aktif kalem `durum: bekliyor (<kim>)` taşır.
+# Etiketsiz kalem için özet hüküm vermez (sınıflamayı `%basla` metni okuyarak yapar) — etiket yoksa çıktı eskisiyle aynı.
+BEKLIYOR_RE = re.compile(r"durum:\s*bekliyor\s*\(\s*([^)]*?)\s*\)", re.I)
+
+
 def is_listesi(proj: Path) -> list[str]:
     f = proj / IS_LISTESI
     if not f.is_file():
@@ -444,7 +449,14 @@ def is_listesi(proj: Path) -> list[str]:
     out = []
     for baslik in ("Aktif işler", "Ertelenmiş tetikler"):
         maddeler = _maddeler(t, baslik)
-        out.append(f"{baslik}: {len(maddeler)}")
+        bas = f"{baslik}: {len(maddeler)}"
+        if baslik == "Aktif işler":
+            # `bekliyor (kullanıcı: test sonucu)` → kim = "kullanıcı" (iki noktadan sonrası ne beklendiği)
+            kimler = [m.group(1).split(":")[0].strip() or "?" for m in (BEKLIYOR_RE.search(s) for s in maddeler) if m]
+            if kimler:
+                bas += (f" (`bekliyor` etiketli {len(kimler)}: " + _liste(sorted(set(kimler)))
+                        + f" · etiketsiz {len(maddeler) - len(kimler)})")
+        out.append(bas)
         out += ["  " + s for s in maddeler[:AZAMI_MADDE]] + (["  …"] if len(maddeler) > AZAMI_MADDE else [])
     return out
 
