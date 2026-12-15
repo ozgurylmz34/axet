@@ -97,13 +97,21 @@ def durum_capasi(proj: Path) -> list[str]:
     return out
 
 
-def onceki_gun_sonu(proj: Path) -> list[str]:
-    """ÖNCEKİ GÜN SONU — önceki kapanışın bıraktığı iz (ölçüm; hüküm değil). `%basla` bu bölümü raporun ilk maddesi yapar.
+def _liste(adlar: list[str]) -> str:
+    """En fazla AZAMI_MADDE ad; kesilirse ` …` (kesme sessiz kalmasın — sayı satırın başında ayrıca yazılır)."""
+    return ", ".join(adlar[:AZAMI_MADDE]) + (" …" if len(adlar) > AZAMI_MADDE else "")
 
-    Bakılan: ① yerel dallar — remote varsa push'suz dal / push'suz commit / uzak dalı silinmiş yerel dal; remote yoksa
-    ana dala birleşmemiş dal (`%commit-pr` yerel birleştirmesi `--no-ff` olduğundan `--no-merged` burada güvenilir)
-    ② iş listesinin son commit günü ↔ son commit günü. Remote varken push'lu dalın main'e girdiği ÖLÇÜLMEZ: PR
-    squash-birleştirilince dalın commit'leri main'de başka SHA olur, git ataları göremez (yanlış "girmedi" vermemek için)."""
+
+def onceki_gun_sonu(proj: Path) -> list[str]:
+    """ÖNCEKİ GÜN SONU — önceki kapanışın bıraktığı iz (ölçüm; hüküm değil). `%basla` bu bölümün `⚠` satırlarını raporun
+    ilk maddesi yapar.
+
+    Bakılan: ① yerel dallar — remote varsa push'suz dal / push'suz commit (upstream tanımsız dalda aynı adlı uzak
+    izleme dalına göre sayılır) / uzak dalı silinmiş yerel dal; remote yoksa ana dala birleşmemiş dal (`%commit-pr`
+    yerel birleştirmesi `--no-ff` olduğundan `--no-merged` burada güvenilir) ② ayrık HEAD: hiçbir dala bağlı olmayan
+    commit ölçülemez → temiz cümlesi basılmaz ③ iş listesinin son commit günü ↔ son commit günü (BİLGİ: gün sonu iş
+    listesine dokunmayabilir, uyarı değildir). Remote varken push'lu dalın main'e girdiği ÖLÇÜLMEZ: PR squash ile
+    birleşince dalın commit'leri main'de başka SHA olur, git ataları göremez (yanlış "girmedi" vermemek için)."""
     rc, _ = _git(proj, "rev-parse", "--is-inside-work-tree")
     if rc:
         return ["git reposu değil — ÖLÇÜLEMEDİ"]
@@ -115,6 +123,11 @@ def onceki_gun_sonu(proj: Path) -> list[str]:
     dallar = [(s.split("\t") + ["", ""])[:3] for s in ham.splitlines() if s.strip()]
     ana = next((ad for ad, _, _ in dallar if ad in ("main", "master")), None)
     out: list[str] = []
+    rc_h, bas = _git(proj, "rev-parse", "--abbrev-ref", "HEAD")
+    ayrik = bool(dallar) and (rc_h != 0 or bas.strip() == "HEAD")
+    if ayrik:
+        out.append("⚠ ayrık HEAD — push'suz commit ölçülemedi (ÖLÇÜLEMEDİ: hiçbir dala bağlı olmayan commit sayılmaz)"
+                   if rc_h == 0 else f"⚠ HEAD okunamadı (git rev-parse rc={rc_h}) — push'suz commit ÖLÇÜLEMEDİ")
     if not dallar:
         out.append("yerel dal yok (commit yok)")
     elif not uzaklar.strip():
@@ -122,20 +135,35 @@ def onceki_gun_sonu(proj: Path) -> list[str]:
             out.append("remote yok · ana dal (main/master) yok — birleşme ÖLÇÜLEMEDİ")
         else:
             rc, nm = _git(proj, "branch", "--no-merged", ana, "--format=%(refname:short)")
-            acik = [s.strip() for s in nm.splitlines() if s.strip()]
+            # ayrık HEAD'de `git branch` "(HEAD detached …)" satırı da basar — dal değildir, ayrık HEAD ayrıca yazıldı
+            acik = [s.strip() for s in nm.splitlines() if s.strip() and not s.strip().startswith("(")]
             if rc:
                 out.append(f"{ana}'e birleşmemiş dallar ÖLÇÜLEMEDİ (git branch rc={rc})")
             elif acik:
-                out.append(f"⚠ {ana}'e birleşmemiş {len(acik)} dal (remote yok — iş yalnız bu makinede): "
-                           + ", ".join(acik[:AZAMI_MADDE]) + (" …" if len(acik) > AZAMI_MADDE else ""))
-            else:
+                out.append(f"⚠ {ana}'e birleşmemiş {len(acik)} dal (remote yok — iş yalnız bu makinede): {_liste(acik)}")
+            elif not ayrik:
                 out.append(f"{ana}'e birleşmemiş dal yok (remote yok)")
     else:
+        rc_u, uzak_ham = _git(proj, "for-each-ref", "--format=%(refname:short)", "refs/remotes")
+        uzak_refler = [s.strip() for s in uzak_ham.splitlines() if s.strip()] if rc_u == 0 else []
         pushsuz, silinmis, pushlu = [], [], []
         for ad, ust, iz in dallar:
             ileri = re.search(r"ahead (\d+)", iz)
             if not ust:
-                pushsuz.append(f"{ad} (uzakta yok)")
+                # Upstream tanımsız ≠ uzakta yok: `git push origin <dal>` (-u'suz) uzak dalı yaratır ama upstream kurmaz.
+                es = next((r for r in uzak_refler if r.split("/", 1)[-1] == ad and "/" in r), None)
+                if rc_u:
+                    pushsuz.append(f"{ad} (upstream tanımsız; uzak dallar ÖLÇÜLEMEDİ)")
+                elif es is None:
+                    pushsuz.append(f"{ad} (uzakta yok)")
+                else:
+                    rc_c, sayi = _git(proj, "rev-list", "--count", f"refs/remotes/{es}..refs/heads/{ad}")
+                    if rc_c:
+                        pushsuz.append(f"{ad} (upstream tanımsız; {es} ile fark ÖLÇÜLEMEDİ)")
+                    elif sayi.strip() != "0":
+                        pushsuz.append(f"{ad} ({sayi.strip()} commit push'suz; upstream tanımsız, {es}'e göre)")
+                    elif ad != ana:
+                        pushlu.append(f"{ad} (upstream tanımsız)")
             elif "gone" in iz:
                 silinmis.append(ad)
             elif ileri:
@@ -143,25 +171,25 @@ def onceki_gun_sonu(proj: Path) -> list[str]:
             elif ad != ana:
                 pushlu.append(ad)
         if pushsuz:
-            out.append(f"⚠ push'suz iş {len(pushsuz)} dalda: " + ", ".join(pushsuz[:AZAMI_MADDE])
-                       + (" …" if len(pushsuz) > AZAMI_MADDE else ""))
+            out.append(f"⚠ push'suz iş {len(pushsuz)} dalda: {_liste(pushsuz)}")
         if silinmis:
-            out.append(f"uzak dalı silinmiş yerel dal (birleşmiş olabilir; silmeden önce doğrula): {', '.join(silinmis)}")
+            out.append(f"uzak dalı silinmiş {len(silinmis)} yerel dal (birleşmiş olabilir; silmeden önce doğrula): "
+                       f"{_liste(silinmis)}")
         if pushlu:
-            out.append(f"main dışı push'lu dal: {', '.join(pushlu[:AZAMI_MADDE])} — main'e girdiği ÖLÇÜLMEDİ "
+            out.append(f"main dışı push'lu {len(pushlu)} dal: {_liste(pushlu)} — main'e girdiği ÖLÇÜLMEDİ "
                        "(PR durumuna bak: `%commit-pr`)")
         if not out:
             out.append("push'suz iş yok · main dışı dal yok")
-    rc_s, son = _git(proj, "log", "-1", "--format=%cs")
-    if (proj / IS_LISTESI).is_file() and rc_s == 0 and son:
+    if (proj / IS_LISTESI).is_file() and dallar:
+        rc_s, son = _git(proj, "log", "-1", "--format=%cs")
         rc_i, il = _git(proj, "log", "-1", "--format=%cs", "--", IS_LISTESI.as_posix())
-        if rc_i:
-            out.append(f"iş listesi commit günü ÖLÇÜLEMEDİ (git log rc={rc_i})")
+        if rc_s or rc_i or not son:
+            out.append(f"iş listesi commit günü ÖLÇÜLEMEDİ (git log rc={rc_s or rc_i})")
         elif not il:
             out.append("⚠ iş listesi hiç commit'lenmemiş")
         elif il < son:
-            out.append(f"⚠ iş listesi en son {il} commit'lendi, son commit {son} — o günün gün sonu iş listesini "
-                       "güncellememiş olabilir")
+            out.append(f"bilgi: iş listesi en son {il} commit'lendi, son commit {son} (gün sonu iş listesine dokunmamış "
+                       "olabilir; değişiklik gerekmediyse normal)")
     return out
 
 

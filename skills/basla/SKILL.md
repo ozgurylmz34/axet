@@ -4,8 +4,8 @@ description: >
   aXet oturumunu açar: oturum özetini (session_brief.py) taze çalıştırır, kimlik satırını yazar, önceki gün sonunun
   bıraktığı eksikleri, aktif paketin son durumunu ve açık işleri üç kovada (bizde · bekleyen · tetik) raporlar,
   bir sonraki adımı önerir ve kullanıcı seçene kadar durur. Her yeni aXet oturumunun ilk mesajı olarak kullanıcı
-  %basla yazar. Oturumun ilk mesajı "başla", "oturumu aç", "açılış özeti", "neredeyiz", "nerede kaldık" ya da
-  "en son ne yaptık" ise de çalıştır; oturum ortasındaki "tamam, başla" gibi onaylar bu skill'i ÇAĞIRMAZ.
+  %basla yazar. Kullanıcı "başla", "oturumu aç", "açılış özeti", "neredeyiz", "nerede kaldık" ya da "en son ne
+  yaptık" derse de çalıştır (oturumun ortasında da); bir öneriyi onaylayan "tamam, başla" bu skill'i ÇAĞIRMAZ.
 ---
 
 # basla — oturum açılışı: "nerede kaldık"
@@ -39,8 +39,9 @@ description: >
    | Bekleyen | kullanıcı/müşteri dönüşü bekleyen: test sonucu, onay, bilgi |
    | Tetik | bir olay olmadan başlanamayan (`Ertelenmiş tetikler`: sürüm, başka iş, tarih) |
 5. **Raporu yaz — bu adım koşulsuzdur.** Bu yanıt çekirdek §0/§8 açılışının KENDİSİDİR: kimlik satırını ve özeti bir
-   kez yaz, bağlamdaki eski brief'ten ayrıca aktarma. Yanıtının ilk satırı çekirdek §0'daki kimlik satırıdır
-   (değerleri yalnız bağlamında gördüğün kimliklerden doldur, göremediğine `YOK` yaz). Biçim:
+   kez yaz (yanıtın: en fazla 5 satırlık brief özeti + ardından bu rapor), bağlamdaki eski brief'ten ayrıca
+   aktarma. Yanıtının ilk satırı çekirdek §0'daki kimlik satırıdır (değerleri yalnız bağlamında gördüğün
+   kimliklerden doldur, göremediğine `YOK` yaz). Biçim:
 
    ```
    Açılış brief'i: <üretim saati>
@@ -61,7 +62,8 @@ description: >
    kanıt (özetin bölüm adı ya da okunan dosya). Sonra **dur**: kullanıcı seçmeden işe başlama. Önerin öneridir, onay değildir.
 
 ## Kurallar
-- `%basla`'dan sonra aynı oturumda gelen mesajlarda kimlik satırını ve özeti tekrar yazma.
+- `%basla`'dan sonra aynı oturumda gelen mesajlarda kimlik satırını ve özeti tekrar yazma; skill oturum ortasında
+  yeniden çağrılırsa özeti taze çalıştır, kimlik satırını tekrar yazma.
 - Özet FAIL gösteriyorsa (ör. doctor) onu ilk satırlarda söyle; iş seçiminden önce çözülmesini öner.
 - Özet "template eski" diyorsa `%guncelle`, "proje şablonu eski" diyorsa `%guncelle-proje` öner; kendiliğinden çalıştırma.
 - Özetin göstermediği kalem (8 maddeden sonra `…`) gerekiyorsa iş listesi dosyasını oku; görmediğin kalemi tahminle doldurma.
