@@ -156,6 +156,87 @@ class PlanTest(_Gecici):
         self.assertEqual(["sil"], [e.tur for e in self.plan(sap=False)])
 
 
+class Z239KlonSahiplikTest(_Gecici):
+    """Z239 (2026-12-15): işaret kuran klonun yolunu taşır; BAŞKA (var olan) klonun ajanına bu klon dokunmaz —
+    ne `--sap` ile yönlendirir ne `--no-sap`/`--uninstall`/emekli temizliğiyle siler. Kuran klon artık yoksa
+    (sahipsiz) devralır; işarette yol yoksa (eski) bugünkü davranış + not."""
+
+    def setUp(self):
+        super().setUp()
+        self.baska = Path(self._td.name) / "baska-klon"
+        (self.baska / "agents").mkdir(parents=True)
+        self.hedef.mkdir()
+
+    def _yerlestir(self, ad: str, klon: str | None) -> Path:
+        """`ad` adlı işaretli kopyayı hedef dizine koyar; `klon` işaretteki yol (None = yolsuz eski işaret)."""
+        metin = ak.isle(ad, ORNEK)
+        if klon is None:
+            metin = metin.replace(ak.isaret_satiri(ad), ak.İŞARET + " eski -->")
+        else:
+            metin = metin.replace(ak.klon_yolu(), klon)
+        yol = self.hedef / ad
+        yol.write_text(metin, encoding="utf-8")
+        return yol
+
+    def test_sap_baska_klonun_ajanini_yonlendirmez(self):
+        yol = self._yerlestir("sap-deneme.md", self.baska.as_posix())
+        once = yol.read_bytes()
+        plan = self.plan(sap=True)
+        self.assertEqual([(e.tur, e.klon) for e in plan], [("baska_klon", self.baska.as_posix())])
+        self.assertIn("BAŞKA KLONUN KURDUĞU AJAN", plan[0].satir())
+        self.assertIn("--devral", plan[0].satir())
+        self.assertIn("başka klonun 1", ak.ozet(plan))
+        self.assertFalse(ak.degisiklik_var(plan))
+        self.assertEqual(ak.uygula(plan), [])
+        self.assertEqual(yol.read_bytes(), once)
+
+    def test_no_sap_uninstall_ve_emekli_temizligi_baska_klona_dokunmaz(self):
+        yol = self._yerlestir("sap-deneme.md", self.baska.as_posix())
+        emekli = self._yerlestir("sap-emekli.md", self.baska.as_posix())
+        for kw in ({"sap": False}, {"sap": True, "kaldir": True}, {"sap": True}):
+            plan = self.plan(**kw)
+            self.assertEqual(sorted((e.tur, e.hedef.name) for e in plan),
+                             [("baska_klon", "sap-deneme.md"), ("baska_klon", "sap-emekli.md")], kw)
+            ak.uygula(plan)
+            self.assertTrue(yol.exists() and emekli.exists(), kw)
+
+    def test_sahipsiz_klonun_ajani_devralinir_ve_kaldirilabilir(self):
+        olu = (Path(self._td.name) / "silinmis-worktree").as_posix()
+        self._yerlestir("sap-deneme.md", olu)
+        plan = self.plan(sap=True)
+        self.assertEqual([e.tur for e in plan], ["guncelle"])
+        self.assertIn("kuran klon artık yok", plan[0].satir())
+        self._yerlestir("sap-deneme.md", olu)
+        plan = self.plan(sap=False)
+        self.assertEqual([e.tur for e in plan], ["sil"])
+        self.assertIn("kuran klon artık yok", plan[0].satir())
+
+    def test_eski_isaret_yolsuz_bugunku_davranis_ve_not(self):
+        self._yerlestir("sap-deneme.md", None)
+        self.assertIsNone(ak.kuran_klon((self.hedef / "sap-deneme.md").read_text(encoding="utf-8")))
+        plan = self.plan(sap=True)
+        self.assertEqual([e.tur for e in plan], ["guncelle"])
+        self.assertIn("eski işaret", plan[0].satir())
+        plan = self.plan(sap=True, kaldir=True)
+        self.assertEqual([e.tur for e in plan], ["sil"])
+        self.assertIn("eski işaret", plan[0].satir())
+
+    def test_devral_acik_istekle_ustlenir(self):
+        self._yerlestir("sap-deneme.md", self.baska.as_posix())
+        plan = self.plan(sap=True, devral=True)
+        self.assertEqual([e.tur for e in plan], ["guncelle"])
+        ak.uygula(plan)
+        self.assertEqual(ak.sahiplik((self.hedef / "sap-deneme.md").read_text(encoding="utf-8")), "bu")
+        self.assertEqual([e.tur for e in self.plan(sap=True)], ["ayni"])
+
+    def test_kontrol_grubu_bu_klonun_ajani_eskisi_gibi(self):
+        ak.uygula(self.plan(sap=True))
+        metin = (self.hedef / "sap-deneme.md").read_text(encoding="utf-8")
+        self.assertEqual(ak.kuran_klon(metin), ak.klon_yolu())
+        self.assertEqual(ak.sahiplik(metin), "bu")
+        self.assertEqual([e.tur for e in self.plan(sap=False)], ["sil"])
+
+
 class AjanDiziniTest(unittest.TestCase):
     def test_axet_agents_dir_onceliklidir(self):
         with mock.patch.dict(os.environ, {"AXET_AGENTS_DIR": "C:/x/ajanlar", "XDG_CONFIG_HOME": "C:/y"}):
@@ -488,6 +569,22 @@ class DoctorAjanTest(unittest.TestCase):
         self.doctor.check_ajanlar(sap)
         return [(s, m) for s, m in self.doctor.results if "ajan" in m]
 
+    def test_Z239_baska_klonun_ajani_WARN_PASS_degil(self):
+        baska = Path(self._td.name) / "baska-klon"
+        baska.mkdir()
+        ak.uygula(ak.planla(sap=True))
+        (s, m), = self.durum(True)
+        self.assertEqual("PASS", s, m)
+        yol = self.dizin / "sap-ui5.md"
+        yol.write_text(yol.read_text(encoding="utf-8").replace(ak.klon_yolu(), baska.as_posix()), encoding="utf-8")
+        durum = self.durum(True)
+        self.assertEqual(["WARN"], [s for s, _ in durum], durum)
+        self.assertIn("başka klonun kurduğu", durum[0][1])
+        self.assertIn("--devral", durum[0][1])
+        (s, m), = self.durum(False)
+        self.assertEqual("INFO", s)
+        self.assertIn("başka klonun kurduğu", m)
+
     def test_eksik_kurulu_cakisma(self):
         (s, m), = self.durum(True)
         self.assertEqual("WARN", s, m)
@@ -581,6 +678,25 @@ class InstallAjanAdimiTest(GeciciTest):
         # SAP kapalıyken --paketler ajan kurmaz
         r = self.install("--paketler")
         self.assertEqual(set(), self.kurulu(), self.cikti(r))
+
+    def test_Z239_ikinci_klon_ana_klonun_ajanlarina_dokunmaz(self):
+        """Uçtan uca: ana klon `--sap` kurar; ikinci klonun (worktree) `--sap`/`--no-sap`/`--uninstall`'u o ajanları
+        ne yönlendirir ne siler, satırda uyarır. Kontrol grubu: ana klonun kendi `--no-sap`'ı kaldırır."""
+        ikinci = self.tmp / "ikinci"
+        shutil.copytree(self.klon, ikinci)
+        r = self.install("--sap")
+        self.assertIn("AJANLAR: TAMAM", r.stdout, self.cikti(r))
+        once = {p.name: p.read_bytes() for p in self.ajanlar.glob("sap-*.md")}
+        self.assertTrue(once)
+        for bayrak in ("--sap", "--no-sap", "--uninstall"):
+            r = self.calistir(ikinci / "scripts" / "install.py", bayrak)
+            self.assertEqual(0, r.returncode, f"{bayrak}: {self.cikti(r)}")
+            self.assertIn("BAŞKA KLONUN KURDUĞU AJAN", r.stdout, f"{bayrak}: {self.cikti(r)}")
+            sonra = {p.name: p.read_bytes() for p in self.ajanlar.glob("sap-*.md")}
+            self.assertEqual(once, sonra, f"{bayrak}: ikinci klon ana klonun ajanlarına dokundu")
+        r = self.install("--no-sap")
+        self.assertEqual(0, r.returncode, self.cikti(r))
+        self.assertEqual(set(), self.kurulu())
 
     def test_uninstall_kaldirir(self):
         self.install("--sap")

@@ -1342,9 +1342,14 @@ def check_ajanlar(sap: bool) -> None:
     # Eski (motorun okumadığı) konumdaki işaretli kopya da plana "sil" olarak girer — emekli ajandan ayrı söylenir.
     emekli = [e.hedef.name for e in plan if e.tur == "sil" and not getattr(e, "eski_konum", False)]
     eski_kopya = [str(e.hedef) for e in plan if e.tur == "sil" and getattr(e, "eski_konum", False)]
+    # Z239: başka (hâlâ var olan) klonun kurduğu işaretli ajanlar — bu klon onlara dokunmaz (install.py de dokunmaz).
+    baska = sorted({f"{e.hedef.name} ← {e.klon}" for e in plan if e.tur == "baska_klon"})
+    baska_metni = (f"başka klonun kurduğu ajanlar (bu klon dokunmaz): {', '.join(baska)} → bu klonu kullanacaksan "
+                   f"python \"{ak.AXET_HOME / 'scripts' / 'ajan_kurulum.py'}\" --devral") if baska else ""
     if not sap:
         kurulu = [e.hedef.name for e in plan if e.tur in ("ayni", "guncelle")]
-        add("INFO", f"özel ajanlar: SAP paketi kapalı ({'kurulu: ' + ', '.join(kurulu) if kurulu else 'kurulu değil'})")
+        add("INFO", f"özel ajanlar: SAP paketi kapalı ({'kurulu: ' + ', '.join(kurulu) if kurulu else 'kurulu değil'})"
+            + (f" · {baska_metni}" if baska else ""))
         return
     try:
         motor = ak.motor_surumu()
@@ -1370,7 +1375,9 @@ def check_ajanlar(sap: bool) -> None:
     if emekli:
         add("WARN", f"özel ajanlar: şablonda artık olmayan (emekli) ajan kurulu: {', '.join(emekli)} → aXet'te "
             "%guncelle yaz (ya da python scripts/install.py) — işaretli kopyalar kaldırılır")
-    if not eksik and not cakisma and not emekli and not eski_kopya:
+    if baska:
+        add("WARN", f"özel ajanlar: {baska_metni}")
+    if not eksik and not cakisma and not emekli and not eski_kopya and not baska:
         add("PASS", f"özel ajanlar güncel ({sum(e.tur == 'ayni' for e in plan)}): {dizin}{olcum}")
 
 
