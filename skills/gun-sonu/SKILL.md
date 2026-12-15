@@ -4,8 +4,9 @@ description: >
   Use at the end of a working day, or when stopping mid-task, so the next session can resume from
   files instead of memory: writes a checkpoint, updates the package SESSION_NOTES, the project work
   list and the handoff note, commits the work in progress on a branch and pushes it (no push when the
-  repo has no remote). Triggers:
-  "gün sonu", "günü kapat", "bugünlük bu kadar", "yarın devam ederiz", "çıkıyorum", "end of day".
+  repo has no remote), and ends with a closing table. Triggers:
+  "gün sonu", "gün sonu yap", "günü kapat", "iş listelerini güncelle", "bugünlük bu kadar",
+  "yarın devam ederiz", "çıkıyorum", "end of day".
   Do not use for a topic switch inside a running session (use handoff) or for publishing a finished
   change with a pull request (use commit-pr).
 ---
@@ -14,6 +15,10 @@ description: >
 
 > Süreklilik modelin belleğinde değil dosyalardadır. Yarın yeni oturum `session_brief.py` ile bu dosyaları okur;
 > buraya yazılmayan şey kaybolur.
+> **Bu bir prosedürdür:** "gün sonu yap" kadar kısa bir istemde de adımlar bu sırayla ve eksiksiz yürür; ek talimat
+> bekleme. Gereksiz bir adım atlanmaz, kapanış tablosuna `gerekmedi — <neden>` diye yazılır. Her adım kanıt bırakır
+> (komut + sonuç satırı ya da dosya + başlık); "yaptım" cümlesi kanıt değildir. Yarınki `%basla` bu kapanışın
+> izini ölçer (push'suz dal, birleşmemiş dal, iş listesinin son commit günü).
 
 ## When to use this skill
 - Kullanıcı gün sonu / ara verme / "yarın devam" dedi.
@@ -39,10 +44,18 @@ description: >
      kapanan, iptal kararı verilen ya da başka bir işe katılan kalemi kaynağıyla (commit/PR · karar cümlesi · katıldığı
      iş) `## Arşiv`e taşı. Canlı bölümde yalnız açık kalem kalır; kapananı gövdesiyle bırakırsan liste şişer, taranamaz olur.
    - Aynı madde başka yerde açık kalmasın: `AGENTS.md` "Açık işler" yalnız bu dosyaya işaret eder.
+   - **Kalem başına karar** (bugün dokunulan, konuşmada geçen ya da bugünkü commit'lerde adı geçen her kalem):
+     `KAPANDI` (kaynak: ölçüm satırı — komut + sonuç; commit/PR numarası tek başına kanıt değildir) · `İPTAL` (kim, ne
+     dedi) · `KATILDI` (katıldığı iş) · `AÇIK — güncellendi` (yeni durum) · `dokunulmadı`.
+   - **Çıktı — önce → sonra tablosu** (kapanış raporuna girer): `| Kalem | Önce | Sonra | Kanıt |`. Değişiklik
+     yoksa: `değişiklik yok — <N> kalem incelendi`.
 5. **Devir notu:** iş birden çok oturum sürecekse `%handoff` (aynı konuda not varsa güncelle). İş bittiyse notunu sil.
 6. **Ders:** gün içinde kalıcı bir ders, karar ya da kullanıcı düzeltmesi çıktıysa `%remember`.
 7. **WIP commit:**
    - `git diff` oku: kimlik bilgisi, `.conn*`, `.env`, geçici dosya, alakasız değişiklik girmeyecek.
+   - **Geçici dosyalar:** `git status`'ta geçici dosya (ekran görüntüsü, deneme çıktısı, `*.log`) görünüyorsa commit'e
+     alma; gitignore'lu `.tmp/`'ye taşınmasını öner (ekip dersi "geçici dosyalar .tmp/'ye"). Gün sonunda **silme yok**;
+     silme komutu kullanıcıya hazır komut olarak da verilmez. Temizliği kullanıcı ayrıca ister.
    - Bozuk/yarım yazılmış dosyayı commit etme; checkpoint'e "commit edilmedi: <dosya>, <neden>" yaz.
    - `main` ya da `master` üzerindeysen önce `git switch -c wip/<YYYY-AA-GG>-<kisa-konu>` (değişiklikler yeni dalda kalır).
    - **Başka günün `wip/` dalındaysan** (dal adındaki tarih bugün değil): iş listesinde bugünkü işin maddesi `dal: <bu dal>`
@@ -67,8 +80,24 @@ description: >
 9. **Doğrula:** `git status` (temiz ya da bilinçli bırakılanlar listeli) · `git log -1 --oneline` · push çıktısı (remote yoksa "push yok") ·
    adım 1'deki `session_brief.py" --no-fetch` komutu (aynı biçimle) son hâli. Bu koşu açılış brief'ini (`.axet-code/acilis-brief.md`) de yeniler: yarınki oturum
    özeti çalıştırmasa bile bugünün son hâlini bağlamında görür. Çıktının son satırı "açılış brief'i yazıldı" değilse raporda yaz.
-10. **Rapor:** commit ve dal · push sonucu · güncellenen dosyalar · yarın ilk adım. "Yeni oturumda açılış özeti bunları
-    gösterecek; 'devam' demen yeter." de.
+10. **Rapor + kapanış tablosu:** commit ve dal · push sonucu · güncellenen dosyalar · iş listesi önce → sonra tablosu
+    (adım 4) · yarın ilk adım. Son bölüm kapanış tablosudur:
+
+    | # | Adım | Durum | Kanıt |
+    |---|---|---|---|
+    | 1 | Durum | ✓ | `session_brief.py --no-fetch` + `git status` |
+    | 2 | Checkpoint | ✓ | … |
+    | 3 | SESSION_NOTES | ✓ / gerekmedi — <neden> | `<paket>/SESSION_NOTES.md` — `### <başlık>` |
+    | 4 | İş listesi | ✓ | N kapandı · M yeni · K güncellendi |
+    | 5 | Devir notu | ✓ / gerekmedi — <neden> | … |
+    | 6 | Ders | ✓ / gerekmedi — <neden> | … |
+    | 7 | WIP commit | ✓ / ✗ | `git log -1 --oneline` |
+    | 8 | Push | ✓ / push yok (remote yok) / ✗ | push çıktısı |
+    | 9 | Doğrula | ✓ | `git status` · brief satırı |
+
+    Durum yalnız `✓` · `✗` · `gerekmedi — <neden>` · `ÖLÇÜLEMEDİ` olur. `✗` olan her satırın nedeni yazılır; `✗`
+    varken "gün kapandı" deme. Altına **açık kalanlar** (dal, inceleme bekleyen iş, kullanıcı kararı) ve **yarın ilk
+    iş** (tek satır). "Yeni oturumda `%basla` bunları gösterecek; 'devam' demen yeter." de.
 
 ## Rules
 - Push onayı yalnız bu projenin çalışma dalı içindir; merge, PR, template reposu push'u ayrı onaydır.
