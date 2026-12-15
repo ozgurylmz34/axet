@@ -332,10 +332,11 @@ class CekirdekBelgeOkumaTest(unittest.TestCase):
         alt = [s for s in blok.splitlines()[1:] if s.startswith("  - ")]
         beklenen = {"`.docx` → `read_docx`": ("görsel işaretsiz düşer", "tablo yapısı kaybolur"),
                     "`.xlsx` → `%office-excel` `profile`": ("`read_xlsx` metin hücresini boş",),
-                    "`.pdf` → `read_pdf`": ("\"taranmış PDF\" HÜKMÜ VERME", "`pdftotext`", "kullanıcıdan metin"),
+                    "`.pdf` → `read_pdf`": ("\"taranmış PDF\" HÜKMÜ VERME", "/scripts/pdf_metin.py <dosya>", "`pdftotext`",
+                                            "kullanıcıdan metin"),
                     "`.pptx` → araç yok": (),
                     "`.png`/`.jpg`/`.jpeg`/`.gif` (harf duyarsız) → `view`": (),
-                    "`.bmp`/`.emf`/`.wmf` → Pillow": ("PNG iste",)}
+                    "`.bmp`/`.emf`/`.wmf` → Pillow": ("System.Drawing", "yoldaki `'` → `''`", "PNG iste")}
         for tur, parcalar in beklenen.items():
             with self.subTest(tur=tur):
                 satir = next((s for s in alt if tur in s), None)
@@ -348,6 +349,7 @@ class CekirdekBelgeOkumaTest(unittest.TestCase):
         self.assertNotIn("%sap-", self.md)
         betik = AXET_HOME / "skills" / "office-excel" / "scripts" / "office_excel.py"
         self.assertIn('sub.add_parser("profile"', _oku(betik))
+        self.assertIn("def pdftotext_bul", _oku(AXET_HOME / "scripts" / "pdf_metin.py"))
         blok = self._var(self.md, "- **Dosya okuma — tür → araç**")
         skiller = re.findall(r"%([a-z][a-z0-9-]+)", blok)
         self.assertEqual(skiller, ["office-excel"])

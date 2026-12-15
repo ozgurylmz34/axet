@@ -37,7 +37,7 @@ SAP-CORE-ID: AXET-SAP-0.5.6
 - **İstek belgesi `.docx`/`.xlsx` (FS, gereksinim):** `read_docx` görseli ve tablo yapısını düşürür → `%sap-fs-ts-docs`
   skill'inin kaynak paketi adımını uygula. Alt ajana belge yolu değil paketin `INDEX.md`/`metin.md` yolunu ver, görselleri
   (`media/`) `view` ile açtır (ölçüldü 1.5.1: `.docx` yolu verilen `task` 2/2 okuyamadı, paketle 45 sn'de doğru okudu).
-  Paket `.pdf` desteklemez: PDF'te çekirdek §4/§7 yolu (metni çıkar, dosya yolunu ver).
+  Paket `.pdf` desteklemez: PDF'te çekirdek §4/§7 yolu (metni `scripts/pdf_metin.py <dosya> --cikti <metin>` ile çıkar, metin dosyasının yolunu ver).
 
 ## Yazma yolu, veri ve kimlik bilgisi
 - **Yeni talep = önce intake:** yeni geliştirme, revizyon, rapor, alan ya da ekran talebinde önce `sap-intake-triage` skill'ini uygula; kapsamı S0/S1/S2 diye sınıfla ve gerekçesini yaz. SAP'ye her yazma çağrısında kapsam beyan edilir; S2'de mutabakatlı intake artefaktı olmadan araç yazmaz. Kapsamı küçük gösterme; iş büyürse yeniden sınıfla.
