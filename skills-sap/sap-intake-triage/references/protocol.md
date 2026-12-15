@@ -96,7 +96,7 @@ blast-radius / risk. Kanıtsız ilerleme yok.
 ## 6. Kapsamla orantılı soru + aksiyon
 - **S0:** soru yok. Makul varsayılanla yap; tek satır "şöyle anladım, yapıyorum". SAP yazmasında `--scope S0 --reason "…"`.
 - **S1:** yalnız kritik/belirsiz noktayı sor; makul varsayılan varsa varsay ve bildir. Soruyu adım 4 araştırmasıyla **bilgilenmiş**
-  sor (`ask_user`: tek seferde, seçenekli, önerini belirterek). SAP yazmasında `--scope S1 --reason "…"`.
+  sor (`ask_user`: işe başlamadan, seçenekli, önerini belirterek; bağımsızlar bir arada, bağımlılar sırayla — çekirdek §3). SAP yazmasında `--scope S1 --reason "…"`.
   `ask_user` biçimi (ölçüldü, aXet araç hataları): `options` bir JSON **dizisi**dir (`[{"label":"…","description":"…"}, …]`),
   metin/XML değil; **en az 2** seçenek; her seçenekte `label` dolu. Serbest metin gereken soruda (ör. transport numarası)
   ikinci seçenek olarak "Başka değer yazacağım" ver. Tek cevaplı soruda (onay, tek değer) ikinci seçenek `İptal`'dir;

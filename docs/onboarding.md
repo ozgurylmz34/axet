@@ -47,7 +47,7 @@ penceresi yalnız "rg yok (isteğe bağlı)" diye bilgi verir ve devam eder; kur
 1. [`aXet-Kur.cmd`](../aXet-Kur.cmd) dosyasını (template deposunun kökünde; açılan sayfada **Download raw file**) indir
    ya da ekibinden al ve **çift tıkla**. Windows "internetten geldi" uyarısı verirse **Daha fazla bilgi → Yine de
    çalıştır**.
-2. Soruları cevapla: git adın ve e-postan (tanımlıysa yalnız "doğru mu?"). Sorular iş başlamadan, tek seferde sorulur.
+2. Soruları cevapla: git adın ve e-postan (tanımlıysa yalnız "doğru mu?"). Sorular iş başlamadan sorulur (bağımsızlar bir arada, birbirine bağlı olanlar sırayla).
 3. Eksik program varsa pencere durur ve **tek bir liste** verir ("Şirket portalından şunları kur…"). Listedekileri
    portaldan kur, pencereyi kapat ve dosyaya **tekrar çift tıkla**. Portaldan yeni kurduğun program aynı çift
    tıklamada görünür (kurulum aracı PATH'i kayıttan tazeler).
