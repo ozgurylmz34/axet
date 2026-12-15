@@ -102,6 +102,20 @@ yazılır; yalnız tüketimi anlatmak eksik FS'tir (AX-DOC-FS-01):
 Sonuna "senaryo → ne olur → ne yazılır" tablosu eklenir. Gerekçe: giriş tarafı "zaten sistemde var" diye atlanır; yazılmayan
 her giriş kuralı TS'te ve build'de ayrı bir soru olarak geri gelir.
 
+### Rapor ekranı (seçim → grid liste) FS'i — toplam, varyant ve seçim varyantı üç ayrı satır
+Rapor ekranı FS'i yazılırken (revizyonda: rapora tutar/miktar kolonu ya da toplam eklenirken ve rapor projenin ortak ekran
+kütüphanesine taşınırken; kütüphaneli rapora seçim varyantı bağlanırken yalnız seçim varyantı satırı) üç karar **ayrı satırlarla**
+yazılır; her satırın öğeleri kanonik olarak `sap-ui5-fiori` → `references/ortak-kutuphane.md` §0 madde 4'tedir (madde 3: yöntem ·
+madde 6: seçim varyantı):
+- **Toplam / ara toplam** = yöntem (A grid içi · B panel + gerekçe · yok + gerekçe) + A ya da B'de toplanan kolonlar + birim eşlemesi
+  (tutar → para birimi kolonu, miktar → ölçü birimi kolonu, birimsiz). "Yok" kararında kolon aranmaz; tutar/miktar kolonu
+  olmayan raporda da satır yazılır.
+- **Varyant** (grid düzen varyantı) = mekanizma + rapor kimliği (`persoKey`). Mekanizma: backend UI5 ≥ 1.120'de ortak
+  kütüphane; < 1.120'de gerekçeli alternatif; kopya util'li raporun taşınmayan revizyonunda uygulamanın mevcut varyant mekanizması.
+- **Seçim varyantı** = mekanizma + düzen kimliğinden harf duyarsız karşılaştırmada FARKLI seçim varyantı kimliği + dinamik tarih
+  kuralı alan tarih alanları (yoksa "yok"); kütüphanesiz gövdede ya da taşınmayan revizyonda "yok"/alternatif + gerekçe.
+Satır örnekleri: `ortak-kutuphane.md` §7. Kontrol: `doc-checklist.md` DOC-FS-09. İşlem ekranı FS'i bu satırları taşımaz.
+
 ## 5. Kaynağa bağlılık — uydurma yok
 1. **Sıkı dayanak:** her iş kuralı, süreç akışı, gereksinim ve doğrulama verilen girdilerden (istek, intake artefaktı,
    analiz notu, `ref_docs/`) türer. Deneyim yalnız girdiyi **yapılandırmak** için kullanılır, olgu **eklemek** için değil.
