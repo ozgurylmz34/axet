@@ -246,7 +246,7 @@ durur (`<paket>/<ui-root>/<lib-dizini>/`), `webapp/` taşımaz; kaynak `src/<ns-
 
 Metinler `messagebundle(_tr).properties` (136 anahtar; seçim varyantının 23 `sv.*` anahtarı dahil — 2026-12-10'a kadar
 113); tüketici bunları manifest `ortak` modeliyle okur. Yorumlardaki
-`H…` / `F…` etiketleri kaynak kurulumun karar ve tasarım kayıtlarıdır — yeni projede karşılığı yoktur,
+Yorumlardaki `H…` / `F…` / `L-…` / `D…` / `S-…` / `P…` gibi kısa etiketler kaynak kurulumun karar ve tasarım kayıtlarıdır — yeni projede karşılığı yoktur,
 gerekçe metni yanlarında yazılıdır. Yorumlardaki ve `messagebundle*.properties` başlığındaki `1.3.0` / `1.4.0` sürüm
 notları kaynak kurulumun tarihçesidir.
 
