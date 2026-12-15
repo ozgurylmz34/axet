@@ -252,6 +252,7 @@ config/          install.py'nin birleştirdiği izin kuralları
 scripts/         install.py · doctor.py · session_brief.py · guncelle.py · testler.py · guncelle_proje.py · yeni_proje.py
                  new_project.py · new_package.py · conn_sablon.py · tarayici_hazirla.py · sap_stamp.py
                  project_precommit.py · check_package_naming.py · behavior_manifest.py · merge_pr.py · ajan_kurulum.py
+                 pdf_metin.py (PDF → UTF-8 metin; pdftotext'i Git for Windows kökünde de bulur)
 tests/           template script'lerinin testleri: python tests\run_tests.py (skill testleri skill klasöründe)
 docs/            onboarding.md (kurulum ve sorun giderme) · izin-kurallari.md · sap-api-policy.md
 .github/         CI iş akışı + hata/öneri bildirim formu

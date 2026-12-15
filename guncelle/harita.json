@@ -357,7 +357,8 @@
         "scripts/project_precommit.py",
         "scripts/merge_pr.py",
         "scripts/tarayici_hazirla.py",
-        "scripts/testler.py"
+        "scripts/testler.py",
+        "scripts/pdf_metin.py"
       ],
       "yukleme": "kullanıcı/bakımcı terminalden çalıştırır; aXet bağlamına yüklenmez",
       "etkin": "aninda",
