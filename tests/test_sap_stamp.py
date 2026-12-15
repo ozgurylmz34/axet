@@ -176,6 +176,30 @@ class Z250DamgaKimligiTest(GeciciTest):
         self.assertNotIn("AXET-SAP-YASAK-KANON", self._damgali())
         self.assertRegex(blok, r"SAP-STAMP-ID: AXET-SAP-YASAK-[0-9a-f]{12}\n")
 
+    def test_F1_kimlik_satiri_silinmis_damga_damgala_ile_onarilir(self):
+        """Bağımsız inceleme F1: metin aynı, `SAP-STAMP-ID` satırı silinmiş → `denetle` farkli (doctor FAIL);
+        `durum` da "guncel" DEMEMELİ, yoksa `damgala` yazmaz ve FAIL kalıcı olur."""
+        damga = re.sub(r"^SAP-STAMP-ID: \S+\n", "", self._damgali(), count=1, flags=re.M)
+        self.assertNotIn("SAP-STAMP-ID", damga, "fixture geçersiz: kimlik satırı silinmedi")
+        self.assertEqual(sap_stamp.denetle(damga)[0], "farkli")
+        self.assertEqual(sap_stamp.durum(damga), "farkli")
+        onarilmis, onceki = sap_stamp.damgala(damga)
+        self.assertEqual(onceki, "farkli")
+        self.assertEqual(sap_stamp.denetle(onarilmis), ("guncel", ""))
+        # kontrol grubu: sağlam damga bir daha yazılmaz
+        self.assertEqual(sap_stamp.damgala(onarilmis), (onarilmis, "guncel"))
+
+    def test_F1_CRLF_damga_guncel_ve_kimlik_okunur(self):
+        """CRLF'li AGENTS.md: kimlik satırı `\r\n` ile biter; okunmazsa damga "kimlik satırı yok" görünürdü."""
+        crlf = self._damgali().replace("\n", "\r\n")
+        self.assertEqual(sap_stamp.denetle(crlf), ("guncel", ""))
+        self.assertEqual(sap_stamp.durum(crlf), "guncel")
+        self.assertEqual(sap_stamp.damgala(crlf), (crlf, "guncel"))
+        eski = re.sub(r"SAP-STAMP-ID: \S+", "SAP-STAMP-ID: AXET-SAP-0.5.5", crlf)
+        st, ayrinti = sap_stamp.denetle(eski)
+        self.assertEqual(st, "guncel")
+        self.assertIn("eski biçim damga kimliği AXET-SAP-0.5.5", ayrinti)
+
     def test_kimlik_satir_sonu_farkina_duyarsiz(self):
         g = sap_stamp.kanonik_govde()
         self.assertEqual(sap_stamp.kimlik(g), sap_stamp.kimlik(g.replace("\n", "\r\n") + "  \n"))

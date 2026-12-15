@@ -21,6 +21,7 @@ import argparse
 import contextlib
 import io
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -884,6 +885,80 @@ class Z225KesintidenSurmeTest(GuncelleTemel):
         self._ilk_yarisi()
         (self.f.durum_dizini() / "RAPOR.md").write_text("# rapor\n", encoding="utf-8")
         self.assertEqual(self._siradaki(), "2")
+
+    def _hazirla_json(self) -> dict:
+        return json.loads((self.f.durum_dizini() / "hazirla.json").read_text(encoding="utf-8"))
+
+    def test_F2_commitsiz_kapanmis_turdan_sonra_hazirla_yeni_tur_acar(self):
+        """Bağımsız inceleme F2: commit'siz kapanan turda HEAD etikette kalır; sonraki turun `hazirla`sı
+        o etiketi "bu turda atılmış" sayıp `hazirla.json` yazmıyordu, `devam` da "KAPANMIŞ" diyordu."""
+        self._ilk_yarisi()
+        eski = self._hazirla_json()
+        (self.f.durum_dizini() / "RAPOR.md").write_text("# rapor\n", encoding="utf-8")   # tur kapandı
+        self.assertEqual(self._head(), self.git(self.f.tuketici, "rev-parse",
+                                                f"refs/tags/{eski['etiket']}^{{commit}}").stdout.strip(),
+                         "fixture kurgusu: HEAD eski etikette olmalı")
+        time.sleep(1.1)
+        r = self.f.calistir("hazirla")
+        self.assertEqual(r.returncode, 0, self.cikti(r))
+        self.assertNotIn("zaten atılmış", r.stdout)
+        yeni = self._hazirla_json()
+        self.assertNotEqual(yeni["etiket"], eski["etiket"], "yeni tur yeni geri dönüş noktası almalı")
+        self.assertIn(yeni["etiket"], self._etiketler())
+        self.assertEqual(self._siradaki(), "4")
+
+    def test_F2_bayat_yarim_turdan_sonra_hazirla_yeni_etiket_atar(self):
+        """`devam`ın 24 saat sınırı `hazirla`nın yeniden kullanımında da geçerli."""
+        self._ilk_yarisi()
+        eski = self._hazirla_json()["etiket"]
+        hj = self.f.durum_dizini() / "hazirla.json"
+        eskizaman = time.time() - (25 * 3600)
+        os.utime(hj, (eskizaman, eskizaman))
+        time.sleep(1.1)
+        r = self.f.calistir("hazirla")
+        self.assertEqual(r.returncode, 0, self.cikti(r))
+        self.assertNotIn("zaten atılmış", r.stdout)
+        self.assertNotEqual(self._hazirla_json()["etiket"], eski)
+
+    def test_F3_geri_al_sonrasi_kullanici_duzenlemesi_anlik_commite_girer(self):
+        """Bağımsız inceleme F3: `geri_alindi` (ve yazım olmayan her durum) kaydı "motorun yazdığı" SAYILMAZ ⇒
+        geri-al sonrası kullanıcının elle düzenlediği dosya yerel anlık commit'e girer, yeni etiket atılır."""
+        self._ilk_yarisi()
+        self.assertEqual(self.f.calistir("olc", "--asama", "once").returncode, 0)
+        self.f.calistir("uygula", "--otomatik")
+        r = self.f.calistir("geri-al", "--hepsi")
+        self.assertEqual(r.returncode, 0, self.cikti(r))
+        yol = "core/00-temel.md"
+        icerik = (self.f.tuketici / yol).read_text(encoding="utf-8") + "kullanicinin geri-al sonrasi satiri\n"
+        self.f.yerel_degistir(yol, icerik)
+        etiketler = self._etiketler()
+        time.sleep(1.1)
+        r = self.f.calistir("hazirla")
+        self.assertEqual(r.returncode, 0, self.cikti(r))
+        self.assertNotIn("zaten atılmış", r.stdout)
+        self.assertEqual(len(self._etiketler()), len(etiketler) + 1)
+        commitli = self.git(self.f.tuketici, "show", f"HEAD:{yol}").stdout
+        self.assertIn("kullanicinin geri-al sonrasi satiri", commitli,
+                      "kullanıcı içeriği geri dönüş noktasının commit'inde OLMALI")
+
+    def test_F3_motorun_yazdigi_dosya_sonradan_elle_duzenlenirse_kullanicinin_sayilir(self):
+        """İçerik kanıtı: kayıt `dogrulandi` olsa da diskteki hash `beklenen_sha` değilse dosya kullanıcınındır."""
+        self._ilk_yarisi()
+        self.assertEqual(self.f.calistir("olc", "--asama", "once").returncode, 0)
+        self.f.calistir("uygula", "--otomatik")
+        dur = json.loads((self.f.durum_dizini() / "durum.json").read_text(encoding="utf-8"))
+        yazilan = sorted(y for y, x in dur["dosyalar"].items()
+                         if x.get("durum") == "dogrulandi" and x.get("beklenen_sha")
+                         and (x.get("hedef_yol") or y) == y and (self.f.tuketici / y).is_file()
+                         and not y.endswith(".png"))
+        self.assertTrue(yazilan, "fixture kurgusu: uygula doğrulanmış metin dosyası yazmalıydı")
+        yol = yazilan[0]
+        self.f.yerel_degistir(yol, (self.f.tuketici / yol).read_text(encoding="utf-8") + "elle eklenen satir\n")
+        etiketler = self._etiketler()
+        time.sleep(1.1)
+        r = self.f.calistir("hazirla")
+        self.assertEqual(r.returncode, 0, self.cikti(r))
+        self.assertEqual(len(self._etiketler()), len(etiketler) + 1, self.cikti(r))
 
 
 class PlanKenarTest(GuncelleTemel):
@@ -2213,6 +2288,24 @@ class Z241KapanisInstallTest(AkisTemel):
                                       "kapanışta BAŞARISIZ (çıkış 1"), yb)
         self.assertIn("scripts", yb)
         self.assertIn("install.py\" — sonra aXet'i kapat-aç", yb)
+
+    def test_F4_RAPOR_kapat_ac_bolumu_YENIDEN_BASLAT_satiriyla_ayni_olcutte(self):
+        """Bağımsız inceleme F4: RAPOR.md "aXet'i kapat-aç" bölümü de yalnız bu turda inen dosyalardan."""
+        r = self._kapanis()
+        self.assertEqual(r.returncode, 0, self.cikti(r))
+        rapor = (self.f.durum_dizini() / "RAPOR.md").read_text(encoding="utf-8")
+        self.assertIn("## aXet'i kapat-aç\ngerekli — install-sonra-yeni-oturum", rapor)
+        # inmeyen dosyanın sınıfı gerekçe olarak sayılmaz: plan permissions'ı indirdi, durum'dan düşür
+        yol = self.f.durum_dizini() / "durum.json"
+        dur = json.loads(yol.read_text(encoding="utf-8"))
+        self.assertEqual(dur["dosyalar"]["config/permissions.json"]["durum"], "dogrulandi")
+        dur["dosyalar"]["config/permissions.json"]["durum"] = "atlandi"
+        yol.write_text(json.dumps(dur, ensure_ascii=False), encoding="utf-8")
+        self.assertEqual(self.f.plan()["yeniden_baslat"], "install-sonra-yeni-oturum",
+                         "kontrol: planın tamamı hâlâ install ister")
+        self.f.calistir("kapanis", "--kabul", "F4 testi: dosya atlandı sayıldı")
+        rapor = (self.f.durum_dizini() / "RAPOR.md").read_text(encoding="utf-8")
+        self.assertNotIn("gerekli — install-sonra-yeni-oturum", rapor)
 
     def test_kontrol_grubu_install_gerekmeyen_turda_install_kosmaz(self):
         self.assertNotIn("config/permissions.json", self.f.vakalar(), "fixture kurgusu (V4e)")

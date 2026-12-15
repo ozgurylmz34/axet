@@ -76,6 +76,13 @@ def _damga_govdesi(blok: str) -> str:
     return _KIMLIK.sub("", ic, count=1).strip()
 
 
+def _kimlik_oku(blok: str) -> str | None:
+    """Damga bloğundaki `SAP-STAMP-ID` değeri; satır yoksa None. CRLF'li dosyada da okunur (`$` `\r`'den önce
+    eşleşmez — normalize edilmeden aranırsa CRLF'li damga "kimlik satırı yok" görünürdü)."""
+    m = _KIMLIK.search(blok.replace("\r\n", "\n"))
+    return m.group(1) if m else None
+
+
 def _sinirlar(metin: str) -> tuple[int, int] | None:
     i, j = metin.find(BASLA), metin.find(BITIR)
     return (i, j + len(BITIR)) if i >= 0 and j > i else None
@@ -108,7 +115,11 @@ def durum(agents_metni: str) -> str:
     s = _sinirlar(agents_metni)
     if not s:
         return "yok"
-    # Z250: kimlik satırı HARİÇ gövde karşılaştırılır (eski biçimli kimlik + aynı metin = güncel).
+    # Z250: kimlik satırı HARİÇ gövde karşılaştırılır (eski biçimli kimlik + aynı metin = güncel). Kimlik satırı
+    # YOKSA güncel DEĞİL: `denetle` onu "farkli" sayar; burada "guncel" denirse `damgala` onarmaz ve doctor FAIL'i
+    # kalıcı olur (bağımsız inceleme F1, 2026-12-15).
+    if _kimlik_oku(agents_metni[s[0]:s[1]]) is None:
+        return "farkli"
     return "guncel" if _norm(_damga_govdesi(agents_metni[s[0]:s[1]])) == _norm(kanonik_govde()) else "farkli"
 
 
@@ -120,8 +131,9 @@ KATEGORILER = ("A", "B", "C", "D")
 def kanonik_denetle() -> tuple[bool, str]:
     """Template tarafı: kanonik bölüm okunuyor mu ve dört kategori satırını da taşıyor mu.
 
-    Bölüm bir sonraki `## ` başlığında biter; araya yanlışlıkla `## ` girerse bölüm sessizce kısalır ve damga kısa
-    metinle yenilenirdi. Kategori sayımı bunu yakalar.
+    Bölüm `AXET-SAP-YASAK-KANON:BASLA` / `BITIR` işaretlerinin arasıdır (Z250); işaret eksik, çift ya da ters sıradaysa
+    `kanonik_blok` hata verir → (False, neden). İşaretler yanlış yere taşınıp bölüm kısalırsa kategori sayımı bunu
+    yakalar.
     """
     try:
         blok = kanonik_blok()
@@ -153,8 +165,7 @@ def denetle(agents_metni: str) -> tuple[str, str]:
     if nb != 1 or nt != 1 or not s or agents_metni.count(BASLA) != 1:
         return "bozuk", f"işaret sayısı BASLA×{nb} BITIR×{nt} (tam 1'er ve değiştirilmemiş olmalı)"
     blok = agents_metni[s[0]:s[1]]
-    m_eski = _KIMLIK.search(blok)
-    eski = m_eski.group(1) if m_eski else None
+    eski = _kimlik_oku(blok)
     govde = _damga_govdesi(blok)
     if eski is None:
         return "farkli", "damgada SAP-STAMP-ID satırı yok (elle değiştirilmiş)"

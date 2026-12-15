@@ -3125,15 +3125,22 @@ def komut_kapanis(b: Baglam, args) -> int:
     else:
         rapor += ["- ÖLÇÜLEMEDİ (bütünlük turu koşmadı) — 'temiz' DEĞİL"]
 
-    dv = etkin_davranis(None) if plan["yeniden_baslat"] == "gerekmez" else None
-    if plan["yeniden_baslat"] == "gerekmez":
-        rapor += ["", f"## aXet'i kapat-aç\ngerekmez ({dv['aciklama']})"]
+    # Bağımsız inceleme F4 (2026-12-15): bölüm de `YENİDEN BAŞLAT:` satırıyla AYNI ölçütten — yalnız bu
+    # turda diske inen dosyalar. Planın tamamından türetilirse seçilmeyen/atlanan kalem RAPOR.md'de
+    # "kapat-aç gerekli" dedirtir, motorun satırı "gerekmez" der (çelişki).
+    yb = _uygulanan_yeniden_baslat(plan, durum, secili)
+    if yb is None:
+        rapor += ["", f"## aXet'i kapat-aç\ngerekmez ({etkin_davranis(None)['aciklama']}; "
+                      f"yalnız bu turda diske inen dosyalara bakıldı)"]
     else:
+        inen = {y for y, x in (durum.get("dosyalar") or {}).items()
+                if isinstance(x, dict) and x.get("durum") == "dogrulandi"}
         sebep = ", ".join(sorted({d["sinif"] or "sınıfsız" for kalem in plan["kalemler"]
+                                  if kalem.get("id") in secili
                                   for d in kalem["dosyalar"]
-                                  if d["etkin"] in ("yeni-oturum", "install-sonra-yeni-oturum")}))
-        rapor += ["", f"## aXet'i kapat-aç\ngerekli — {plan['yeniden_baslat']} "
-                      f"(neden: sınıf {sebep})"]
+                                  if d.get("yol") in inen
+                                  and d["etkin"] in ("yeni-oturum", "install-sonra-yeni-oturum")}))
+        rapor += ["", f"## aXet'i kapat-aç\ngerekli — {yb} (neden: sınıf {sebep or 'tanınmayan etkin'})"]
     # Z241: `install-sonra-yeni-oturum` adımını ajana bırakmak tutmadı (ölçüldü 2026-11-17: model
     # yalnız "kapat-aç" dedi). Kapanış install.py'yi KENDİSİ koşar ve sonucu makinece okunur tek
     # satırla bildirir (`YENİDEN BAŞLAT: …`). Koşma şartı (ölçüldü 2026-12-15, yalıtılmış config):
@@ -3142,7 +3149,6 @@ def komut_kapanis(b: Baglam, args) -> int:
     # kullanıcının son kurulum bayraklarını bilmek gerekmez.
     yb_satiri = None
     if kod in (0, 3):
-        yb = _uygulanan_yeniden_baslat(plan, durum, secili)
         if yb == "install-sonra-yeni-oturum":
             ins = _kapanis_install(k)
             rapor += [f"install.py (kapanışta motor koşturdu): {ins['ozet']}"]
@@ -3434,14 +3440,18 @@ def _bu_turun_geri_donus_noktasi_(klon: Klon) -> str | None:
     yeniden başladı ⇒ 3 etiket, 3 kez plan hesabı. Daha kötüsü: `uygula` yarıda kesildiyse ikinci
     `hazirla` motorun YARIM yazdığı dosyaları "yerel anlık" commit'e alır ve yeni etiket o yarım
     hâli geri dönüş noktası yapardı.
-    Yeniden kullanma şartları (hepsi): `hazirla.json` okunur · etiketi çözülür ve HEAD'i gösterir
-    (arada kapanış commit'i yok) · izlenen her kirli yol motorun BU TURDA yazdığı bir yoldur
-    (`durum.json`'da `hazirla` anından sonraki kayıt; taşımada hedef yol da). Kullanıcının kendi
-    değiştirdiği izlenen dosya varsa eski davranış: anlık commit + yeni etiket (o değişiklik eski
-    etikette YOKTUR, geri alma onu kaybettirirdi).
+    Yeniden kullanma şartları (hepsi): `hazirla.json` okunur · tur KAPANMAMIŞ ve
+    `DEVAM_AZAMI_SAAT`'ten yeni (`_tur_kapanmis_mi`; commit'siz kapanan turda HEAD etikette kalır, o
+    etiket bir sonraki turun noktası DEĞİLDİR — bağımsız inceleme F2) · etiketi çözülür ve HEAD'i
+    gösterir (arada kapanış commit'i yok) · izlenen her kirli yolun içeriği motorun BU TURDA yazıp
+    doğruladığı içeriktir (`_motorun_yazdigi_mi`). Kullanıcının kendi değiştirdiği izlenen dosya
+    varsa eski davranış: anlık commit + yeni etiket (o değişiklik eski etikette YOKTUR, geri alma
+    onu kaybettirirdi).
     """
     h = _oku(klon.durum_dizini / "hazirla.json", None)
     if not isinstance(h, dict) or not isinstance(h.get("etiket"), str):
+        return None
+    if _tur_kapanmis_mi(klon) is not None:
         return None
     etiket, bas = h["etiket"], _an(h.get("zaman"))
     head = klon.git("rev-parse", "--verify", "--quiet", "HEAD^{commit}").stdout.strip()
@@ -3464,17 +3474,65 @@ def _bu_turun_geri_donus_noktasi_(klon: Klon) -> str | None:
         i += 1
     if not kirli:
         return etiket
-    plan = _oku(klon.durum_dizini / "plan.json", None) or {}
-    hedefler = {d["yol"]: d.get("yeni_yol") for kalem in plan.get("kalemler", [])
-                for d in kalem.get("dosyalar", []) if isinstance(d, dict) and "yol" in d}
-    motorun: set[str] = set()
-    for yol, kayit in (durum_oku(klon).get("dosyalar") or {}).items():
-        an = _an(kayit.get("zaman")) if isinstance(kayit, dict) else None
-        if an is not None and an >= bas:
-            motorun.add(yol)
-            if hedefler.get(yol):
-                motorun.add(hedefler[yol])
-    return etiket if kirli <= motorun else None
+    kayitlar = durum_oku(klon).get("dosyalar") or {}
+    return etiket if all(_motorun_yazdigi_mi(klon, y, kayitlar, bas) for y in kirli) else None
+
+
+_YAZIM_DURUMLARI = ("uygulandi", "dogrulandi")   # motorun dosyayı DİSKE yazdığı kayıtlar
+
+
+def _motorun_yazdigi_mi(klon: Klon, yol: str, kayitlar: dict, bas: datetime.datetime) -> bool:
+    """Kirli `yol`un bugünkü içeriği motorun BU TURDA yazdığı içerik mi — İÇERİKLE kanıtlanır.
+
+    Bağımsız inceleme F3 (2026-12-15): "bu tur `durum.json`'a giren her yol" ölçütü `atlandi`,
+    `bekliyor` (yargı vakası, motor dosyaya YAZMAZ) ve `geri_alindi` kayıtlarını da sayıyordu ⇒
+    geri-al sonrası kullanıcı düzenlemesi "motorun" sayıldı, anlık commit atılmadı, kullanıcı içeriği
+    hiçbir geri dönüş noktasında kalmadı. Şimdi: kayıt bu turun ve yazım durumunda OLMALI ve diskteki
+    hash kaydın `beklenen_sha`'sına EŞİT olmalı (yazımdan sonra elle düzenlenen dosya da böylece
+    kullanıcınındır). Taşımada: kaynak yol diskte YOK, hedef yolun hash'i beklenen. Silmede
+    `beklenen_sha` yok ve yol diskte yok."""
+    def _bu_tur(kayit) -> bool:
+        if not isinstance(kayit, dict) or kayit.get("durum") not in _YAZIM_DURUMLARI:
+            return False
+        an = _an(kayit.get("zaman"))
+        return an is not None and an >= bas
+
+    kayit = kayitlar.get(yol)
+    if _bu_tur(kayit):
+        hedef = kayit.get("hedef_yol") or yol
+        if hedef != yol:
+            return klon.disk_sha(yol) is None          # taşımanın kaynağı: motor kaldırdı
+        return klon.disk_sha(yol) == kayit.get("beklenen_sha")
+    for kaynak, k2 in kayitlar.items():                 # taşımanın hedefi
+        if kaynak != yol and _bu_tur(k2) and k2.get("hedef_yol") == yol:
+            return klon.disk_sha(yol) == k2.get("beklenen_sha")
+    return False
+
+
+def _tur_kapanmis_mi(klon: Klon) -> str | None:
+    """Bu klondaki son tur (`hazirla.json`) artık SÜRDÜRÜLEMEZ mi — nedeni, ya da None (açık tur).
+
+    `hazirla` (etiketi yeniden kullanma) ve `devam` (kaldığın adım) AYNI ölçütü kullanır: mühür
+    (`uygulanan.json`) ya da RAPOR.md `hazirla.json`'dan sonra yazıldıysa tur kapanmıştır;
+    `DEVAM_AZAMI_SAAT`'ten eski yarım tur da sürdürülmez (plan bayatlamış olabilir)."""
+    d = klon.durum_dizini
+    hazirla_dosya = d / "hazirla.json"
+    if not hazirla_dosya.is_file():
+        return "hazirla.json yok"
+    bas = hazirla_dosya.stat().st_mtime
+    uygulanan = _oku(d / "uygulanan.json", {}) or {}
+    kalemler = uygulanan.get("kalemler") if isinstance(uygulanan, dict) else None
+    for m in (kalemler or {}).values():
+        an = _an(m.get("zaman")) if isinstance(m, dict) else None
+        if an is not None and an.timestamp() >= bas:
+            return "kapandi"
+    rapor = d / "RAPOR.md"
+    if rapor.is_file() and rapor.stat().st_mtime >= bas:
+        return "kapandi"
+    yas_saat = (time.time() - bas) / 3600
+    if yas_saat > DEVAM_AZAMI_SAAT:
+        return f"bayat:{yas_saat:.0f}"
+    return None
 
 
 DEVAM_AZAMI_SAAT = 24   # bundan eski yarım tur "kaldığın yer" sayılmaz: plan bayatlamış olabilir
@@ -3502,21 +3560,17 @@ def komut_devam(klon: Klon, args) -> int:
     etiket = h.get("etiket")
     bas = hazirla_dosya.stat().st_mtime
     yas_saat = (time.time() - bas) / 3600
-    uygulanan = _oku(d / "uygulanan.json", {}) or {}
-    kapandi = any(isinstance(m, dict) and (_an(m.get("zaman")) or datetime.datetime.min.replace(
-                      tzinfo=datetime.timezone.utc)).timestamp() >= bas
-                  for m in (uygulanan.get("kalemler") or {}).values())
-    rapor = d / "RAPOR.md"
-    if kapandi or (rapor.is_file() and rapor.stat().st_mtime >= bas):
+    kapanis = _tur_kapanmis_mi(klon)
+    if kapanis == "kapandi":
         return _bitir("2", "guncelle.py onkontrol",
                       f"son tur ({etiket}) KAPANMIŞ — yeni tur baştan başlar")
     if not isinstance(etiket, str) or not klon.var_mi(f"refs/tags/{etiket}"):
         return _bitir("2", "guncelle.py onkontrol",
                       f"geri dönüş etiketi ({etiket}) klonda yok — tur baştan başlar")
-    if yas_saat > DEVAM_AZAMI_SAAT:
+    if kapanis is not None:
         return _bitir("2", "guncelle.py onkontrol",
                       f"yarım tur {yas_saat:.0f} saat önce başlamış (> {DEVAM_AZAMI_SAAT}) — "
-                      f"baştan başla; `hazirla` aynı etiketi yeniden kullanır, yenisini atmaz")
+                      f"baştan başla; `hazirla` yeni bir geri dönüş noktası atar")
 
     def _bu_tur(ad: str) -> bool:
         y = d / ad
