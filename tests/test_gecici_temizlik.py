@@ -100,6 +100,9 @@ class GeciciTemizlikTest(GeciciTest):
         for ad in ("eski", "kok.log", "yeni.txt", "sap_scratch"):
             self.assertTrue((self.t / ad).exists(), ad)
         self.assertEqual(sorted(a["yol"] for a in self.plan()["adaylar"]), ["eski", "kok.log"])
+        for komut in ('.py" --sil', ".py --sil", "gecici_temizlik.py"):   # Ö1: hazır silme komutu basılmaz
+            self.assertNotIn(komut, r.stdout)
+        self.assertIn("PLAN: yazıldı:", r.stdout)
 
     def test_tmp_yoksa_plan_yazilmaz(self):
         os.rmdir(self.t)
@@ -172,6 +175,97 @@ class GeciciTemizlikTest(GeciciTest):
         self.assertIn(".tmp/kok.log  — açık iş çapası", r.stdout)
         self.assertTrue((self.t / "sap_scratch" / "x.abap").exists() and (self.t / "kok.log").exists())
         self.assertFalse((self.t / "eski").exists())
+
+    # --- F1 (bağımsız inceleme 2026-12-15): plandaki takma ad KORU / çapa / ters bağ korumasını atlatmamalı ---
+    def takma_ad_kur(self) -> None:
+        self.kur()
+        self.yaz(self.p / ".axet-code" / "memory" / "project_is-listesi.md", "- iş — ayrıntı: .tmp/keepme\n")
+        (self.t / "keepme").mkdir()
+        (self.t / "target").mkdir()
+        self.yaz(self.t / "keepme" / "k.txt", "k")
+        self.yaz(self.t / "target" / "t.txt", "t")
+        eskit(self.t / "keepme")
+        eskit(self.t / "target")
+        self.bag_var = junction(self.p / "baglanti", self.t / "target")
+        self.izin_ver()
+
+    def plana_ekle(self, ad: str) -> None:
+        self.listele()
+        plan = self.plan()
+        plan["adaylar"].append({"yol": ad, "tur": "klasor", "boyut": 1, "en_yeni_mtime": 0})
+        (self.t / gt.PLAN_ADI).write_text(json.dumps(plan), encoding="utf-8")
+
+    def test_F1_takma_ad_tum_silmeyi_reddeder_birebir_ad_kontrol_grubu(self):
+        self.takma_ad_kur()
+        vakalar = [("sap_scratch", "sap_scratch/x.abap", "KORU"), ("keepme", "keepme/k.txt", "açık iş çapası")]
+        if self.bag_var:
+            vakalar.append(("target", "target/t.txt", "şu bağ buraya işaret ediyor"))
+        for ad, kanit, sebep in vakalar:
+            for takma in (ad + ".", ad.upper()):
+                self.plana_ekle(takma)
+                r = self.sil()
+                self.assertEqual(r.returncode, 2, (takma, self.cikti(r)))
+                self.assertIn("takma ad", r.stderr)
+                self.assertTrue((self.t / kanit).exists(), takma)
+                self.assertTrue((self.t / "kok.log").exists(), takma)       # tüm silme reddedildi
+            self.plana_ekle(ad)                                               # kontrol grubu: birebir ad
+            r = self.sil()
+            self.assertEqual(r.returncode, 0, (ad, self.cikti(r)))
+            self.assertIn(f".tmp/{ad}  — {sebep}", r.stdout)
+            self.assertTrue((self.t / kanit).exists(), ad)
+            self.yaz(self.t / "kok.log", "k")
+            eskit(self.t / "kok.log")
+        if not self.bag_var:
+            self.skipTest("ters bağ vakası ÖLÇÜLEMEDİ: bağ yaratılamadı (KORU + çapa vakaları koştu)")
+
+    def test_F1_kisa_ad_8_3_reddedilir(self):
+        if os.name != "nt":
+            self.skipTest("8.3 kısa ad yalnız Windows")
+        import ctypes
+        self.takma_ad_kur()
+        tampon = ctypes.create_unicode_buffer(1024)
+        n = ctypes.windll.kernel32.GetShortPathNameW(str(self.t / "sap_scratch"), tampon, 1024)
+        kisa = Path(tampon.value).name if n else ""
+        if not kisa or kisa == "sap_scratch":
+            self.skipTest("ÖLÇÜLEMEDİ: bu birimde 8.3 kısa ad kapalı")
+        self.plana_ekle(kisa)
+        r = self.sil()
+        self.assertEqual(r.returncode, 2, (kisa, self.cikti(r)))
+        self.assertIn("takma ad", r.stderr)
+        self.assertTrue((self.t / "sap_scratch" / "x.abap").exists())
+
+    def test_F1_kalkmis_girdi_artik_yok_tum_silmeyi_reddetmez(self):
+        self.kur()
+        self.izin_ver()
+        self.listele()
+        os.unlink(self.t / "kok.log")
+        r = self.sil()
+        self.assertEqual(r.returncode, 0, self.cikti(r))
+        self.assertIn(".tmp/kok.log  — artık yok", r.stdout)
+        self.assertFalse((self.t / "eski").exists())
+
+    # --- Ö2: sağ kalan mutantları öldüren testler ---
+    def test_olc_bagin_icine_girmez(self):
+        hedef = self.tmp / "dis-hedef"
+        hedef.mkdir()
+        self.yaz(hedef / "buyuk.bin", "x" * 1000)
+        (self.t / "aday").mkdir()
+        self.yaz(self.t / "aday" / "f.txt", "f")
+        if not junction(self.t / "aday" / "bag", hedef):
+            self.skipTest("ÖLÇÜLEMEDİ: bağ yaratılamadı (yetki)")
+        o = gt.olc(str(self.t / "aday"))
+        self.assertEqual((o["dosya"], o["boyut"], o["bag"]), (1, 1, 1), o)
+
+    def test_on_kosul_realpath_dali_bag_tespiti_kacirsa_da_reddeder(self):
+        os.rmdir(self.t)
+        hedef = self.tmp / "baska"
+        hedef.mkdir()
+        if not junction(self.t, hedef):
+            self.skipTest("ÖLÇÜLEMEDİ: bağ yaratılamadı (yetki)")
+        with mock.patch.dict(os.environ, self.env, clear=True), mock.patch.object(gt, "bag_mi", return_value=False):
+            with self.assertRaises(gt.Red) as cm:
+                gt.on_kosul(self.p)
+        self.assertIn("proje kökü dışında", str(cm.exception))
 
     def test_plan_bayat_ve_uygulanmis_plan_red(self):
         self.kur()

@@ -59,11 +59,13 @@ description: >
      alma; gitignore'lu `.tmp/`'ye taşınmasını öner (ekip dersi "geçici dosyalar .tmp/'ye").
    - **`.tmp/` temizliği** (proje kökünde): `python "<AXET_HOME>/scripts/gecici_temizlik.py"` — salt okur listeler
      (yalnız `.tmp/`'nin doğrudan alt girdileri; 7 günden eski, araç durumu olmayan, iş listesinde ya da devir notunda
-     anılmayan) ve plan yazar. `ADAY: 0` ise geç. Aday varsa listeyi göster ve sor — `ask_user`: `Sil` · `Bırak`;
-     "kırılacak referans" satırı yoksa önerin `Sil`, varsa `Bırak`. **Yalnız cevap `Sil` ise** aynı turda
-     `python "<AXET_HOME>/scripts/gecici_temizlik.py" --sil` (`--sil` betikten hemen sonra gelir; araç başka konumu
-     reddeder). Cevap `Bırak` ya da cevap yoksa silme yok. Elle `rm`/`Remove-Item` yok; silme komutunu kullanıcıya
-     hazır komut olarak da verme. Araç `[RED]` derse çıktıyı aynen bildir, dolanma.
+     anılmayan) ve plan yazar. `ADAY: 0` ise geç. Aday varsa kullanıcıya şunları göster: silme alanı satırı · aday
+     sayısı · toplam boyut · aday satırları · korunanlar ve nedeni · kırılacak referanslar. Sonra sor — `ask_user`:
+     `Sil` · `Bırak`; "kırılacak referans" satırı yoksa önerin `Sil`, varsa `Bırak`. **Yalnız cevap `Sil` ise** aynı
+     turda `python "<AXET_HOME>/scripts/gecici_temizlik.py" --sil` — komut TAM bu biçimde: `--sil` tırnaksız,
+     betikten sonra TEK boşlukla, ilk argüman (araç başka konumu reddeder; tırnaklı `--sil`, çift boşluk ya da sekme
+     onay kuralına uymaz ama araç bunu göremez). Cevap `Bırak` ya da cevap yoksa silme yok. Elle `rm`/`Remove-Item`
+     yok; silme komutunu kullanıcıya hazır komut olarak da verme. Araç `[RED]` derse çıktıyı aynen bildir, dolanma.
    - Bozuk/yarım yazılmış dosyayı commit etme; checkpoint'e "commit edilmedi: <dosya>, <neden>" yaz.
    - `main` ya da `master` üzerindeysen önce `git switch -c wip/<YYYY-AA-GG>-<kisa-konu>` (değişiklikler yeni dalda kalır).
    - **Başka günün `wip/` dalındaysan** (dal adındaki tarih bugün değil): iş listesinde bugünkü işin maddesi `dal: <bu dal>`

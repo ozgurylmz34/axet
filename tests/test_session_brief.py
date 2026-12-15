@@ -578,6 +578,11 @@ class IsListesiKovaTest(GeciciTest):
         self.assertEqual(out[0], "Aktif işler: 4 (`bekliyor` etiketli 3: kullanıcı, müşteri · etiketsiz 1)")
         self.assertIn("  - iş Y — durum: bekliyor (kullanıcı: test sonucu) · sonraki adım: düzelt", out)
 
+    def test_ic_ice_parantezli_kim_etiket_sayilmaz(self):
+        # F3: `[^():]` sınırı — yarım "müşteri (Ali" adı üretilmez; kalem etiketsiz sayılır
+        out = self.bolum(["- iş Y — durum: bekliyor (müşteri (Ali): onay)", "- iş Z — durum: bekliyor (kullanıcı)"])
+        self.assertEqual(out[0], "Aktif işler: 2 (`bekliyor` etiketli 1: kullanıcı · etiketsiz 1)")
+
     def test_sablonun_ornek_etiketi_sayilmaz(self):
         import session_brief as sb
         d = self.proje()

@@ -438,7 +438,9 @@ def _maddeler(text: str, baslik: str) -> list[str]:
 
 # Kova etiketi (şablon `project_is-listesi.md`): başkasını bekleyen aktif kalem `durum: bekliyor (<kim>)` taşır.
 # Etiketsiz kalem için özet hüküm vermez (sınıflamayı `%basla` metni okuyarak yapar) — etiket yoksa çıktı eskisiyle aynı.
-BEKLIYOR_RE = re.compile(r"durum:\s*bekliyor\s*\(\s*([^)]*?)\s*\)", re.I)
+# `kim` parantez ve iki nokta içermez (`[^():]`): iç içe parantezli `bekliyor (müşteri (Ali): onay)` etiket SAYILMAZ
+# (yarım `müşteri (Ali` adı üretmesin diye); şablon kim alanında parantezi yasaklar.
+BEKLIYOR_RE = re.compile(r"durum:\s*bekliyor\s*\(\s*([^():]*?)\s*[:)]", re.I)
 
 
 def is_listesi(proj: Path) -> list[str]:
@@ -452,7 +454,7 @@ def is_listesi(proj: Path) -> list[str]:
         bas = f"{baslik}: {len(maddeler)}"
         if baslik == "Aktif işler":
             # `bekliyor (kullanıcı: test sonucu)` → kim = "kullanıcı" (iki noktadan sonrası ne beklendiği)
-            kimler = [m.group(1).split(":")[0].strip() or "?" for m in (BEKLIYOR_RE.search(s) for s in maddeler) if m]
+            kimler = [m.group(1) or "?" for m in (BEKLIYOR_RE.search(s) for s in maddeler) if m]
             if kimler:
                 bas += (f" (`bekliyor` etiketli {len(kimler)}: " + _liste(sorted(set(kimler)))
                         + f" · etiketsiz {len(maddeler) - len(kimler)})")

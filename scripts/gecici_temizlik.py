@@ -9,8 +9,9 @@ listelemenin planını uygular. Kaynak: ekip çekirdeğinin aynı adlı aracı, 
       (aday yolları + boyut + en-yeni-mtime + zaman). `--plan-yok`: plan yazılmaz (`--sil` bu koşudan plan bulamaz).
   python "<AXET_HOME>/scripts/gecici_temizlik.py" --sil [--project-dir DİZİN] [--json]
       SON planı uygular (plan ≤120 dk eski olmalı). Önce plandaki her yolu basar; her adayı silmeden önce YENİDEN
-      doğrular: hâlâ silme alanında mı · hâlâ aday mı (KORU değil, çapa yok, ona işaret eden bağ yok, eşikten eski)
-      · plan dışı HİÇBİR şeyi silmez.
+      doğrular: adı `.tmp`'deki bir girdinin adıyla BİREBİR aynı mı (takma ad → tüm silme reddi) · hâlâ silme
+      alanında mı · hâlâ aday mı (KORU değil, çapa yok, ona işaret eden bağ yok, eşikten eski) · plan dışı HİÇBİR
+      şeyi silmez.
 
 SİLME ALANI (tek sabit: `TMP_DIZINI`) — yalnız `<proje>/.tmp/`in DOĞRUDAN alt girdileri aday olabilir; `.tmp`
   kendisi asla silinmez. Plan dosyasında bu alan dışında TEK yol varsa (elle düzenlenmiş plan) silmenin TAMAMI
@@ -26,7 +27,9 @@ SİLME ALANI (tek sabit: `TMP_DIZINI`) — yalnız `<proje>/.tmp/`in DOĞRUDAN a
   `ask_deny_uzunluk_ihlalleri`). Bu yüzden kural kısa ve konuma bağlıdır: `SIL_IZIN_DESENLERI` (`*.py --sil*` ·
   `*py" --sil*` · `*py' --sil*`). `--sil` başka yerde olsaydı (`… --json --sil`) metin desene uymaz, sorulmadan
   koşardı. argparse KULLANILMAZ: `--si` kısaltmasını `--sil` sayardı ve `--si` desene uymaz. Bilinen sınır (araç
-  ÖLÇEMEZ): betik adıyla `--sil` arasındaki fazladan boşluk argv'de görünmez; o yazım desene uymaz.
+  ÖLÇEMEZ): tırnaklı `"--sil"` / `'--sil'`, betik adıyla `--sil` arasında çift boşluk ya da sekme argv'de AYNI
+  görünür ama desene UYMAZ — motor sormaz, araç yine "ask kazanıyor" der (ham komut satırı güvenilir okunamıyor,
+  ölçüldü). Bu yüzden komut TAM şu biçimde yazılır: `--sil` tırnaksız, betikten sonra TEK boşlukla.
 ⛔ İZİN KURALI ÖN KOŞULU: `--sil`, aXet config'inde (global `install.config_path()` + proje `.axet-code.json`)
   silme komutuna uyan en uzun bash kuralı `ask` değilse silmeyi REDDEDER (exit 2) → `install.py`'yi yeniden koş.
   ⚠ Bu kural TEK BAŞINA onay DEĞİLDİR: `ask` etkileşimsiz `axet-code run` kipinde SORMADAN onaylar (ölçüldü
@@ -592,9 +595,19 @@ def sil(proj: Path, simdi: float, kip: str) -> dict:
         for ad in adlar:
             print(f"  .tmp/{ad}")
     kok_rp = os.path.realpath(tmp)
+    # ⛔ TAKMA AD REDDİ: plan adı `.tmp`'deki bir girdinin adıyla BİREBİR (büyük/küçük harf duyarlı) aynı olmalı.
+    # Windows sondaki noktayı atar (`sap_scratch.` → `sap_scratch`) ve 8.3 kısa adı çözer (`SAP_SC~1`); harf farkı
+    # da aynı girdiye çözülür. KORU/çapa/ters bağ denetimleri adla yapıldığı için takma ad onları atlatırdı (bağımsız
+    # inceleme 2026-12-15, ölçüldü). Bir girdiye çözülen ama birebir olmayan tek ad → silmenin TAMAMI reddedilir
+    # (elle düzenlenmiş plan). Hiçbir girdiye çözülmeyen ad "artık yok" sayılır (liste ile silme arasında kalkmış).
+    gercek = {e.name for e in os.scandir(kok_rp)}
+    for ad in adlar:
+        if ad not in gercek and os.path.lexists(os.path.join(kok_rp, ad)):
+            raise Red(f"plan adı {ad!r} .tmp'deki hiçbir girdinin adıyla birebir aynı değil ama bir girdiye çözülüyor "
+                      "(takma ad: sondaki nokta / kısa ad / harf farkı) — hiçbir şey silinmedi")
     esik = simdi - gun * 86400
     desenler, capa_okunan, capa_yok = capa_desenleri(proj)
-    yollar = {ad: os.path.join(kok_rp, ad) for ad in adlar if os.path.lexists(os.path.join(kok_rp, ad))}
+    yollar = {ad: os.path.join(kok_rp, ad) for ad in adlar if ad in gercek}
     ters, bilgi = ters_bag_taramasi(proj, yollar)
     if bilgi["kismi"]:
         raise Red(f"ters bağ taraması {TERS_GIRDI_TAVANI} girdi tavanına takıldı — kanıt yok, silme yapılmadı")
@@ -604,7 +617,7 @@ def sil(proj: Path, simdi: float, kip: str) -> dict:
          "belge_kapsam": belge_kapsam, "plan": adlar, "tmp_var": True}
     for ad in adlar:
         p = os.path.join(kok_rp, ad)
-        if not os.path.lexists(p):
+        if ad not in gercek:
             r["atlanan"].append({"yol": ad, "sebep": "artık yok"})
             continue
         if not icinde_mi(p, kok_rp):
@@ -677,7 +690,8 @@ def kapsam(r: dict) -> str:
         ters = "ters bağ: aday yok, taranmadı"
     return (f"KAPSAM: BAKTI: {bakti} · {capa} · {ters} · {r.get('belge_kapsam', '')} · BAKMADI: .tmp dışındaki "
             "dosyaların silinmesi (hiç), OS TEMP, proje dışındaki bağlar ve derinlik "
-            f"{TERS_DERINLIK} ötesi, izlenmeyen .md'lerdeki atıflar, .tmp içeriğinin git'te izlenip izlenmediği · "
+            f"{TERS_DERINLIK} ötesi, izlenmeyen .md'lerdeki atıflar, .tmp içeriğinin git'te izlenip izlenmediği, komut metninin yazımı (tırnaklı "
+            "--sil, çift boşluk, sekme argv'de görünmez; onay desenine uymaz) · "
             "ONAY: `ask` kuralı `axet-code run` kipinde sormadan onaylar (ölçüldü 1.3.0), TUI'de pencere açtığı "
             "ÖLÇÜLMEDİ — asıl onay %gun-sonu'nun ask_user sorusudur")
 
@@ -724,9 +738,8 @@ def listele_yaz(r: dict, kip: str, plan: Path | None, proj: Path) -> None:
     for k in r["korunan"]:
         if k["sebep"] in ("capa", "olculemedi", "ters-bag"):
             print(f"  {k['sebep']:<10} .tmp/{k['yol']}  — {k['ayrinti']}")
-    if plan:
-        print(f"PLAN: {plan} ({PLAN_OMRU_DK} dk geçerli) — silmek için (yalnız kullanıcı onayından sonra): "
-              f'{SIL_KOMUTU} --project-dir "{Path(r["proje"]).as_posix()}"')
+    if plan:  # silme komutu basılmaz: komutu `%gun-sonu` bilir, kullanıcıya hazır komut verilmez
+        print(f"PLAN: yazıldı: {plan} ({PLAN_OMRU_DK} dk geçerli)")
     else:
         print("PLAN: yazılmadı (--plan-yok ya da .tmp yok)")
     print(kapsam(r))
