@@ -5374,7 +5374,12 @@
       "skills-sap/sap-ui5-fiori/templates/ui5-freestyle/surum/1.71/webapp/util/SurumParca.js",
       "skills-sap/sap-ui5-fiori/tests/test_ui5_sablon.py",
       "skills-sap/sap-ui5-fiori/tests/test_ui5_kutuphane_sablonu.py",
-      "skills-sap/README.md"
+      "skills-sap/README.md",
+      "skills-sap/sap-ui5-fiori/templates/ui5-freestyle/app/webapp/util/ColumnFilterParser.js",
+      "skills-sap/sap-ui5-fiori/templates/ui5-freestyle/app/webapp/util/KolonFiltrePenceresi.js",
+      "skills-sap/sap-ui5-fiori/templates/ui5-freestyle/app/webapp/util/Sayi.js",
+      "skills-sap/sap-ui5-fiori/templates/ui5-freestyle/app/webapp/util/TablePersonalizer.js",
+      "skills-sap/sap-ui5-fiori/templates/ui5-freestyle/app/webapp/util/Tarih.js"
      ],
      "gerektirir": [],
      "test": [
@@ -5758,7 +5763,9 @@
      ],
      "gerektirir": [],
      "test": [
-      "python tests/run_tests.py -k Z224GitSurecButcesi"
+      "python tests/run_tests.py -k Z224GitSurecButcesi",
+      "python tests/run_tests.py -k Z224YayinDurumu",
+      "python tests/run_tests.py -k test_yayin_surumleri"
      ]
     },
     {
@@ -5766,12 +5773,13 @@
      "baslik": "Kesintiden sonra güncelleme kaldığı adımdan sürer (`guncelle.py devam`)",
      "tur": "yetenek",
      "kritik": false,
-     "neden": "Model ağ geçidi 429 verince ya da oturum kapanınca \"devam et\" akışı baştan alıyordu. Her seferinde yeni bir geri dönüş etiketi atılıyor ve plan yeniden hesaplanıyordu. Motorun yarım yazdığı dosyalar da \"yerel anlık\" commit'e girebiliyordu. Artık `guncelle.py devam`, `.axet-guncelleme/` dosyalarının zamanından kalınan adımı söylüyor ve akış oradan sürüyor. `hazirla`, kapanmamış ve 24 saatten yeni bir turda yeniden çağrılırsa bu turun etiketini kullanıyor, yeni etiket atmıyor. Bunun şartı, değişmiş her dosyanın içeriğinin motorun bu turda yazıp doğruladığı içerik olması. Kullanıcının elle değiştirdiği dosya varsa eskisi gibi anlık commit ve yeni etiket atılıyor.",
+     "neden": "Model ağ geçidi 429 verince ya da oturum kapanınca \"devam et\" akışı baştan alıyordu. Her seferinde yeni bir geri dönüş etiketi atılıyor ve plan yeniden hesaplanıyordu. Motorun yarım yazdığı dosyalar da \"yerel anlık\" commit'e girebiliyordu. Artık `guncelle.py devam`, `.axet-guncelleme/` dosyalarının zamanından kalınan adımı söylüyor ve akış oradan sürüyor. `hazirla`, kapanış mührü yazılmamış (FAIL veren kapanış turu kapatmaz) ve 24 saatten yeni bir turda yeniden çağrılırsa bu turun etiketini kullanıyor, yeni etiket atmıyor. Bunun şartı, değişmiş her dosyanın içeriğinin motorun bu turda yazıp doğruladığı içerik olması. Kullanıcının elle değiştirdiği dosya varsa eskisi gibi anlık commit ve yeni etiket atılıyor.",
      "dosyalar": [
       "scripts/guncelle.py",
       "GUNCELLE.md",
       "skills/guncelle/SKILL.md",
-      "tests/test_guncelle.py"
+      "tests/test_guncelle.py",
+      "README.md"
      ],
      "gerektirir": [],
      "test": [
@@ -5788,7 +5796,8 @@
       "scripts/guncelle.py",
       "GUNCELLE.md",
       "skills/guncelle/SKILL.md",
-      "tests/test_guncelle.py"
+      "tests/test_guncelle.py",
+      "README.md"
      ],
      "gerektirir": [],
      "test": [
@@ -5806,13 +5815,15 @@
       "scripts/sap_stamp.py",
       "scripts/doctor.py",
       "tests/test_sap_stamp.py",
-      "tests/test_guncelle_proje.py"
+      "tests/test_guncelle_proje.py",
+      "tests/test_sap_skill_bilgi.py"
      ],
      "gerektirir": [],
      "test": [
       "python tests/run_tests.py -k test_sap_stamp",
       "python tests/run_tests.py -k Z55EskiDamgaGuncelSablon",
-      "python tests/run_tests.py -k test_doctor"
+      "python tests/run_tests.py -k test_doctor",
+      "python tests/run_tests.py -k test_sap_skill_bilgi"
      ]
     },
     {

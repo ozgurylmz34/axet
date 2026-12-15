@@ -140,6 +140,9 @@ paketlerini denetleyip eksikse kurar ve tarayıcı testini hazırlar. Yeni kural
 oturumunda yüklenir. Projelerin için ayrıca `%guncelle-proje`. Akış bitince geçici güncelleme dizininin
 (`axet_guncelle_…`) silinip silinmeyeceği bir kez sorulur; onaylarsan yalnız o dizin silinir. Uygulanmış ama kapanmamış
 bir güncelleme varken sorulmaz: dizin geri alma ve kapanış için tutulur, yolu söylenir.
+Akış yarıda kesilirse (bağlantı hatası, oturum kapandı) "devam et" demen yeter: akış kaldığı adımdan sürer,
+yapılmış seçimleri yeniden sormaz ve ikinci bir geri dönüş noktası atmaz. Kapanış, gereken kurulum adımını kendisi koşar
+ve aXet'i kapatıp açman gerekiyorsa bunu tek satırla söyler.
 
 Güncelleme uzun test takımı **koşmaz**; yalnız bir dakikayı geçmeyen hızlı kontrolleri koşar. Klonunda yerel
 değişiklik varsa yayının CI sonucu o ağaca kefil olamaz: koşulmayan takımlar **test borcu** olarak kaydedilir,
