@@ -3,7 +3,8 @@
 """_ui5scan.py — sap-ui5-fiori statik kontrollerinin ORTAK yardımcıları (stdlib).
 
 Tek başına çalıştırılmaz; aynı klasördeki `check_*.py` script'leri içe aktarır.
-  • webapp_dosyalari(kok, uzantilar) — `webapp` ağacı altındaki dosyalar (node_modules/dist/test/.git budanır)
+  • webapp_dosyalari(kok, uzantilar, kutuphane=False) — `webapp` ağacı altındaki dosyalar (+ istenirse UI5 reuse
+    library kaynağı: `src/` altında `.library` kökü); node_modules/dist/test/.git budanır
   • js_kod_satirlari(metin)          — JS'te yorumlar (// ve çok satırlı /* */) boşaltılmış satırlar; string içeriği KORUNUR
   • xml_yorumsuz(metin)               — XML'de <!-- --> yorumları boşaltılır, satır numaraları korunur
   • Kapsam                            — "taranan N dosya" + "BAKILMAYANLAR" beyanı (0 dosya = ÖLÇÜM YOK, temiz değil)
@@ -26,8 +27,38 @@ def utf8_konsol() -> None:
             pass
 
 
-def webapp_dosyalari(kok: Path, uzantilar: tuple[str, ...]) -> list[Path]:
-    """`kok` altında, yolunda bir `webapp` klasörü bulunan ve uzantısı eşleşen dosyalar (sıralı)."""
+KUTUPHANE_TANIM = ".library"   # deploy_ui.KUTUPHANE_TANIM ile aynı ad
+KUTUPHANE_KAYNAK = "src"       # deploy_ui.KUTUPHANE_KAYNAK ile aynı ad
+
+
+def kutuphane_kaynak_mi(dizin: Path, kok: Path) -> bool:
+    """`dizin` bir UI5 reuse library KAYNAĞINDA mı: `src` segmentinde ya da altında kalan, `kok` altındaki en yakın
+    ata dizinlerden birinde `.library` var. Tanım deploy_ui'nın kütüphane kaynak kökü kuralıyla aynıdır (`.library`
+    adı TAM eşleşir — `os.listdir` ile platformdan bağımsız). `kok`un ÜSTÜNDEKİ dizinlere bakılmaz.
+    Neden: kütüphane kaynağı `webapp/` altında değil `src/<ns-yolu>/` altındadır; yalnız `webapp` segmentine bakan bir
+    tarama kütüphaneyi sessizce hiç görmez (aynı kusur çekirdekte 2026-11-28'de ölçüldü)."""
+    try:
+        goreli = Path(dizin).resolve().relative_to(Path(kok).resolve()).parts
+    except ValueError:
+        return False
+    if KUTUPHANE_KAYNAK not in {p.lower() for p in goreli}:
+        return False
+    for i in range(len(goreli), 0, -1):
+        if KUTUPHANE_KAYNAK not in {p.lower() for p in goreli[:i]}:
+            break
+        try:
+            if KUTUPHANE_TANIM in os.listdir(Path(kok).joinpath(*goreli[:i])):
+                return True
+        except OSError:
+            return False
+    return False
+
+
+def webapp_dosyalari(kok: Path, uzantilar: tuple[str, ...], kutuphane: bool = False) -> list[Path]:
+    """`kok` altında, yolunda bir `webapp` klasörü bulunan ve uzantısı eşleşen dosyalar (sıralı).
+
+    `kutuphane=True` → UI5 reuse library kaynağı (`src/` altında `.library` kökü) da dahil edilir; hangi dosyanın
+    kütüphane olduğu `kutuphane_kaynak_mi(dosya.parent, kok)` ile ayırt edilir."""
     kok = Path(kok)
     if kok.is_file():
         return [kok] if kok.name.lower().endswith(uzantilar) else []
@@ -35,12 +66,21 @@ def webapp_dosyalari(kok: Path, uzantilar: tuple[str, ...]) -> list[Path]:
     for dizin, altlar, dosyalar in os.walk(kok):
         altlar[:] = [a for a in altlar if a.lower() not in BUDANAN]
         parcalar = {p.lower() for p in Path(dizin).parts}
-        if "webapp" not in parcalar:
+        if "webapp" not in parcalar and not (kutuphane and dosyalar and kutuphane_kaynak_mi(Path(dizin), kok)):
             continue
         for ad in dosyalar:
             if ad.lower().endswith(uzantilar):
                 bulunan.append(Path(dizin) / ad)
     return sorted(bulunan)
+
+
+def kutuphane_kapsam_satiri(dosyalar: list[Path], kok: Path) -> str:
+    """KAPSAM beyanının kütüphane satırı: taranan dosyalardan kaçı UI5 kütüphane kaynağı."""
+    kok = Path(kok)
+    taban = kok if kok.is_dir() else kok.parent
+    n = sum(1 for f in dosyalar if "webapp" not in {p.lower() for p in f.parts}
+            and kutuphane_kaynak_mi(f.parent, taban))
+    return f"KAPSAM (kütüphane): UI5 reuse library kaynağı (`src/` altında `.library` kökü): {n} dosya tarandı."
 
 
 def js_kod_satirlari(metin: str) -> list[tuple[int, str]]:
@@ -114,14 +154,19 @@ class Kapsam:
         self.birim = birim
         self.bakilmayanlar = bakilmayanlar
         self.sayi = 0
+        self.dosyalar: list[Path] = []
+        self.kutuphane_kok: Path | None = None   # verilirse KAPSAM'a kütüphane satırı eklenir
 
     def say(self, dosyalar):
         for d in dosyalar:
             self.sayi += 1
+            self.dosyalar.append(Path(d))
             yield d
 
     def bas(self) -> None:
         print(f"KAPSAM: {self.sayi} {self.birim} tarandı.")
+        if self.kutuphane_kok is not None:
+            print(kutuphane_kapsam_satiri(self.dosyalar, self.kutuphane_kok).strip())
         print("BAKILMAYANLAR (bu araç şunları ÖLÇMEZ):")
         for madde in self.bakilmayanlar:
             print(f"  - {madde}")

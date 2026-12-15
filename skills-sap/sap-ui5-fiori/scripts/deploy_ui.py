@@ -58,6 +58,12 @@ BSP ADI (2026-11-17): ad = ilk `deploy-to-abap` görevinin `configuration.app.na
    `_bspnet.bsp_icf_yolu`: Z/Y → `/sap/bc/ui5_ui5/sap/<bsp>/` · `/NS/APP` → `/sap/bc/ui5_ui5/<ns>/<app>/`
    (namespace'li gerçek BSP aXet'te ÖLÇÜLMEDİ). 15 karakter sınırı TAM ada uygulanır (namespace'li adda SAP'nin
    sınırı ÖLÇÜLMEDİ — muhafazakâr).
+UI5 REUSE LIBRARY (`ui5.yaml` `type: library`): aynı akış, iki fark — doğrulanan dosya `library-preload.js` ve build
+çıktısı `--output-style Flat` olmalı (dist kökü = BSP kökü; Namespace düzeni — `dist/resources/` — deploy ÖNCESİ
+FAIL). Kaynak `<lib>/src/<ns-yolu>/`. Tip okunamazsa (PyYAML yok / belge hatası) uygulama yolu koşar → deploy öncesi
+FAIL (fail-closed). SINIR (ÖLÇÜLMEDİ): library için canlının TAM dosya listesi kıyası (`verify --tam`) ve deploy sonrası
+`.canli/` anlık görüntüsü kurulmaz — `_bspkaynak` uygulama düzenine (`webapp/` + `Component-preload.js`) göre yazılı;
+library'de yalnız `library-preload.js` kanıtlanır.
 Çıkış: 0 hazır / doğrulandı · 1 ihlal / STALE / build-deploy hatası · 2 ölçüm yok (yol yok, env kimlik yok, canlı okunamadı)
        · 3 REDDEDİLDİ (deploy için --user-ok ya da env kimlik eksik, ya da SAP yazma kapısı reddi)
 """
@@ -89,6 +95,108 @@ RED_UZANTI = {".svg", ".woff"}
 # Aynı sınıftan olabilir, bu uzantılar için ölçüm yok → UYARI.
 SUPHELI_UZANTI = {".woff2", ".ttf", ".otf", ".eot"}
 SATIR_SONU = "SATIR_SONU"
+
+# ── UI5 reuse library (`type: library`) kipi ─────────────────────────────────────────────────
+# Uygulama (`type: application`) yolu DEĞİŞMEDİ; library yalnız `ui5.yaml` tipi `library` olan dizinde açılır.
+# Çekirdek ekibin ölçtüğü üç gerçek (@ui5/cli 4.0.61 · @sap/ux-ui5-tooling 1.30.0):
+#   ① library build çıktısı varsayılan (Namespace) düzende `dist/resources/<ns-yolu>/`'dadır; `--output-style Flat` ile
+#      `dist/` köküne iner: `.library`, `library.js`, `library-preload.js`, `manifest.json`, `i18n/` … — canlı SAP library
+#      BSP'sinin kök düzeniyle aynı.
+#   ② `fiori deploy` CLI'ı build YAPMAZ ve `/resources/<ns>/` kırpması YAPMAZ: `dist/` OLDUĞU GİBİ yüklenir. Namespace
+#      düzenli dist BSP'ye `resources/<ns>/…` yükler (yanlış kök, "Deployment Successful" yine basılır) ⇒ library
+#      kipinde deploy ÖNCESİ Flat düzen zorunlu.
+#   ③ `afterTask: generateCachebusterInfo` library görev listesinde yok (şablon `generateLibraryPreload` kullanır).
+LIB_PRELOAD = "library-preload.js"
+TIP_UYGULAMA, TIP_KUTUPHANE = "application", "library"
+UI5_YAML = "ui5.yaml"
+KUTUPHANE_KAYNAK = "src"
+KUTUPHANE_TANIM = ".library"
+# @ui5/project `type.enum`. Şema dışı tip (`Library` gibi) @ui5/project'te hata ⇒ burada da tip None.
+UI5_PROJE_TIPLERI = ("application", "library", "theme-library", "module")
+
+
+def _yinelenen_anahtar_yukleyici(_yaml):
+    """PyYAML SafeLoader + YİNELENEN ANAHTAR = HATA (js-yaml gibi; PyYAML sessizce SONUNCUYU alırdı)."""
+    class _Yukleyici(_yaml.SafeLoader):
+        pass
+
+    def _esleme(loader, node, deep=False):
+        anahtarlar = set()
+        for k_node, _v in node.value:
+            k = loader.construct_object(k_node, deep=deep)
+            try:
+                if k in anahtarlar:
+                    raise _yaml.constructor.ConstructorError(None, None, f"yinelenen anahtar: {k!r}", k_node.start_mark)
+                anahtarlar.add(k)
+            except TypeError:   # hash edilemeyen anahtar — SafeLoader'ın kendi hatasına bırak
+                pass
+        return loader.construct_mapping(node, deep=deep)
+    _Yukleyici.add_constructor(_yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG, _esleme)
+    return _Yukleyici
+
+
+def proje_tipi(app_dir: Path) -> tuple:
+    """`ui5.yaml` → (tip, açıklama). Tip TEK `kind: project` belgesinin `type`'ıdır. Okunamazsa (dosya yok / PyYAML yok /
+    belge hatası / 0 ya da >1 project belgesi / tip metin değil / şemada yok / yinelenen anahtar) tip None + neden.
+
+    ⛔ Karar kuralı: YALNIZ tip == "library" library kipini açar; None dahil her şey uygulama yoludur. Library'nin tipi
+    okunamazsa uygulama yolu `Component-preload.js` ister ve deploy ÖNCESİ FAIL verir (fail-closed)."""
+    y = Path(app_dir) / UI5_YAML
+    if not y.is_file():
+        return None, f"{UI5_YAML} yok"
+    try:
+        import yaml as _yaml
+    except Exception:                                   # noqa: BLE001
+        return None, "PyYAML yok"
+    try:
+        belgeler = list(_yaml.load_all(y.read_text(encoding="utf-8-sig"), Loader=_yinelenen_anahtar_yukleyici(_yaml)))
+    except Exception as exc:                            # noqa: BLE001
+        return None, f"{UI5_YAML} ayrıştırılamadı ({type(exc).__name__})"
+    if not all(isinstance(b, dict) for b in belgeler):
+        return None, f"{UI5_YAML}'da eşleme (object) olmayan belge var"
+    projeler = [b for b in belgeler if (b.get("kind") or "project") == "project"]
+    if len(projeler) != 1:
+        return None, f"{UI5_YAML}'da {len(projeler)} 'kind: project' belgesi (tam 1 beklenir)"
+    tip = projeler[0].get("type")
+    if not isinstance(tip, str):
+        return None, f"{UI5_YAML} project belgesinde `type` yok"
+    if tip not in UI5_PROJE_TIPLERI:
+        return None, f"{UI5_YAML} `type: {tip}` @ui5/project şemasında yok ({', '.join(UI5_PROJE_TIPLERI)})"
+    return tip, ""
+
+
+def kutuphane_mi(app_dir: Path) -> bool:
+    return proje_tipi(app_dir)[0] == TIP_KUTUPHANE
+
+
+def kutuphane_kaynak_koku(app_dir: Path) -> tuple:
+    """Library kaynak kökü = `src/` altındaki TEK `.library` dosyasının dizini (`src/<ns-yolu>/`) → (Path|None, neden)."""
+    src = Path(app_dir) / KUTUPHANE_KAYNAK
+    if not src.is_dir():
+        return None, f"{KUTUPHANE_KAYNAK}/ yok"
+    adaylar = sorted(p.parent for p in src.rglob(KUTUPHANE_TANIM) if p.is_file())
+    if len(adaylar) != 1:
+        return None, f"{KUTUPHANE_KAYNAK}/ altında {len(adaylar)} {KUTUPHANE_TANIM} (tam 1 beklenir)"
+    return adaylar[0], ""
+
+
+def kutuphane_dist_engeli(dist: Path) -> str:
+    """Library dist'i deploy edilebilir mi (Flat düzen)? "" = evet; aksi hâlde NEDEN (deploy KOŞMAZ)."""
+    if (dist / "resources").is_dir():
+        return ("dist/resources/ VAR — build Namespace düzeninde; `fiori deploy` dist'i OLDUĞU GİBİ yükler ⇒ BSP'ye "
+                "`resources/<ns>/…` gider (yanlış kök). package.json build script'ine `--output-style Flat` ekle "
+                "(şablon: templates/ui5-freestyle/library/)")
+    eksik = [a for a in (LIB_PRELOAD, KUTUPHANE_TANIM) if not (dist / a).is_file()]
+    if eksik:
+        return f"build sonrası dist/ kökünde {', '.join(eksik)} yok — library build çıktısı beklenmedik"
+    return ""
+
+
+def tam_liste(app: Path, ayar: dict, kimlik, ignore_cert: bool, preload_karsilastir_fn):
+    """Canlının tam dosya listesi kıyası — library'de ölçülmez (bkz. başlık SINIR), uygulamada `K.tam_liste_olc`."""
+    if kutuphane_mi(app):
+        return "OLCULEMEDI", "library: tam dosya listesi kıyası aXet'te desteklenmiyor (yalnız library-preload.js)", None
+    return K.tam_liste_olc(app, ayar, kimlik, ignore_cert, preload_karsilastir_fn)
 
 BAKILMAYANLAR_PREPARE = [
     "target.url'in kurumun KANONİK host'u olup olmadığı (alias host lokal çalışır, deploy'da sorun çıkarır) — elle karşılaştır",
@@ -183,7 +291,9 @@ def _haric_mi(rel: str, desenler: list[str]) -> bool:
     return False
 
 
-def stray_tara(kok: Path, desenler: list[str], etiket: str) -> tuple[list, list]:
+def stray_tara(kok: Path, desenler: list[str], etiket: str, izinli_ad: tuple = ()) -> tuple[list, list]:
+    """`izinli_ad`: gizli sayılmayacak DOSYA adları (library'de `.library` — kütüphanenin zorunlu tanım dosyası, canlı
+    library BSP'sinin kökünde de durur; gizli DİZİN altındaki aynı ad yine ihlaldir)."""
     hatalar, uyarilar = [], []
     if not kok.is_dir():
         return hatalar, uyarilar
@@ -194,7 +304,8 @@ def stray_tara(kok: Path, desenler: list[str], etiket: str) -> tuple[list, list]
         if _haric_mi(rel, desenler):
             continue
         sonek = p.suffix.lower()
-        if any(parca.startswith(".") for parca in rel.split("/")):
+        parcalar = rel.split("/")
+        if any(parca.startswith(".") for parca in (parcalar[:-1] if p.name in izinli_ad else parcalar)):
             hatalar.append(f"{etiket}/{rel}: gizli/stray dosya → sil ya da ui5-deploy.yaml excludes'a ekle "
                            "(deploy 400 'Type of file ... is unknown')")
         elif sonek in RED_UZANTI:
@@ -272,15 +383,29 @@ def hazirla(app: Path, build: bool, env: dict) -> tuple[list, list, dict]:
               if paket.strip().upper() == YEREL_PAKET else "")
         u.append(f"app.transport boş ve paket `{YEREL_PAKET}` değil{ek} — `deploy` bunu REDDEDER (ADR_0005_C). "
                  "Transport numarasını KULLANICI verir (ui5-deploy.yaml `app.transport`), model yaratmaz")
-    webapp = app / "webapp"
+    kutuphane = kutuphane_mi(app)   # yalnız `ui5.yaml` type: library — aksi hâlde bugünkü uygulama yolu
+    preload_adi = LIB_PRELOAD if kutuphane else B.PRELOAD
+    kaynak_adi = KUTUPHANE_KAYNAK if kutuphane else "webapp"
+    webapp = app / kaynak_adi
+    if kutuphane:
+        print(f"  [{app.name}] UI5 library (ui5.yaml type: library) — doğrulama {LIB_PRELOAD}, dist Flat düzen")
+        _kk, kneden = kutuphane_kaynak_koku(app)
+        if _kk is None:
+            h.append(f"UI5 library kaynak kökü çözülemedi — {kneden}")
+            return h, u, bilgi
     if not webapp.is_dir():
-        h.append("webapp/ yok")
+        ipucu = ""
+        if not kutuphane and (app / KUTUPHANE_KAYNAK).is_dir() and any((app / KUTUPHANE_KAYNAK).rglob(KUTUPHANE_TANIM)):
+            ipucu = (f" · src/ altında {KUTUPHANE_TANIM} var: library ise {UI5_YAML} tipi okunamadı "
+                     f"({proje_tipi(app)[1]})")
+        h.append(f"{kaynak_adi}/ yok{ipucu}")
         return h, u, bilgi
-    sh, su = stray_tara(webapp, ayar.get("resources_excludes", []), "webapp")
+    izinli = (KUTUPHANE_TANIM,) if kutuphane else ()
+    sh, su = stray_tara(webapp, ayar.get("resources_excludes", []), kaynak_adi, izinli)
     h += sh
     u += su
     dist = app / "dist"
-    preload = dist / B.PRELOAD
+    preload = dist / preload_adi
     if build:
         pkg = app / "package.json"
         try:
@@ -295,14 +420,23 @@ def hazirla(app: Path, build: bool, env: dict) -> tuple[list, list, dict]:
         if rc != 0:
             h.append(f"BUILD FAIL rc={rc}: {out.strip()[-400:]}")
             return h, u, bilgi
+    if kutuphane:
+        engel = kutuphane_dist_engeli(dist)
+        if engel:
+            h.append(engel)
+            return h, u, bilgi
     if not preload.is_file():
-        h.append(f"dist/{B.PRELOAD} yok — " + ("build çıktısı beklenmedik" if build else "önce build (--no-build verildi)"))
+        ipucu = ""
+        if not kutuphane and (app / KUTUPHANE_KAYNAK).is_dir() and any((app / KUTUPHANE_KAYNAK).rglob(KUTUPHANE_TANIM)):
+            ipucu = (f" · src/ altında {KUTUPHANE_TANIM} var: library ise {UI5_YAML} tipi okunamadı "
+                     f"({proje_tipi(app)[1]})")
+        h.append(f"dist/{preload_adi} yok — " + ("build çıktısı beklenmedik" if build else "önce build (--no-build verildi)") + ipucu)
         return h, u, bilgi
     if not build:
         yeni, yeni_ad = _en_yeni(webapp, ayar.get("resources_excludes", []))
         if yeni > preload.stat().st_mtime:
-            h.append(f"dist BAYAT: webapp/{yeni_ad} dist/{B.PRELOAD}'dan yeni → build et (deploy dist'i gönderir)")
-    dh, du = stray_tara(dist, ayar.get("exclude", []), "dist")
+            h.append(f"dist BAYAT: {kaynak_adi}/{yeni_ad} dist/{preload_adi}'dan yeni → build et (deploy dist'i gönderir)")
+    dh, du = stray_tara(dist, ayar.get("exclude", []), "dist", izinli)
     h += dh
     u += du
     bilgi["sha"] = B.sha(preload.read_bytes())
@@ -311,12 +445,13 @@ def hazirla(app: Path, build: bool, env: dict) -> tuple[list, list, dict]:
 
 def canli_dogrula(app: Path, ayar: dict, kimlik, ignore_cert: bool, kati: bool) -> tuple[str, str]:
     """→ (durum, not). durum: OK · OK~ · STALE · OLCULEMEDI."""
-    preload = app / "dist" / B.PRELOAD
+    preload_adi = LIB_PRELOAD if kutuphane_mi(app) else B.PRELOAD
+    preload = app / "dist" / preload_adi
     if not preload.is_file():
-        return "OLCULEMEDI", f"dist/{B.PRELOAD} yok — kıyaslanacak yerel çıktı yok (önce prepare)"
+        return "OLCULEMEDI", f"dist/{preload_adi} yok — kıyaslanacak yerel çıktı yok (önce prepare)"
     yerel = preload.read_bytes()
     try:
-        canli = B.http_get(B.bsp_url(ayar, B.PRELOAD), kimlik, ignore_cert)
+        canli = B.http_get(B.bsp_url(ayar, preload_adi), kimlik, ignore_cert)
     except Exception as exc:  # noqa: BLE001 — ağ/HTTP/TLS: ölçüm yok, "aynı" SAYILMAZ
         kod = getattr(exc, "code", "")
         return "OLCULEMEDI", f"canlı okunamadı ({type(exc).__name__}{' ' + str(kod) if kod else ''})"
@@ -395,15 +530,17 @@ def komut_verify(a) -> int:
             print(f"  [ÖLÇÜLEMEDİ] {app.name}: ui5-deploy.yaml'da deploy-to-abap target.url/app.name yok")
             sayac["OLCULEMEDI"] += 1
             continue
-        webapp = app / "webapp"
-        preload = app / "dist" / B.PRELOAD
+        kutuphane = kutuphane_mi(app)
+        kaynak_adi = KUTUPHANE_KAYNAK if kutuphane else "webapp"
+        webapp = app / kaynak_adi
+        preload = app / "dist" / (LIB_PRELOAD if kutuphane else B.PRELOAD)
         if webapp.is_dir() and preload.is_file():
             yeni, yeni_ad = _en_yeni(webapp, ayar.get("resources_excludes", []))
             if yeni > preload.stat().st_mtime:
-                print(f"  [UYARI] {app.name}: webapp/{yeni_ad} dist'ten yeni — kıyas BAYAT dist'e karşı yapılıyor")
+                print(f"  [UYARI] {app.name}: {kaynak_adi}/{yeni_ad} dist'ten yeni — kıyas BAYAT dist'e karşı yapılıyor")
         durum, notu = canli_dogrula(app, ayar, kimlik, a.ignore_cert, kati=False)
         if getattr(a, "tam", False) and durum in ("OK", "OK~"):
-            tdurum, tnot, _ = K.tam_liste_olc(app, ayar, kimlik, a.ignore_cert, preload_karsilastir)
+            tdurum, tnot, _ = tam_liste(app, ayar, kimlik, a.ignore_cert, preload_karsilastir)
             notu += f" · {tnot}"
             if tdurum != "OK":
                 durum = tdurum
@@ -597,7 +734,7 @@ def komut_deploy(a) -> int:
     durum, notu = canli_dogrula(app, ayar, kimlik, a.ignore_cert, kati=True)
     print(f"  canlı doğrulama: [{durum}] {notu}")
     if durum == "OK":
-        tdurum, tnot, canli = K.tam_liste_olc(app, ayar, kimlik, a.ignore_cert, preload_karsilastir)
+        tdurum, tnot, canli = tam_liste(app, ayar, kimlik, a.ignore_cert, preload_karsilastir)
         print(f"  tam liste doğrulama: [{tdurum}] {tnot}")
         if tdurum == "STALE":
             print("\n[FAIL] canlı preload == dist ama canlının dosya listesi dist'ten FARKLI — başarı BEYAN EDİLMEZ "
@@ -659,7 +796,7 @@ def komut_deploy(a) -> int:
                   "`verify --tam` ya da verify_ui_static_assets.py."
                   + (f" {K.ANLIK_KLASOR}/ güncellenmedi ⇒ sonraki deploy'un drift ölçümü DEGISTI diyebilir; önce "
                      "`fetch_ui_source.py drift` ile bak." if anlik is not None else ""))
-        print("\n[OK] deploy doğrulandı: canlı Component-preload == yüklenen dist"
+        print(f"\n[OK] deploy doğrulandı: canlı {LIB_PRELOAD if kutuphane_mi(app) else 'Component-preload'} == yüklenen dist"
               + (" ve canlının tüm dosya listesi == dist." if tdurum == "OK" else "."))
         logla("ok", 0)
         return 0
