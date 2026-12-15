@@ -2,7 +2,7 @@
  "_aciklama": "sync_check.py --update-lock üretir; elle düzenleme. Hash CRLF->LF normalize sha256.",
  "sources": {
   "DEV_CORE": {
-   "commit": "c4571615139b5c023ec29cf9bff740a1b05fb9f3",
+   "commit": "a6a3c0fd2ed4b9597f1f8d49c255ca9249670873",
    "files": {
     ".gitattributes": {
      "decision": "uyarla",
@@ -49,14 +49,20 @@
     "AGENTS.md": {
      "decision": "alinmaz",
      "rule": "AGENTS.md",
-     "sha256": "d9ece3cf802e03efdd89d7a8c99c1d390b854ab83b2e111ab95e07230e9b6965",
+     "sha256": "7728175273b83b268d3550812476955c5c450b70bd3079f1ca314ec7459e0b5a",
      "status": "-"
     },
     "CLAUDE.core.md": {
      "decision": "uyarla",
      "rule": "CLAUDE.core.md",
-     "sha256": "9f29026a4a19cec3a06caf5e89d4f7cb84bc55ecb66269322387f31e695c3061",
+     "sha256": "023404c0023a693487239780f0fc403270e26a2dc3372c40755cadee5e5f13cd",
      "status": "kismi"
+    },
+    "KOMUTLAR.md": {
+     "decision": "telafi",
+     "rule": "KOMUTLAR.md",
+     "sha256": "fd63849d4460f627f6669ac300f6b5e0a6e026f3c048a6a8f4509865d90f4c9f",
+     "status": "tamam"
     },
     "MAINTENANCE.md": {
      "decision": "uyarla",
@@ -67,7 +73,7 @@
     "ONBOARDING.md": {
      "decision": "uyarla",
      "rule": "ONBOARDING.md",
-     "sha256": "9d28d0ab8eced9dc2774f70a9c49e5971cd019f47f2f1d59f2293e1b01c18e66",
+     "sha256": "1ba48807d177b6afcf8305b97f4096028f542b5a1a64971b596634259a674cb6",
      "status": "tamam"
     },
     "PROJECT_BOOTSTRAP.md": {
@@ -79,8 +85,14 @@
     "README.md": {
      "decision": "alinmaz",
      "rule": "README.md",
-     "sha256": "4071fbc6707dcd4caa5810a1c79d3c5cee5a9808f593d515d4b53eb2d23549ac",
+     "sha256": "66e06c66bdece2319c3271373a392458efc1f1fb626c355aa9fc0b1c635f6086",
      "status": "-"
+    },
+    "YENILIKLER.md": {
+     "decision": "telafi",
+     "rule": "YENILIKLER.md",
+     "sha256": "ac59ad1574050d8a4ef2ccc140101b53b30888f453b0e5fb30dcf00de8341ea1",
+     "status": "tamam"
     },
     "attic/adhoc-fosil/README.md": {
      "decision": "alinmaz",
@@ -193,62 +205,80 @@
     "claude/README.project.template.md": {
      "decision": "telafi",
      "rule": "claude/README.project.template.md",
-     "sha256": "a6bfebf6023ac640acd6334749e7511b2242aafe0182b7c92ca9b049046052ef",
+     "sha256": "2c371c911711ad5a81cd2cce368573b4b9bc7bcf45c96c41a70e8afd7d237985",
      "status": "tamam"
     },
     "claude/agents/adt-gateway.md": {
      "decision": "telafi",
      "rule": "claude/agents/adt-gateway.md",
-     "sha256": "d83f83ab19b5b123966f08cc92cbdfff16acd697babcc5f4528326f43d3088ac",
+     "sha256": "2bae7aa6bd5e71b4b53f9251dbd355fc2854839addb6ebb2de1d89ab2df5ac5a",
      "status": "kismi"
     },
     "claude/agents/backend-expert.md": {
      "decision": "uyarla",
      "rule": "claude/agents/*",
-     "sha256": "e9f9c2e2dddf005d3ad7d1fe5f3b2058677b27382ceb0bf46fc98ab2394d0d8f",
+     "sha256": "a4afacd5ab4c76ccf5c490416955c74477a2bb999dd0e675b8d838ba99b5d838",
      "status": "tamam"
     },
     "claude/agents/bug-expert.md": {
      "decision": "uyarla",
      "rule": "claude/agents/bug-expert.md",
-     "sha256": "23596e31d65b0cd46cb3f8f2d1cb49b02f4d2c9ffb9698ed298fb6831629ad93",
+     "sha256": "13c637ee1a61fdbcd7d7246fc1994aeed538fa9eb9585507e0c3157338ac5615",
      "status": "tamam"
     },
     "claude/agents/frontend-expert.md": {
      "decision": "uyarla",
      "rule": "claude/agents/*",
-     "sha256": "8c6fa3d702413df04ac76d3e501226ee833bb487d40fe471029d4a6c3bfbfc93",
+     "sha256": "6f4300f5139cb88e6f73af665c3d71eba0966f7180332ce8990e0032f6920b89",
      "status": "tamam"
     },
     "claude/agents/infra-expert.md": {
      "decision": "alinmaz",
      "rule": "claude/agents/infra-expert.md",
-     "sha256": "fe17e901812c0435500a93b23944eccb2429a9dd574e458a3eeaa3b44effc7cc",
+     "sha256": "e52f7a3966c6d32ff1896e2f5a14002482652d12a8ee468b819464aed7ecb5f9",
      "status": "-"
     },
     "claude/agents/sap-feature.md": {
      "decision": "uyarla",
      "rule": "claude/agents/*",
-     "sha256": "ed442acf8f9a0667e01170b3a5a739411a482678a9a72d74e4e549afadd4d86a",
+     "sha256": "2acdd4f3876c054df76c5c4ec356710698db5ed6b41fc5483c3ba3f320b8c4cf",
      "status": "tamam"
     },
     "claude/agents/sap-research.md": {
      "decision": "uyarla",
      "rule": "claude/agents/*",
-     "sha256": "9bc63c1eff67ef0a36aa6867791aa2676d78ead1ab98009383a236f624c65cc1",
+     "sha256": "5e558d9d817a7d202f0711bfaa97ea9a1c979dcc9b755512b46b0312d6bfcc3e",
+     "status": "tamam"
+    },
+    "claude/commands/basla.md": {
+     "decision": "uyarla",
+     "rule": "claude/commands/basla.md",
+     "sha256": "d10b69a1c99faf80c8ba2547587befbf5a39ab04ef661069b8aa051c18eabdb5",
      "status": "tamam"
     },
     "claude/commands/core-guncelle.md": {
      "decision": "alinmaz",
      "rule": "claude/commands/core-guncelle.md",
-     "sha256": "0f2e5c3667adc39512e1724fefd379e19b6d675cf6706eea76a0abd1afe84cff",
+     "sha256": "ee0c50ad0679cb6b797b6ba7ef9c2a5e0b4e745b1bc08266c105ec0684a9594e",
      "status": "-"
+    },
+    "claude/commands/gunsonu.md": {
+     "decision": "uyarla",
+     "rule": "claude/commands/gunsonu.md",
+     "sha256": "a9356148f901eb859c2c0887f465fc1d7d2ef9491d992e9fc0bedf1ed086c361",
+     "status": "tamam"
     },
     "claude/commands/onboard.md": {
      "decision": "uyarla",
      "rule": "claude/commands/onboard.md",
      "sha256": "20f493aa1c26da62e6ea9ebe3536d8f41a1085ca0edc664e1fa8278c81ab7eea",
      "status": "tamam"
+    },
+    "claude/commands/otonom.md": {
+     "decision": "bekliyor",
+     "rule": "claude/commands/otonom.md",
+     "sha256": "b0e0799466965e10684cdd4028933141b9b1cfd4b37216d1a9a0eae72e5bc84b",
+     "status": "bekliyor"
     },
     "claude/conn_adt.template": {
      "decision": "uyarla",
@@ -283,7 +313,7 @@
     "claude/memory-seed/MEMORY.md": {
      "decision": "alinmaz",
      "rule": "claude/memory-seed/MEMORY.md",
-     "sha256": "6b310cce8268d05725d70df8476975752ed2b58dbe802f9e504bf530dbd7c3b9",
+     "sha256": "65587d0ab80f047aac68336400fd1a15b0276007468025ae2a35891addd581e5",
      "status": "-"
     },
     "claude/memory-seed/_indeks-ajan-takim.md": {
@@ -337,7 +367,7 @@
     "claude/memory-seed/_indeks-terfi-2026-09-18.md": {
      "decision": "alinmaz",
      "rule": "claude/memory-seed/_indeks-terfi-2026-09-18.md",
-     "sha256": "65757acfb5434e69154c487fddfc63da170843576f9802aca7258c7a17c10731",
+     "sha256": "3d506b2c922603fd3df10da41e0d014fa11a5b50ae6b16b55870df87bf2f94e5",
      "status": "-"
     },
     "claude/memory-seed/_indeks-terfi-2026-10-18.md": {
@@ -347,22 +377,46 @@
      "status": "-"
     },
     "claude/memory-seed/_indeks-terfi-2026-11-12.md": {
-     "decision": "bekliyor",
-     "rule": "claude/memory-seed/*",
+     "decision": "alinmaz",
+     "rule": "claude/memory-seed/_indeks-*",
      "sha256": "161ccb880913390f4e4ad2589d002846dfb37b5ffb7a154ab9d69ad0d2c4e877",
-     "status": "kismi"
+     "status": "-"
     },
     "claude/memory-seed/_indeks-terfi-2026-11-15.md": {
-     "decision": "bekliyor",
-     "rule": "claude/memory-seed/*",
+     "decision": "alinmaz",
+     "rule": "claude/memory-seed/_indeks-*",
      "sha256": "4777558d682a2208d6beeac29b5f560a7672f707e8b1cb87d3e22bc5cbc2aa69",
-     "status": "kismi"
+     "status": "-"
     },
     "claude/memory-seed/_indeks-terfi-2026-11-15b.md": {
-     "decision": "bekliyor",
-     "rule": "claude/memory-seed/*",
+     "decision": "alinmaz",
+     "rule": "claude/memory-seed/_indeks-*",
      "sha256": "3e3852da2ab5df5845258ff76f737eceeeb2e518a0ae74e065a880f38824ea58",
-     "status": "kismi"
+     "status": "-"
+    },
+    "claude/memory-seed/_indeks-terfi-2026-11-29.md": {
+     "decision": "alinmaz",
+     "rule": "claude/memory-seed/_indeks-*",
+     "sha256": "e746c299da7137b9a1812bb6bd579022f40a399a2817b2473411009d17a84501",
+     "status": "-"
+    },
+    "claude/memory-seed/_indeks-terfi-2026-11-29b.md": {
+     "decision": "alinmaz",
+     "rule": "claude/memory-seed/_indeks-*",
+     "sha256": "f646dc0b8387e1adedeaba18d94a90efc4b79678c18644bfa5214ee0993c6598",
+     "status": "-"
+    },
+    "claude/memory-seed/_indeks-terfi-2026-12-12.md": {
+     "decision": "alinmaz",
+     "rule": "claude/memory-seed/_indeks-*",
+     "sha256": "39ed5f89183d1f68b6d526323beaaf73a987926f8fc42d11a0e1e2c2510bf543",
+     "status": "-"
+    },
+    "claude/memory-seed/_indeks-terfi-2026-12-13.md": {
+     "decision": "alinmaz",
+     "rule": "claude/memory-seed/_indeks-*",
+     "sha256": "130ad942742282ad39c44d4d48c4e148e25d022df066a1ca3e80f79ef93b995c",
+     "status": "-"
     },
     "claude/memory-seed/_indeks-ui.md": {
      "decision": "alinmaz",
@@ -393,6 +447,12 @@
      "rule": "claude/memory-seed/feedback_ad-sayan-gate-elenen-adayi-sayar.md",
      "sha256": "738a3f1739ef9a96b3c8474421ad7156e37b0812b21385655882c59064b2fc95",
      "status": "-"
+    },
+    "claude/memory-seed/feedback_adiyla-add-oncesi-index-bos-mu-bak.md": {
+     "decision": "uyarla",
+     "rule": "claude/memory-seed/feedback_adiyla-add-oncesi-index-bos-mu-bak.md",
+     "sha256": "10a3a5cbd4a1d8418e0d7a9b2346b0658f446710e68377723d02dc67bbf54ccd",
+     "status": "tamam"
     },
     "claude/memory-seed/feedback_adt-dtel-create-fixed.md": {
      "decision": "uyarla",
@@ -598,6 +658,12 @@
      "sha256": "8232dd175c135fc1c673e7a5f78d0169545d19ab2f3d5511cbf7b67c8c5bf075",
      "status": "tamam"
     },
+    "claude/memory-seed/feedback_atil-obje-kod-birakma.md": {
+     "decision": "uyarla",
+     "rule": "claude/memory-seed/feedback_atil-obje-kod-birakma.md",
+     "sha256": "aecbe9e9f03960e02393b10c224ef6840cdb66ad1f9e425d60c2bd41ebe7a19c",
+     "status": "tamam"
+    },
     "claude/memory-seed/feedback_audit-alan-autofill-standardi.md": {
      "decision": "uyarla",
      "rule": "claude/memory-seed/feedback_audit-alan-autofill-standardi.md",
@@ -676,10 +742,16 @@
      "sha256": "3e75e621b16cdd0c83e9a0f6b2461d64c828b0d1029e7ccfc8a6edc73e9436f2",
      "status": "tamam"
     },
+    "claude/memory-seed/feedback_brif-dogrulama-kadansini-ezme-sure-patlar.md": {
+     "decision": "uyarla",
+     "rule": "claude/memory-seed/feedback_brif-dogrulama-kadansini-ezme-sure-patlar.md",
+     "sha256": "af6e052d7a7fa7d99c937deb62c5a5d46e4825797bd29aeeb191fff455f46690",
+     "status": "tamam"
+    },
     "claude/memory-seed/feedback_brifinge-koydugun-yolu-once-kendin-kos.md": {
      "decision": "alinmaz",
      "rule": "claude/memory-seed/feedback_brifinge-koydugun-yolu-once-kendin-kos.md",
-     "sha256": "5e284cc9cda4a3356acc0f95c697527aa5dfd8acda7ec3ae63da5aa2d620ea45",
+     "sha256": "8e90c9fef5f33a9ebcfee383e7be51595247637e89c27f4b0231f95e3f72244a",
      "status": "-"
     },
     "claude/memory-seed/feedback_bulgu-listesi-ornektir-sinif-duzeltmesi-tarama-ister.md": {
@@ -693,6 +765,12 @@
      "rule": "claude/memory-seed/feedback_calisan-ajanin-dosyasi-ucus-halindedir-iddia-degil-soru.md",
      "sha256": "aae8bec4d8f4a739c48ea16e21a5843cd546e0c2bcd31391280a17d91f31d852",
      "status": "-"
+    },
+    "claude/memory-seed/feedback_canli-fiori-kontrolu-http-probu-ile-yapilir.md": {
+     "decision": "uyarla",
+     "rule": "claude/memory-seed/feedback_canli-fiori-kontrolu-http-probu-ile-yapilir.md",
+     "sha256": "7dccb4f5601fec30947cc1a04921320fb06b89ad29f760818915b4a960670187",
+     "status": "tamam"
     },
     "claude/memory-seed/feedback_canli-production-obje-degisimi-auto-mode-kapat.md": {
      "decision": "alinmaz",
@@ -740,6 +818,12 @@
      "decision": "uyarla",
      "rule": "claude/memory-seed/feedback_cds-tekillik-olcumunde-alan-listesi-bulguyu-degistirir.md",
      "sha256": "82e92bbafe9b2b5831d094f4525537cbb4739d7d83235715b02832128fdefef9",
+     "status": "tamam"
+    },
+    "claude/memory-seed/feedback_cds-unit-cast-yok-ve-v2-parametre-veri-elemani.md": {
+     "decision": "uyarla",
+     "rule": "claude/memory-seed/feedback_cds-unit-cast-yok-ve-v2-parametre-veri-elemani.md",
+     "sha256": "1391471f60bd7af978ab54feafa5773517be41049dbc4b9f627ad3b10cca08f1",
      "status": "tamam"
     },
     "claude/memory-seed/feedback_cekirdek-guncellemesi-proseduru-vardir.md": {
@@ -928,6 +1012,12 @@
      "sha256": "69c1474556a16c56f7a4b3d3446d41ce7b924e430ea3d8bb44936c3c8b5fb52b",
      "status": "-"
     },
+    "claude/memory-seed/feedback_durum-satiri-turunda-tum-statu-ifadelerini-tara.md": {
+     "decision": "uyarla",
+     "rule": "claude/memory-seed/feedback_durum-satiri-turunda-tum-statu-ifadelerini-tara.md",
+     "sha256": "12eb05afc79e0debc56f53b5bb269d4541a7a90db1e975602c118e711b66e9ee",
+     "status": "tamam"
+    },
     "claude/memory-seed/feedback_duzeltme-turu-kendi-ciktisina-kapi-ister.md": {
      "decision": "alinmaz",
      "rule": "claude/memory-seed/feedback_duzeltme-turu-kendi-ciktisina-kapi-ister.md",
@@ -1024,10 +1114,22 @@
      "sha256": "cb78c0fe7db5382224a52d7d9f028e4a7e009a95c2004d10c9b0977d333c05a5",
      "status": "tamam"
     },
+    "claude/memory-seed/feedback_fe-build-brifi-uygulama-ici-kilavuzu-kapsar.md": {
+     "decision": "uyarla",
+     "rule": "claude/memory-seed/feedback_fe-build-brifi-uygulama-ici-kilavuzu-kapsar.md",
+     "sha256": "d949812de04c0cf24be8cb61d22cfbe12fe6ae15f5ddd6a8d6af5dd2c2f82bac",
+     "status": "tamam"
+    },
     "claude/memory-seed/feedback_fe-merge-key-padding-ve-playwright-runtime-tespit.md": {
      "decision": "uyarla",
      "rule": "claude/memory-seed/feedback_fe-merge-key-padding-ve-playwright-runtime-tespit.md",
      "sha256": "7a2ad8e1bb94482232cb056924ffbfffeaf5d89d810cfe84c93278fcb04c4d4e",
+     "status": "tamam"
+    },
+    "claude/memory-seed/feedback_fikir-sorulunca-kullanici-tercihinden-bagimsiz-kanitli-oneri.md": {
+     "decision": "uyarla",
+     "rule": "claude/memory-seed/feedback_fikir-sorulunca-kullanici-tercihinden-bagimsiz-kanitli-oneri.md",
+     "sha256": "128574751daaf959bff783d25992df113a611085de8fb4abe0b7e72f0cb02cd9",
      "status": "tamam"
     },
     "claude/memory-seed/feedback_fix-oncesi-where-used-blast-radius.md": {
@@ -1108,6 +1210,12 @@
      "sha256": "3cf08bc58c92cb6235538356545b14bdd16ff1063b683cd3c5890f47de4db801",
      "status": "tamam"
     },
+    "claude/memory-seed/feedback_get-as-ranges-tek-dahil-bt-haricle-e-nb-olur.md": {
+     "decision": "uyarla",
+     "rule": "claude/memory-seed/feedback_get-as-ranges-tek-dahil-bt-haricle-e-nb-olur.md",
+     "sha256": "23eeab2d5c2fc21a166da9f42dc4805736eac8459fb76fe2191ce23d8bd64353",
+     "status": "tamam"
+    },
     "claude/memory-seed/feedback_gfm-tablo-bos-satir-tuzagi.md": {
      "decision": "uyarla",
      "rule": "claude/memory-seed/feedback_gfm-tablo-bos-satir-tuzagi.md",
@@ -1150,10 +1258,16 @@
      "sha256": "c059114d645872755188d952eadd8ae538a208f85a41ae3b330b508a55143c4e",
      "status": "kismi"
     },
+    "claude/memory-seed/feedback_gorunum-kumesi-kok-bos-alan-bagimliligi-ve-mandt.md": {
+     "decision": "uyarla",
+     "rule": "claude/memory-seed/feedback_gorunum-kumesi-kok-bos-alan-bagimliligi-ve-mandt.md",
+     "sha256": "e4d57b856030fdc2a37166c78a3292d86e1a2eca9042af182fd25a4e8f65376f",
+     "status": "tamam"
+    },
     "claude/memory-seed/feedback_grid-liste-standardi.md": {
      "decision": "uyarla",
      "rule": "claude/memory-seed/feedback_grid-liste-standardi.md",
-     "sha256": "ed2c0f7c23779218939b0a2f7bfa3f2f2103a77334ef48b4f8189ee9b3f56851",
+     "sha256": "29b4eae4e5c2b14acb6678f961d8cc16025ff1d1faf57042a9a7c39d9be27ac9",
      "status": "tamam"
     },
     "claude/memory-seed/feedback_grid-ui-local-run-popup.md": {
@@ -1267,7 +1381,7 @@
     "claude/memory-seed/feedback_infra-brifinde-kardes-kipleri-kod-dondu-oncesi.md": {
      "decision": "bekliyor",
      "rule": "claude/memory-seed/*",
-     "sha256": "2b37492a51ad0db74a0415f73c61430ef103bfe2cf45ffd2b7cc4b0f63e64eab",
+     "sha256": "87cc16f06d8c46fd92a7962d71c56c7d5f63bf048c7829896ddf07c8719cc5a9",
      "status": "kismi"
     },
     "claude/memory-seed/feedback_infra-expert-spawn-ad-verme.md": {
@@ -1399,13 +1513,13 @@
     "claude/memory-seed/feedback_karar-verimliligi-asiri-kapi-yok.md": {
      "decision": "uyarla",
      "rule": "claude/memory-seed/feedback_karar-verimliligi-asiri-kapi-yok.md",
-     "sha256": "771449a7b7f8a914a251420453e599c215ce6c942250abd9f967a6b6f1cb909c",
+     "sha256": "0ccce6a03665c8a294958252a8fe24d1723ca3970c643d7518b92a0e4da27efe",
      "status": "tamam"
     },
     "claude/memory-seed/feedback_kararlari-once-topla-sonra-dispatch.md": {
      "decision": "uyarla",
      "rule": "claude/memory-seed/feedback_kararlari-once-topla-sonra-dispatch.md",
-     "sha256": "5f3998f2cee6cb8057b968d8c8caee7d235b3e1992981e64f51d66576392d0c5",
+     "sha256": "a04b939f8835ff8d6eb24fb4e7073ba22c3c4c22f0cb382f3a6c0f2eed02bc9c",
      "status": "tamam"
     },
     "claude/memory-seed/feedback_kardes-artefakt-benzerligi-kip-semantigini-kanitlamaz.md": {
@@ -1474,6 +1588,12 @@
      "sha256": "502ed1e1b52b03c727a0a6976f902db1939061989f46092a89857aac868cb6c4",
      "status": "tamam"
     },
+    "claude/memory-seed/feedback_kod-yorumu-kanit-degil-yurutme-yolunu-oku.md": {
+     "decision": "uyarla",
+     "rule": "claude/memory-seed/feedback_kod-yorumu-kanit-degil-yurutme-yolunu-oku.md",
+     "sha256": "9b68cee0809e203861449e60ba214ccb9c14da3c2f3e6e35968fc9f7bd2aa11f",
+     "status": "tamam"
+    },
     "claude/memory-seed/feedback_kontrolun-kapsami-is-akisinin-seklinE-bagli.md": {
      "decision": "alinmaz",
      "rule": "claude/memory-seed/feedback_kontrolun-kapsami-is-akisinin-seklinE-bagli.md",
@@ -1531,7 +1651,7 @@
     "claude/memory-seed/feedback_lider-ajan-paralel-yazim-cakismasi.md": {
      "decision": "alinmaz",
      "rule": "claude/memory-seed/feedback_lider-ajan-paralel-yazim-cakismasi.md",
-     "sha256": "53539da48eb1a249c279e0a20bb2c72339a003d40941ff19474869b20ec7dc86",
+     "sha256": "bf08788ccd6b31d5aadee15492a2658e8556b3185b4a11faf991e81c5e2fdf70",
      "status": "-"
     },
     "claude/memory-seed/feedback_lider-bloke-olmama-background-dispatch.md": {
@@ -1555,7 +1675,7 @@
     "claude/memory-seed/feedback_liste-ekrani-alv-standardi.md": {
      "decision": "uyarla",
      "rule": "claude/memory-seed/feedback_liste-ekrani-alv-standardi.md",
-     "sha256": "6d075020f448d4c97e50cebd07b43a1562739b8e8000dcf8f615f455ca7259b0",
+     "sha256": "44d5e91091361dd7499cbeec802a671f9ad0bd83848fdb3ef8d3c3d68aeef9de",
      "status": "tamam"
     },
     "claude/memory-seed/feedback_literal-filtreli-ab-runtime-hatasini-yeniden-uretemez-pushdown.md": {
@@ -1681,7 +1801,7 @@
     "claude/memory-seed/feedback_onay-isteme-formati.md": {
      "decision": "uyarla",
      "rule": "claude/memory-seed/feedback_onay-isteme-formati.md",
-     "sha256": "f5c2412b03007aa9ad9e56d027f69f559177afea2d90f63d868e91521ab91538",
+     "sha256": "deb0dda00fe28cc5cb394408888db889faffca972af3355b260738eb22d7f413",
      "status": "tamam"
     },
     "claude/memory-seed/feedback_once-sonra-kanitinin-zaman-damgasini-kontrol-et.md": {
@@ -1725,6 +1845,12 @@
      "rule": "claude/memory-seed/feedback_paralel-oturum-ayni-calisma-agacinda-degisikligi-tasir.md",
      "sha256": "32cc954fdb7063507f0b7a81496187fbcb977d9fdaab4b53a493c5ac9c6a88c8",
      "status": "tamam"
+    },
+    "claude/memory-seed/feedback_paralel-pr-guncel-main-gh-pr-update-branch.md": {
+     "decision": "alinmaz",
+     "rule": "claude/memory-seed/feedback_paralel-pr-guncel-main-gh-pr-update-branch.md",
+     "sha256": "692f0318e0dd2684cf99bead4a5ce2771bf651fe1dee303950643be2391ba1ea",
+     "status": "-"
     },
     "claude/memory-seed/feedback_paylasim-onbellek-sorusu-kaynak-okumasiyla-cevaplanmaz.md": {
      "decision": "uyarla",
@@ -1873,7 +1999,7 @@
     "claude/memory-seed/feedback_rapor-filtre-select-options-contains-standardi.md": {
      "decision": "uyarla",
      "rule": "claude/memory-seed/feedback_rapor-filtre-select-options-contains-standardi.md",
-     "sha256": "6f46a8997b6c19dcc06e506dd94de847124ee89bad34951846fb4027bcfc4eca",
+     "sha256": "5d68c3810cee414f83d396e729b6b63d55094d55083ebab832aaed79081785cd",
      "status": "tamam"
     },
     "claude/memory-seed/feedback_re-gate-dar-kapsam-yalniz-high-durdurur.md": {
@@ -1887,6 +2013,12 @@
      "rule": "claude/memory-seed/*",
      "sha256": "f21546d89927373522ac6c4c3e7379becfcb7bdf83b2c2be74cea729748f5dc7",
      "status": "kismi"
+    },
+    "claude/memory-seed/feedback_referans-repo-listesi-tooling-plugins.md": {
+     "decision": "alinmaz",
+     "rule": "claude/memory-seed/feedback_referans-repo-listesi-tooling-plugins.md",
+     "sha256": "45e6ecb8d44bebab82b883b955ae4913fa56c45c63b67d531a25581bc98a2db0",
+     "status": "-"
     },
     "claude/memory-seed/feedback_referansli-talep-oncesi-kopyalama-kontrolunu-olc-tvcpa.md": {
      "decision": "uyarla",
@@ -1939,7 +2071,7 @@
     "claude/memory-seed/feedback_sap-yazma-hatasi-once-known-errors.md": {
      "decision": "alinmaz",
      "rule": "claude/memory-seed/feedback_sap-yazma-hatasi-once-known-errors.md",
-     "sha256": "e85311427410f2a2499e852ce7b004fbd5fa437f02adafdaea31c593b97b9746",
+     "sha256": "5a6eccb7ff74536b5482cfa9bd9d68574f75f61d3928903c85eb72e8eed387b1",
      "status": "-"
     },
     "claude/memory-seed/feedback_satir-sayisi-artisi-cogaltma-degildir-satir-tekil-farki.md": {
@@ -2003,10 +2135,10 @@
      "status": "tamam"
     },
     "claude/memory-seed/feedback_sorulari-tek-tek-sor-oneriyle.md": {
-     "decision": "alinmaz",
+     "decision": "uyarla",
      "rule": "claude/memory-seed/feedback_sorulari-tek-tek-sor-oneriyle.md",
-     "sha256": "a8130aa2c99415788f3d757253d084876ea0cbf9971992bbbbf7e7c1ccef7a49",
-     "status": "-"
+     "sha256": "5dd1048c574bc2ae4e15dc83549780f93eafbd28b73badbe68226c0dbfe3d55c",
+     "status": "tamam"
     },
     "claude/memory-seed/feedback_source-based-class-type-c-trap-ve-vague-scan-bisect.md": {
      "decision": "uyarla",
@@ -2107,7 +2239,7 @@
     "claude/memory-seed/feedback_tek-soru-ve-bagimsiz-dokuman.md": {
      "decision": "uyarla",
      "rule": "claude/memory-seed/feedback_tek-soru-ve-bagimsiz-dokuman.md",
-     "sha256": "b56073971572435e0efd67dded47aec97e6cfeaaf61aab5bceca198244e718ad",
+     "sha256": "6bb307453af7bee973cc8e0c7520d04231245d09aac611a04476b631aec1a786",
      "status": "tamam"
     },
     "claude/memory-seed/feedback_template-drift-crlf-inflation.md": {
@@ -2164,6 +2296,12 @@
      "sha256": "2a2f10d2188743039f818fcc6e8e1d0f156580d89e11998dcc7091a6c3c72756",
      "status": "tamam"
     },
+    "claude/memory-seed/feedback_turkce-oturumda-muhatap-rolu-sv-ag-yazma.md": {
+     "decision": "uyarla",
+     "rule": "claude/memory-seed/feedback_turkce-oturumda-muhatap-rolu-sv-ag-yazma.md",
+     "sha256": "450469f249c85cb50d204644b83f877a2608cd771a1a01b3c5f1a38d8dec974e",
+     "status": "tamam"
+    },
     "claude/memory-seed/feedback_ui-deploy-noninteractive.md": {
      "decision": "uyarla",
      "rule": "claude/memory-seed/feedback_ui-deploy-noninteractive.md",
@@ -2193,6 +2331,18 @@
      "rule": "claude/memory-seed/*",
      "sha256": "ec64b4b400d67cdf9ad61db902135b73e7571ad91a06ea00843d6327c8a1da19",
      "status": "kismi"
+    },
+    "claude/memory-seed/feedback_ui5-deploy-e071-png-r3tr-smim.md": {
+     "decision": "uyarla",
+     "rule": "claude/memory-seed/feedback_ui5-deploy-e071-png-r3tr-smim.md",
+     "sha256": "b9ab3404a29495532126ed0d7707fd7a3b966d3a4449d98238fda8270d10f723",
+     "status": "tamam"
+    },
+    "claude/memory-seed/feedback_ui5-deploy-yaml-transport-release-edilmis-olabilir.md": {
+     "decision": "uyarla",
+     "rule": "claude/memory-seed/feedback_ui5-deploy-yaml-transport-release-edilmis-olabilir.md",
+     "sha256": "7c54d6c02b5d9f01712184e4be6e402bb94c0c78b4307263cd6989367ee69db7",
+     "status": "tamam"
     },
     "claude/memory-seed/feedback_ui5-float-source-decimal-nokta-tr-yerelde-x1000.md": {
      "decision": "uyarla",
@@ -2389,13 +2539,13 @@
     "claude/rules/ui5-freestyle.md": {
      "decision": "uyarla",
      "rule": "claude/rules/ui5-freestyle.md",
-     "sha256": "f7415564e6dd7c075fc69009269b00472648bb20c7dc8b7baff8f76c5ce8ca29",
+     "sha256": "b884074149651703b3262cc546ec7837b22ef7a31e4dbf8dbf9a4db39cc98cbb",
      "status": "tamam"
     },
     "claude/settings.template.json": {
      "decision": "telafi",
      "rule": "claude/settings.template.json",
-     "sha256": "7428b7ad89d82d2a268b834d004d55a39a94a75a4cca77a8be6f420fa6164e5e",
+     "sha256": "ea087af37fce898321f72e5fbf89023be78ec6a855340c87065aaf391edd2a0e",
      "status": "kismi"
     },
     "claude/skills/diagnosing-bugs/KAYNAK.md": {
@@ -2521,7 +2671,7 @@
     "claude/templates/spawn-brief.md": {
      "decision": "uyarla",
      "rule": "claude/templates/spawn-brief.md",
-     "sha256": "4e484e80db01bd6d2cf1290bfc922f98769812d9d536d431067bfa5c4eeff197",
+     "sha256": "b1887174124841610cbee5834fb360390fd51a9bf2890a6eab656d9fea205ca1",
      "status": "tamam"
     },
     "claude/user-settings.template.json": {
@@ -2545,13 +2695,13 @@
     "docs/claude-rules-nasil-yazilir.md": {
      "decision": "telafi",
      "rule": "docs/claude-rules-nasil-yazilir.md",
-     "sha256": "801a9b163d8f40254611ac8884669bb2f898c6cccaba078ded7ea67603e78aac",
+     "sha256": "b4198f4e93d979aa88c2867c2752005d9dc120dce58a21a84fb23ae887633c19",
      "status": "tamam"
     },
     "docs/ix-works-mimari-kilavuzu.md": {
      "decision": "alinmaz",
      "rule": "docs/*",
-     "sha256": "f1017aee285472f035441bc9a42d60c7fba65357d9fa9cca6f51923b93f9d88f",
+     "sha256": "621773ecdc204c5130779894b044e2e788413712dfae618b191c6a81ade3b5bf",
      "status": "-"
     },
     "docs/ix-works-yonetici-sunum.md": {
@@ -2569,7 +2719,7 @@
     "governance/agent-teams-operating-model.md": {
      "decision": "alinmaz",
      "rule": "governance/*",
-     "sha256": "ad18a954848706d3a9f44eaacc31d92f49fe260c630819396a049736cbeb3e19",
+     "sha256": "783801900c460f6b511ebe1ab26b9c1bb5c6ccb4ae48e71d463744fa1eb31113",
      "status": "-"
     },
     "governance/decisions/0001-tek-branch-main.md": {
@@ -2617,7 +2767,7 @@
     "governance/decisions/0008-liste-ekrani-alv-paritesi-standardi.md": {
      "decision": "uyarla",
      "rule": "governance/decisions/0008-*",
-     "sha256": "94ed97fa0432fb136511df98eef976376686262aa4daf817f0654cb9a3e720d0",
+     "sha256": "1008534f3f1932a24223a67024925a4abfcacf791187982b9db9837262274cea",
      "status": "tamam"
     },
     "governance/decisions/0009-ortak-value-help-cds-politikasi.md": {
@@ -2707,13 +2857,13 @@
     "governance/infra-changelog.md": {
      "decision": "alinmaz",
      "rule": "governance/*",
-     "sha256": "7cfc14448c8c44a2bebf350786052c65d948f94b639a35c3a08e97af5760a9dc",
+     "sha256": "f160a107292e76ac98403bc72d64d0599b6b03ae311a1d7ab97795015ce6ce60",
      "status": "-"
     },
     "governance/infra-test-recipes.md": {
      "decision": "uyarla",
      "rule": "governance/infra-test-recipes.md",
-     "sha256": "082ed97f5ee6d36b94bf6fe7c085c5abf65a6399bd7fb9e7eb32d4328d115029",
+     "sha256": "1a9d8e560098bdaaae9d23df8729ca32ae27143f84f14639a8f7396a20e77b4f",
      "status": "tamam"
     },
     "governance/reference/released_successors.json": {
@@ -2725,7 +2875,7 @@
     "governance/removed-controls.md": {
      "decision": "alinmaz",
      "rule": "governance/*",
-     "sha256": "32512f166e6cd752a5861c22cffa2b31466cb2a17d50830f7a7bcaefcccb9f31",
+     "sha256": "fbd7f0ad609b06b3aa8f247882a4cf182c4979f020f28b5930326df0deed67e3",
      "status": "-"
     },
     "governance/research/q5-is-turu-olcumu-2026-08-22/olcum.py": {
@@ -2737,13 +2887,13 @@
     "governance/tooling-plugins.md": {
      "decision": "alinmaz",
      "rule": "governance/*",
-     "sha256": "27f32df1537474d4cabf1cfef91ccf8766de05fc445d5bfe74eaef45ada0e839",
+     "sha256": "569bbe2085ff335ef2ce0ea1e4a5a756be7a398cef78a1d88fadfc4834665bdd",
      "status": "-"
     },
     "governance/tooling-radar.md": {
      "decision": "telafi",
      "rule": "governance/tooling-radar.md",
-     "sha256": "c1e4ec8f9ee5deac8df8aabedafb1c7c15ceb30d7c463c75b4cbaecacde6afd4",
+     "sha256": "fe1e585c1a95749a2178d89412542cd7a4c9e564722374dd039a7ea4eb511e1d",
      "status": "tamam"
     },
     "governance/vscode-setup.md": {
@@ -2821,7 +2971,7 @@
     "mcp_servers/sap_adt/requirements.txt": {
      "decision": "uyarla",
      "rule": "mcp_servers/*",
-     "sha256": "85ee3f1150b84f3d7765ade7a4b359161ea78ff9990148736500ac98932d0251",
+     "sha256": "4619a9d969b1dfd42976a8b503bf4f87bd6830f0d9b39ed677f6286d5a1b6396",
      "status": "kismi"
     },
     "mcp_servers/sap_adt/server.py": {
@@ -2856,8 +3006,8 @@
     },
     "mcp_servers/sap_adt/tools/atom.py": {
      "decision": "uyarla",
-     "rule": "mcp_servers/*",
-     "sha256": "28ea0f2c5e6bf456b7583b6f468ad4d3821467ea5999b64819ffca493a549b77",
+     "rule": "mcp_servers/sap_adt/tools/atom.py",
+     "sha256": "0e6cb948c63b80885d2bd6fd4bbb38cd47c66814e1629c5bb85f31aaad91e3b1",
      "status": "kismi"
     },
     "mcp_servers/sap_adt/tools/composite.py": {
@@ -2881,7 +3031,7 @@
     "playbook/README.md": {
      "decision": "alinmaz",
      "rule": "playbook/README.md",
-     "sha256": "e42b4cefc5ffb73dd98ee3ffd7f4e5d8ab21e5b3b59bc83ab5c0d6d95b9a53b0",
+     "sha256": "04f3509eef91292fa3467e9c11f53ff18bb7f7d9457842b07bc2d064bc3d318d",
      "status": "-"
     },
     "playbook/adt-cds.md": {
@@ -2947,7 +3097,7 @@
     "playbook/adt-rap.md": {
      "decision": "uyarla",
      "rule": "playbook/adt-rap.md",
-     "sha256": "7cb5f3e7f5e89bc327bc0076642241422fdc90878586f36fcfce884dc1d75663",
+     "sha256": "dea213375b0a4cf6b4d2f62a78a81b8e37e283d47feca94e727a7bc8ad5ec237",
      "status": "tamam"
     },
     "playbook/adt-tables-structures.md": {
@@ -2965,13 +3115,13 @@
     "playbook/checklists/bug-checklist-backend.md": {
      "decision": "uyarla",
      "rule": "playbook/checklists/bug-checklist-backend.md",
-     "sha256": "56e4bd7f820ccb216b1a7a4dc703bc1965a7af7ff29e664584fb0a8f0842f830",
+     "sha256": "50b47e6d8288aa34e26492f0eac8939a1e342314775267951f3c50c5abb35cd2",
      "status": "tamam"
     },
     "playbook/checklists/bug-checklist-frontend.md": {
      "decision": "uyarla",
      "rule": "playbook/checklists/bug-checklist-frontend.md",
-     "sha256": "683a21f8eec0b3e52f3d7860a31fe7805a83810d5c8614f1b51ceeee79b2a03f",
+     "sha256": "25ceb0edab2393c2d0f93f6de539964fd492fbfa483eafb1c0247ec9c28a8b37",
      "status": "tamam"
     },
     "playbook/checklists/cds-creation.md": {
@@ -2983,7 +3133,7 @@
     "playbook/checklists/checklist-map.yaml": {
      "decision": "uyarla",
      "rule": "playbook/checklists/*",
-     "sha256": "c595523dfcf360066a6af3e5854dd272b1e180d2d92d238403c52a0815fa044c",
+     "sha256": "f56b341bdb4325dc7547af1f286bffb440ea70486437b0c19e4554a625f3c55a",
      "status": "tamam"
     },
     "playbook/checklists/classic-dialog-creation.md": {
@@ -3001,7 +3151,7 @@
     "playbook/checklists/doc-checklist.md": {
      "decision": "uyarla",
      "rule": "playbook/checklists/doc-checklist.md",
-     "sha256": "f46a914a596b94a90164b9ef8a7a50b68a1a5d041ecc3216c0f9c740b77f5eb4",
+     "sha256": "d212ddcf3dda65132090b37b7b697ee24c762912f4623ca315cb14466f618dd7",
      "status": "tamam"
     },
     "playbook/checklists/domain-dtel-creation.md": {
@@ -3055,7 +3205,7 @@
     "playbook/checklists/ui-freestyle-creation.md": {
      "decision": "uyarla",
      "rule": "playbook/checklists/ui-freestyle-creation.md",
-     "sha256": "cc2403ed6a16f5dd4029238d35ce50c20a65debe3fef83150a7185bd49295441",
+     "sha256": "78a0be5835995f919465d543b563a5d1ac5483955395efa2f6347fc2807fb523",
      "status": "tamam"
     },
     "playbook/coding-patterns.md": {
@@ -3091,7 +3241,7 @@
     "playbook/howto-cekirdek-guncelleme.md": {
      "decision": "alinmaz",
      "rule": "playbook/howto-cekirdek-guncelleme.md",
-     "sha256": "cca4d32599fefef5eeef2601abfaf17bc13119521571101ed2673ed6bebe960d",
+     "sha256": "2dcec75ad35328b395d3ba40323346d2ba3089f251f20d5c52dc312d074d27f9",
      "status": "-"
     },
     "playbook/howto-classic-dynpro-datafield-screens.md": {
@@ -3130,10 +3280,16 @@
      "sha256": "c5256a73c150fe901d5597fb7c78a974411a8ea58fe24957d2074f6d0ce35dea",
      "status": "tamam"
     },
+    "playbook/howto-gun-sonu.md": {
+     "decision": "uyarla",
+     "rule": "playbook/howto-gun-sonu.md",
+     "sha256": "9300be2a3c7ff0ba49566b25aeec8a5e908033645a90f931efce477721d6e590",
+     "status": "kismi"
+    },
     "playbook/howto-infra-fix-proseduru.md": {
      "decision": "alinmaz",
      "rule": "playbook/howto-infra-fix-proseduru.md",
-     "sha256": "a1808cb78f288ba19ae91eca0e3f38d338336397495183f24b250abc8ba6ea40",
+     "sha256": "de6668c7916247830078ab5ef8507cdfd93b15096f3c94f49f759aaa85da827b",
      "status": "-"
     },
     "playbook/howto-kullanici-dokumani-pdf-ekran-goruntulu.md": {
@@ -3153,6 +3309,18 @@
      "rule": "playbook/*",
      "sha256": "e1efec6223e1f0eb41cdbf1e1ba70740cee626faae29adefe497970ba32a706c",
      "status": "-"
+    },
+    "playbook/howto-otonom-mod.md": {
+     "decision": "bekliyor",
+     "rule": "playbook/howto-otonom-mod.md",
+     "sha256": "b3de14e224eba54f7cfa67addabcabf5bb817653f294f9754d0201bee33a5953",
+     "status": "bekliyor"
+    },
+    "playbook/howto-oturum-baslangici.md": {
+     "decision": "uyarla",
+     "rule": "playbook/howto-oturum-baslangici.md",
+     "sha256": "91c0fb151e3e0daa6d76b18671b7a020e248433472cd1947df5c09d9d847fc08",
+     "status": "kismi"
     },
     "playbook/howto-packing-instruction-consumption.md": {
      "decision": "uyarla",
@@ -3193,7 +3361,13 @@
     "playbook/howto-ui-kaynagi-geri-kurma.md": {
      "decision": "uyarla",
      "rule": "playbook/howto-ui-kaynagi-geri-kurma.md",
-     "sha256": "5c689df6ed85d2c758e86f6e37acba19db0b347ce2dc9390b357aea607f2d205",
+     "sha256": "29db0ddcf6ab6aaf2d7a35620437657409637228876c22d3f3f2ffca5b50ba86",
+     "status": "tamam"
+    },
+    "playbook/howto-ui5-ortak-kutuphane.md": {
+     "decision": "uyarla",
+     "rule": "playbook/howto-ui5-ortak-kutuphane.md",
+     "sha256": "ff47f193df76fe09a3e747fefb0452ea816ede925fc09d834c81805bde468c02",
      "status": "tamam"
     },
     "playbook/intake-triage.md": {
@@ -3283,13 +3457,163 @@
     "playbook/templates/ui5-freestyle/README.md": {
      "decision": "uyarla",
      "rule": "playbook/templates/ui5-freestyle/*",
-     "sha256": "e383e14ea3ada56709498e168c3e49e6069914d1bdb8e4e2b1fd8e36e40a78f1",
+     "sha256": "39d3a762274696fad249e411ddb370c34371a82c75fd6491cc51745b5082ee74",
+     "status": "tamam"
+    },
+    "playbook/templates/ui5-freestyle/app-bagimsiz/package.json": {
+     "decision": "uyarla",
+     "rule": "playbook/templates/ui5-freestyle/*",
+     "sha256": "3fb8b65bc0d73fcdbedee22b6b7bd5dd48a4390423cee0774b2e59bd1c077b5d",
+     "status": "tamam"
+    },
+    "playbook/templates/ui5-freestyle/app-bagimsiz/ui5-deploy.yaml": {
+     "decision": "uyarla",
+     "rule": "playbook/templates/ui5-freestyle/*",
+     "sha256": "65c18f4b6a10bc53ef3fe8dc43e72a14b3265339651c80832227e78ee1587b44",
+     "status": "tamam"
+    },
+    "playbook/templates/ui5-freestyle/app-bagimsiz/ui5.yaml": {
+     "decision": "uyarla",
+     "rule": "playbook/templates/ui5-freestyle/*",
+     "sha256": "e5edf8497dc4a9ef54891c9ce869e23f7e3bd81a6e503c6f966059995e0e7364",
+     "status": "tamam"
+    },
+    "playbook/templates/ui5-freestyle/app-bagimsiz/webapp/Component.js": {
+     "decision": "uyarla",
+     "rule": "playbook/templates/ui5-freestyle/*",
+     "sha256": "82c5ae34cb6a50e07dce21ea7ad115be10e2ee86237a93bf7d03162e8e9e207f",
+     "status": "tamam"
+    },
+    "playbook/templates/ui5-freestyle/app-bagimsiz/webapp/controller/App.controller.js": {
+     "decision": "uyarla",
+     "rule": "playbook/templates/ui5-freestyle/*",
+     "sha256": "2ee13b6b573ee862c2be65242c9db7947a50ffaac3447534ade9f22394852b1d",
+     "status": "tamam"
+    },
+    "playbook/templates/ui5-freestyle/app-bagimsiz/webapp/controller/BaseController.js": {
+     "decision": "uyarla",
+     "rule": "playbook/templates/ui5-freestyle/*",
+     "sha256": "e03bce7baa413a473c12403e81214c0c7a586c548ea8f08c8ce24184bf520f8a",
+     "status": "tamam"
+    },
+    "playbook/templates/ui5-freestyle/app-bagimsiz/webapp/controller/Change.controller.js": {
+     "decision": "uyarla",
+     "rule": "playbook/templates/ui5-freestyle/*",
+     "sha256": "56aa27fe9721123ca88d21761566ac81a0be5e87e7a2e97005f78a6aeee65868",
+     "status": "tamam"
+    },
+    "playbook/templates/ui5-freestyle/app-bagimsiz/webapp/controller/Filter.controller.js": {
+     "decision": "uyarla",
+     "rule": "playbook/templates/ui5-freestyle/*",
+     "sha256": "30537cab1ca1b54b9e3a811e11b55f7c54007a48af0402c1aea93bec2da096a0",
+     "status": "tamam"
+    },
+    "playbook/templates/ui5-freestyle/app-bagimsiz/webapp/controller/List.controller.js": {
+     "decision": "uyarla",
+     "rule": "playbook/templates/ui5-freestyle/*",
+     "sha256": "0262dec3ba4efbdceed669ea4afcaa625ff470d70ff7f74fca788b56294f86c9",
+     "status": "tamam"
+    },
+    "playbook/templates/ui5-freestyle/app-bagimsiz/webapp/css/style.css": {
+     "decision": "uyarla",
+     "rule": "playbook/templates/ui5-freestyle/*",
+     "sha256": "48e19f4abf9a78e0e76090aacc58def965c6aab3b5db7c22d9303d198b8b4d5a",
+     "status": "tamam"
+    },
+    "playbook/templates/ui5-freestyle/app-bagimsiz/webapp/i18n/i18n.properties": {
+     "decision": "uyarla",
+     "rule": "playbook/templates/ui5-freestyle/*",
+     "sha256": "94ae770e3809d3a88583aac68f39a6e8ea4fc1d3b09c1804a730a7fbb5c9e435",
+     "status": "tamam"
+    },
+    "playbook/templates/ui5-freestyle/app-bagimsiz/webapp/i18n/i18n_tr.properties": {
+     "decision": "uyarla",
+     "rule": "playbook/templates/ui5-freestyle/*",
+     "sha256": "22f20d729a0ab979826a909c4be134b656bbf16520bce28d7b6f20b00c1949d3",
+     "status": "tamam"
+    },
+    "playbook/templates/ui5-freestyle/app-bagimsiz/webapp/manifest.json": {
+     "decision": "uyarla",
+     "rule": "playbook/templates/ui5-freestyle/*",
+     "sha256": "2a4150f28cdccbd115aec4a84599f12e60929634350afa52388cb97b21af49da",
+     "status": "tamam"
+    },
+    "playbook/templates/ui5-freestyle/app-bagimsiz/webapp/model/models.js": {
+     "decision": "uyarla",
+     "rule": "playbook/templates/ui5-freestyle/*",
+     "sha256": "b57316ff5a2669a0e60b3a64de940a4375a15e6518bff34bf16ddd389b07a7ae",
+     "status": "tamam"
+    },
+    "playbook/templates/ui5-freestyle/app-bagimsiz/webapp/util/ColumnFilterParser.js": {
+     "decision": "uyarla",
+     "rule": "playbook/templates/ui5-freestyle/*",
+     "sha256": "0229a1dca0285a7c7020629758795fdb0caa652747115f48961708dede28d383",
+     "status": "tamam"
+    },
+    "playbook/templates/ui5-freestyle/app-bagimsiz/webapp/util/Config.js": {
+     "decision": "uyarla",
+     "rule": "playbook/templates/ui5-freestyle/*",
+     "sha256": "8fa8b36805bc876e84168eb3680b9e9f059a6b331e236fba065b66a5ce70b7ba",
+     "status": "tamam"
+    },
+    "playbook/templates/ui5-freestyle/app-bagimsiz/webapp/util/KolonFiltrePenceresi.js": {
+     "decision": "uyarla",
+     "rule": "playbook/templates/ui5-freestyle/*",
+     "sha256": "59c3f78c87c0b4fa9b4e97f06129827066f2c946fdc384508a7295ae372dd077",
+     "status": "tamam"
+    },
+    "playbook/templates/ui5-freestyle/app-bagimsiz/webapp/util/Sayi.js": {
+     "decision": "uyarla",
+     "rule": "playbook/templates/ui5-freestyle/*",
+     "sha256": "8badf1e6019db142477d15830ab0fdc072c172d1d9e2cff08b04a7a1756aab35",
+     "status": "tamam"
+    },
+    "playbook/templates/ui5-freestyle/app-bagimsiz/webapp/util/TablePersonalizer.js": {
+     "decision": "uyarla",
+     "rule": "playbook/templates/ui5-freestyle/*",
+     "sha256": "8be35db1eec6c0b0f6f31890a23aeec0cfec21baa51f78f734229bfde45e4c69",
+     "status": "tamam"
+    },
+    "playbook/templates/ui5-freestyle/app-bagimsiz/webapp/util/Tarih.js": {
+     "decision": "uyarla",
+     "rule": "playbook/templates/ui5-freestyle/*",
+     "sha256": "8b9e30414434d63bcbd3b6358b869fb2d3a18ed0ca19d005b7962bd01873754f",
+     "status": "tamam"
+    },
+    "playbook/templates/ui5-freestyle/app-bagimsiz/webapp/util/TokenValidator.js": {
+     "decision": "uyarla",
+     "rule": "playbook/templates/ui5-freestyle/*",
+     "sha256": "33cfa50f00d6982bb813a225ad7ceaf04a639beacb68dd700dec3c7c40b872fd",
+     "status": "tamam"
+    },
+    "playbook/templates/ui5-freestyle/app-bagimsiz/webapp/view/App.view.xml": {
+     "decision": "uyarla",
+     "rule": "playbook/templates/ui5-freestyle/*",
+     "sha256": "1698111ddc65aed1a18eaddea82b36ccf7a77af31a3b798b5afcce4be2db3dd9",
+     "status": "tamam"
+    },
+    "playbook/templates/ui5-freestyle/app-bagimsiz/webapp/view/Change.view.xml": {
+     "decision": "uyarla",
+     "rule": "playbook/templates/ui5-freestyle/*",
+     "sha256": "358f47c99695636aba56bb6753bac6ac4d20f1d3479d83a4beef67592c38c58e",
+     "status": "tamam"
+    },
+    "playbook/templates/ui5-freestyle/app-bagimsiz/webapp/view/Filter.view.xml": {
+     "decision": "uyarla",
+     "rule": "playbook/templates/ui5-freestyle/*",
+     "sha256": "c0fc5c505e67f98d5e8357cd2b898661688a50f593a51a1efb29dab36f332c03",
+     "status": "tamam"
+    },
+    "playbook/templates/ui5-freestyle/app-bagimsiz/webapp/view/List.view.xml": {
+     "decision": "uyarla",
+     "rule": "playbook/templates/ui5-freestyle/*",
+     "sha256": "140110991803707828f4ace6ba65906570d8781af93401ebed75c83b07874791",
      "status": "tamam"
     },
     "playbook/templates/ui5-freestyle/app/package.json": {
      "decision": "uyarla",
      "rule": "playbook/templates/ui5-freestyle/*",
-     "sha256": "3fb8b65bc0d73fcdbedee22b6b7bd5dd48a4390423cee0774b2e59bd1c077b5d",
+     "sha256": "b5d194b66afa157e6c62df3271b6465809006d0b28bd800dc10e7571086f2c9b",
      "status": "tamam"
     },
     "playbook/templates/ui5-freestyle/app/ui5-deploy.yaml": {
@@ -3301,7 +3625,7 @@
     "playbook/templates/ui5-freestyle/app/ui5.yaml": {
      "decision": "uyarla",
      "rule": "playbook/templates/ui5-freestyle/*",
-     "sha256": "e5edf8497dc4a9ef54891c9ce869e23f7e3bd81a6e503c6f966059995e0e7364",
+     "sha256": "0494b95c80532fe9cc5b55bd9acc46718b253f9ad754d86e66db7312bf442a73",
      "status": "tamam"
     },
     "playbook/templates/ui5-freestyle/app/webapp/Component.js": {
@@ -3319,25 +3643,25 @@
     "playbook/templates/ui5-freestyle/app/webapp/controller/BaseController.js": {
      "decision": "uyarla",
      "rule": "playbook/templates/ui5-freestyle/*",
-     "sha256": "e03bce7baa413a473c12403e81214c0c7a586c548ea8f08c8ce24184bf520f8a",
+     "sha256": "37004253c7fb36e89eca18e6ec1a6cd6991656f95a6e3ff3650206dec57136f5",
      "status": "tamam"
     },
     "playbook/templates/ui5-freestyle/app/webapp/controller/Change.controller.js": {
      "decision": "uyarla",
      "rule": "playbook/templates/ui5-freestyle/*",
-     "sha256": "56aa27fe9721123ca88d21761566ac81a0be5e87e7a2e97005f78a6aeee65868",
+     "sha256": "4dd02b80e1d1f30100fad7480d4e42886dcdfc36ebeef060a4fe6dd0d8b93a0e",
      "status": "tamam"
     },
     "playbook/templates/ui5-freestyle/app/webapp/controller/Filter.controller.js": {
      "decision": "uyarla",
      "rule": "playbook/templates/ui5-freestyle/*",
-     "sha256": "30537cab1ca1b54b9e3a811e11b55f7c54007a48af0402c1aea93bec2da096a0",
+     "sha256": "e655fcfb85196f69ffc6cf5a5d339400dcf8dbeec085fae5858025ce3cb70c50",
      "status": "tamam"
     },
     "playbook/templates/ui5-freestyle/app/webapp/controller/List.controller.js": {
      "decision": "uyarla",
      "rule": "playbook/templates/ui5-freestyle/*",
-     "sha256": "0262dec3ba4efbdceed669ea4afcaa625ff470d70ff7f74fca788b56294f86c9",
+     "sha256": "ce2bacdbb970465d0d5b3e0b2d1705988450af2d33023888fed52c023a761a9a",
      "status": "tamam"
     },
     "playbook/templates/ui5-freestyle/app/webapp/css/style.css": {
@@ -3349,19 +3673,25 @@
     "playbook/templates/ui5-freestyle/app/webapp/i18n/i18n.properties": {
      "decision": "uyarla",
      "rule": "playbook/templates/ui5-freestyle/*",
-     "sha256": "94ae770e3809d3a88583aac68f39a6e8ea4fc1d3b09c1804a730a7fbb5c9e435",
+     "sha256": "4c66592150ea2c78710956f3c556cd34be49e13402611e3252a0c63998c607ae",
      "status": "tamam"
     },
     "playbook/templates/ui5-freestyle/app/webapp/i18n/i18n_tr.properties": {
      "decision": "uyarla",
      "rule": "playbook/templates/ui5-freestyle/*",
-     "sha256": "22f20d729a0ab979826a909c4be134b656bbf16520bce28d7b6f20b00c1949d3",
+     "sha256": "a3e00d797c7a6915c2697cee4127e7942d2da91c3f6106f49367684210d19ce3",
+     "status": "tamam"
+    },
+    "playbook/templates/ui5-freestyle/app/webapp/index.html": {
+     "decision": "uyarla",
+     "rule": "playbook/templates/ui5-freestyle/*",
+     "sha256": "375b9174eebbfc1ce5903e961279781fa29cfb636c762d515554bb479c200fb5",
      "status": "tamam"
     },
     "playbook/templates/ui5-freestyle/app/webapp/manifest.json": {
      "decision": "uyarla",
      "rule": "playbook/templates/ui5-freestyle/*",
-     "sha256": "2a4150f28cdccbd115aec4a84599f12e60929634350afa52388cb97b21af49da",
+     "sha256": "9c932b30738b73494b2b59a5f0b34bf14c3b019b639c32a32c7ec58e0a1d2c3c",
      "status": "tamam"
     },
     "playbook/templates/ui5-freestyle/app/webapp/model/models.js": {
@@ -3370,40 +3700,16 @@
      "sha256": "b57316ff5a2669a0e60b3a64de940a4375a15e6518bff34bf16ddd389b07a7ae",
      "status": "tamam"
     },
-    "playbook/templates/ui5-freestyle/app/webapp/util/ColumnFilterParser.js": {
-     "decision": "uyarla",
-     "rule": "playbook/templates/ui5-freestyle/*",
-     "sha256": "0229a1dca0285a7c7020629758795fdb0caa652747115f48961708dede28d383",
-     "status": "tamam"
-    },
     "playbook/templates/ui5-freestyle/app/webapp/util/Config.js": {
      "decision": "uyarla",
      "rule": "playbook/templates/ui5-freestyle/*",
-     "sha256": "8fa8b36805bc876e84168eb3680b9e9f059a6b331e236fba065b66a5ce70b7ba",
+     "sha256": "2bfeffe35fbcb77e077eb2196fbce056d1826c3c00ac178070bc6d32d5a0bc90",
      "status": "tamam"
     },
-    "playbook/templates/ui5-freestyle/app/webapp/util/KolonFiltrePenceresi.js": {
+    "playbook/templates/ui5-freestyle/app/webapp/util/SurumParca.js": {
      "decision": "uyarla",
      "rule": "playbook/templates/ui5-freestyle/*",
-     "sha256": "59c3f78c87c0b4fa9b4e97f06129827066f2c946fdc384508a7295ae372dd077",
-     "status": "tamam"
-    },
-    "playbook/templates/ui5-freestyle/app/webapp/util/Sayi.js": {
-     "decision": "uyarla",
-     "rule": "playbook/templates/ui5-freestyle/*",
-     "sha256": "8badf1e6019db142477d15830ab0fdc072c172d1d9e2cff08b04a7a1756aab35",
-     "status": "tamam"
-    },
-    "playbook/templates/ui5-freestyle/app/webapp/util/TablePersonalizer.js": {
-     "decision": "uyarla",
-     "rule": "playbook/templates/ui5-freestyle/*",
-     "sha256": "8be35db1eec6c0b0f6f31890a23aeec0cfec21baa51f78f734229bfde45e4c69",
-     "status": "tamam"
-    },
-    "playbook/templates/ui5-freestyle/app/webapp/util/Tarih.js": {
-     "decision": "uyarla",
-     "rule": "playbook/templates/ui5-freestyle/*",
-     "sha256": "8b9e30414434d63bcbd3b6358b869fb2d3a18ed0ca19d005b7962bd01873754f",
+     "sha256": "8f8c9e0a59a1afc8fc19ed784719d635f2e18fcfd3c78c704716d7d429135eae",
      "status": "tamam"
     },
     "playbook/templates/ui5-freestyle/app/webapp/util/TokenValidator.js": {
@@ -3427,25 +3733,25 @@
     "playbook/templates/ui5-freestyle/app/webapp/view/Filter.view.xml": {
      "decision": "uyarla",
      "rule": "playbook/templates/ui5-freestyle/*",
-     "sha256": "c0fc5c505e67f98d5e8357cd2b898661688a50f593a51a1efb29dab36f332c03",
+     "sha256": "3699d4f4927ea5008ff469b939bfa6b9a70763797b9b619a2acf13deb5715e5f",
      "status": "tamam"
     },
     "playbook/templates/ui5-freestyle/app/webapp/view/List.view.xml": {
      "decision": "uyarla",
      "rule": "playbook/templates/ui5-freestyle/*",
-     "sha256": "d284ac54eaf106977b1ff930e920c896ecc6a8a85667c8b14071c4d8c6ee3265",
+     "sha256": "ef4d5a9b4206e16b79afe378e592d8756b536126e2288c39fee693324cf062f6",
      "status": "tamam"
     },
     "playbook/templates/ui5-freestyle/backend-referans/README.md": {
      "decision": "uyarla",
      "rule": "playbook/templates/ui5-freestyle/*",
-     "sha256": "b521572e2a4dd98f80e0e0c5487cbdeba692a008cfdd13639ef11a93361def2b",
+     "sha256": "4eeb8876563fcc755b359484f7dfdb114ab3ce1ecfdc2dc3c40fcf05ba9d9de4",
      "status": "tamam"
     },
     "playbook/templates/ui5-freestyle/backend-referans/ZCL_SD000_UI_VARIANT.ccimp.abap": {
      "decision": "uyarla",
      "rule": "playbook/templates/ui5-freestyle/*",
-     "sha256": "063d4d3a87fd6220ffa87c5d722862fc08cbd8c497e75ab2c2d9e81745dd32b8",
+     "sha256": "ad68b82703050e46e6615fb304c96273e4b4bcaa49c69377d61c60f04cd2c079",
      "status": "tamam"
     },
     "playbook/templates/ui5-freestyle/backend-referans/ZCL_SD000_UI_VARIANT.clas.abap": {
@@ -3463,31 +3769,247 @@
     "playbook/templates/ui5-freestyle/backend-referans/ZSD000_C_UI_VARIANT.ddls.cds": {
      "decision": "uyarla",
      "rule": "playbook/templates/ui5-freestyle/*",
-     "sha256": "dcbd602689e039ea89adba45943417118f16a7493542865db65c6044fdf9bfe3",
+     "sha256": "42af725f2c3ddc9235a818c2a22a937e29e60ef68b23014ee3cdae67750e965f",
      "status": "tamam"
     },
     "playbook/templates/ui5-freestyle/backend-referans/ZSD000_I_UI_VARIANT.bdef": {
      "decision": "uyarla",
      "rule": "playbook/templates/ui5-freestyle/*",
-     "sha256": "f8fb3129231548ed5e585daca00d3d840533e417cfa76b8d86c28d25ad1a0aad",
+     "sha256": "feecb5c7b6c0a32fa060df2cb0eaf99af30c811799d10b301cd005218c15fb2d",
      "status": "tamam"
     },
     "playbook/templates/ui5-freestyle/backend-referans/ZSD000_I_UI_VARIANT.ddls.cds": {
      "decision": "uyarla",
      "rule": "playbook/templates/ui5-freestyle/*",
-     "sha256": "5059173cb846c27cc0f1479edf461b56179d562a45dc30db44bc27394ba8d460",
+     "sha256": "4901173671e738a4d75202846691e3013b294e67d33859939348d7d744ca0f30",
      "status": "tamam"
     },
     "playbook/templates/ui5-freestyle/backend-referans/ZSD000_T_UIVAR.tabl.abap": {
      "decision": "uyarla",
      "rule": "playbook/templates/ui5-freestyle/*",
-     "sha256": "a94e95ab5cbc99fa8df5da7e857fb75b660ada31d48432465c323e168b42e9b8",
+     "sha256": "f8fa1d986176e02b91d794065c09926e72b86451fc664a500e69a1c5eda946af",
+     "status": "tamam"
+    },
+    "playbook/templates/ui5-freestyle/library/package.json": {
+     "decision": "uyarla",
+     "rule": "playbook/templates/ui5-freestyle/*",
+     "sha256": "cbffa1701c29f41e3ae17198139644005fba3aee46be1b55a83a82548caaf41b",
+     "status": "tamam"
+    },
+    "playbook/templates/ui5-freestyle/library/src/com/example/sd/reuse/.library": {
+     "decision": "uyarla",
+     "rule": "playbook/templates/ui5-freestyle/*",
+     "sha256": "89a670e2de1074e68e6eed36561e5754c24f9611ef6d2ff8dfaa8e4d81f7d427",
+     "status": "tamam"
+    },
+    "playbook/templates/ui5-freestyle/library/src/com/example/sd/reuse/fragment/ToplamPaneli.fragment.xml": {
+     "decision": "uyarla",
+     "rule": "playbook/templates/ui5-freestyle/*",
+     "sha256": "311dfc41f18da3b8e60af4003556c2cc437cd4b859a4ed9ac5ccfa655c630923",
+     "status": "tamam"
+    },
+    "playbook/templates/ui5-freestyle/library/src/com/example/sd/reuse/fragment/ToplamPopover.fragment.xml": {
+     "decision": "uyarla",
+     "rule": "playbook/templates/ui5-freestyle/*",
+     "sha256": "3a06439aa5f2994390d8ba7c99c016cebfedec97ee55fc20c90bb3608f6a8a6f",
+     "status": "tamam"
+    },
+    "playbook/templates/ui5-freestyle/library/src/com/example/sd/reuse/library.js": {
+     "decision": "uyarla",
+     "rule": "playbook/templates/ui5-freestyle/*",
+     "sha256": "5e47d68ebc7ea039fa93cc79b8749c2c8f2aa18a906b7b3a0b8ead5710077410",
+     "status": "tamam"
+    },
+    "playbook/templates/ui5-freestyle/library/src/com/example/sd/reuse/messagebundle.properties": {
+     "decision": "uyarla",
+     "rule": "playbook/templates/ui5-freestyle/*",
+     "sha256": "178a2aa2d4d2df59ea0da8462506a8381b9e13b8c0dbcbb3aa06be97b4425d0b",
+     "status": "tamam"
+    },
+    "playbook/templates/ui5-freestyle/library/src/com/example/sd/reuse/messagebundle_tr.properties": {
+     "decision": "uyarla",
+     "rule": "playbook/templates/ui5-freestyle/*",
+     "sha256": "178a2aa2d4d2df59ea0da8462506a8381b9e13b8c0dbcbb3aa06be97b4425d0b",
+     "status": "tamam"
+    },
+    "playbook/templates/ui5-freestyle/library/src/com/example/sd/reuse/themes/base/library.source.less": {
+     "decision": "uyarla",
+     "rule": "playbook/templates/ui5-freestyle/*",
+     "sha256": "19782b5e4f848920d8388cf7f599217f9c0877fbd7e943023d25b9d7bc402f8a",
+     "status": "tamam"
+    },
+    "playbook/templates/ui5-freestyle/library/src/com/example/sd/reuse/themes/sap_fiori_3/library.source.less": {
+     "decision": "uyarla",
+     "rule": "playbook/templates/ui5-freestyle/*",
+     "sha256": "f0e4afa9d93a86769b6fece9c4f2a166a195035fe0402fd1ab4e6c94d679ca7a",
+     "status": "tamam"
+    },
+    "playbook/templates/ui5-freestyle/library/src/com/example/sd/reuse/themes/sap_fiori_3_dark/library.source.less": {
+     "decision": "uyarla",
+     "rule": "playbook/templates/ui5-freestyle/*",
+     "sha256": "f0e4afa9d93a86769b6fece9c4f2a166a195035fe0402fd1ab4e6c94d679ca7a",
+     "status": "tamam"
+    },
+    "playbook/templates/ui5-freestyle/library/src/com/example/sd/reuse/themes/sap_fiori_3_hcb/library.source.less": {
+     "decision": "uyarla",
+     "rule": "playbook/templates/ui5-freestyle/*",
+     "sha256": "f0e4afa9d93a86769b6fece9c4f2a166a195035fe0402fd1ab4e6c94d679ca7a",
+     "status": "tamam"
+    },
+    "playbook/templates/ui5-freestyle/library/src/com/example/sd/reuse/themes/sap_fiori_3_hcw/library.source.less": {
+     "decision": "uyarla",
+     "rule": "playbook/templates/ui5-freestyle/*",
+     "sha256": "f0e4afa9d93a86769b6fece9c4f2a166a195035fe0402fd1ab4e6c94d679ca7a",
+     "status": "tamam"
+    },
+    "playbook/templates/ui5-freestyle/library/src/com/example/sd/reuse/themes/sap_horizon/library.source.less": {
+     "decision": "uyarla",
+     "rule": "playbook/templates/ui5-freestyle/*",
+     "sha256": "f0e4afa9d93a86769b6fece9c4f2a166a195035fe0402fd1ab4e6c94d679ca7a",
+     "status": "tamam"
+    },
+    "playbook/templates/ui5-freestyle/library/src/com/example/sd/reuse/themes/sap_horizon_dark/library.source.less": {
+     "decision": "uyarla",
+     "rule": "playbook/templates/ui5-freestyle/*",
+     "sha256": "f0e4afa9d93a86769b6fece9c4f2a166a195035fe0402fd1ab4e6c94d679ca7a",
+     "status": "tamam"
+    },
+    "playbook/templates/ui5-freestyle/library/src/com/example/sd/reuse/themes/sap_horizon_hcb/library.source.less": {
+     "decision": "uyarla",
+     "rule": "playbook/templates/ui5-freestyle/*",
+     "sha256": "f0e4afa9d93a86769b6fece9c4f2a166a195035fe0402fd1ab4e6c94d679ca7a",
+     "status": "tamam"
+    },
+    "playbook/templates/ui5-freestyle/library/src/com/example/sd/reuse/themes/sap_horizon_hcw/library.source.less": {
+     "decision": "uyarla",
+     "rule": "playbook/templates/ui5-freestyle/*",
+     "sha256": "f0e4afa9d93a86769b6fece9c4f2a166a195035fe0402fd1ab4e6c94d679ca7a",
+     "status": "tamam"
+    },
+    "playbook/templates/ui5-freestyle/library/src/com/example/sd/reuse/util/ColumnFilterParser.js": {
+     "decision": "uyarla",
+     "rule": "playbook/templates/ui5-freestyle/*",
+     "sha256": "52920dc073d88236cfd9eb4750d53ee5de19923e27ced5de64c28e55c6cb5d3f",
+     "status": "tamam"
+    },
+    "playbook/templates/ui5-freestyle/library/src/com/example/sd/reuse/util/Config.js": {
+     "decision": "uyarla",
+     "rule": "playbook/templates/ui5-freestyle/*",
+     "sha256": "763098038a8b2bfda55ed4d28de5da3ae0b6f6fc0d515a659887d3e720ed40d1",
+     "status": "tamam"
+    },
+    "playbook/templates/ui5-freestyle/library/src/com/example/sd/reuse/util/ExcelAktar.js": {
+     "decision": "uyarla",
+     "rule": "playbook/templates/ui5-freestyle/*",
+     "sha256": "cee18503df5f9ef362e6e26fa14569694706519be1db68ecae28125016eb6b75",
+     "status": "tamam"
+    },
+    "playbook/templates/ui5-freestyle/library/src/com/example/sd/reuse/util/KolonFiltrePenceresi.js": {
+     "decision": "uyarla",
+     "rule": "playbook/templates/ui5-freestyle/*",
+     "sha256": "61d9dd32bb80216aef29aaaccf0dd6e525c6d6ac54ba0c9ed188b5cf075d6792",
+     "status": "tamam"
+    },
+    "playbook/templates/ui5-freestyle/library/src/com/example/sd/reuse/util/PanelVeri.js": {
+     "decision": "uyarla",
+     "rule": "playbook/templates/ui5-freestyle/*",
+     "sha256": "3fbffcfdb2348c077507a20873a361f0a4bc797060503956fee6b544aa636091",
+     "status": "tamam"
+    },
+    "playbook/templates/ui5-freestyle/library/src/com/example/sd/reuse/util/Sayi.js": {
+     "decision": "uyarla",
+     "rule": "playbook/templates/ui5-freestyle/*",
+     "sha256": "8badf1e6019db142477d15830ab0fdc072c172d1d9e2cff08b04a7a1756aab35",
+     "status": "tamam"
+    },
+    "playbook/templates/ui5-freestyle/library/src/com/example/sd/reuse/util/SecimVaryanti.js": {
+     "decision": "uyarla",
+     "rule": "playbook/templates/ui5-freestyle/*",
+     "sha256": "4d3fef9f731f5a85dfef8b6d9b38569f389f7635fe308d9e35b56c3dbc4223bb",
+     "status": "tamam"
+    },
+    "playbook/templates/ui5-freestyle/library/src/com/example/sd/reuse/util/Surum.js": {
+     "decision": "uyarla",
+     "rule": "playbook/templates/ui5-freestyle/*",
+     "sha256": "ef2b19245ab60835034ddc4197628448cc04a7f0ad21f55ea19362812267b9b7",
+     "status": "tamam"
+    },
+    "playbook/templates/ui5-freestyle/library/src/com/example/sd/reuse/util/TablePersonalizer.js": {
+     "decision": "uyarla",
+     "rule": "playbook/templates/ui5-freestyle/*",
+     "sha256": "25c9569125e1547697db16669db80abbcc3be3ef1bfd42805d4ca941fbc6119d",
+     "status": "tamam"
+    },
+    "playbook/templates/ui5-freestyle/library/src/com/example/sd/reuse/util/Tarih.js": {
+     "decision": "uyarla",
+     "rule": "playbook/templates/ui5-freestyle/*",
+     "sha256": "8b9e30414434d63bcbd3b6358b869fb2d3a18ed0ca19d005b7962bd01873754f",
+     "status": "tamam"
+    },
+    "playbook/templates/ui5-freestyle/library/src/com/example/sd/reuse/util/TarihKurali.js": {
+     "decision": "uyarla",
+     "rule": "playbook/templates/ui5-freestyle/*",
+     "sha256": "330f3412f4fefcf45774313d89292c67d6149a648fcf8c0e52a27697a72ed28a",
+     "status": "tamam"
+    },
+    "playbook/templates/ui5-freestyle/library/src/com/example/sd/reuse/util/Toplam.js": {
+     "decision": "uyarla",
+     "rule": "playbook/templates/ui5-freestyle/*",
+     "sha256": "b8893b0db1d6cd00b288dbe20be6514b2cc1c61b8cd798e132e8e6f2d7053e26",
+     "status": "tamam"
+    },
+    "playbook/templates/ui5-freestyle/library/src/com/example/sd/reuse/util/ToplamMenusu.js": {
+     "decision": "uyarla",
+     "rule": "playbook/templates/ui5-freestyle/*",
+     "sha256": "61f095ba688797b1832271c143912c0acec8f34e08fdeed430877fab3d86a15c",
+     "status": "tamam"
+    },
+    "playbook/templates/ui5-freestyle/library/src/com/example/sd/reuse/util/ToplamPaneli.js": {
+     "decision": "uyarla",
+     "rule": "playbook/templates/ui5-freestyle/*",
+     "sha256": "ec183d27b6dd5c56059d7a1d2a762d0bcc3cddb7008b1fff604d645cf03a716a",
+     "status": "tamam"
+    },
+    "playbook/templates/ui5-freestyle/library/src/com/example/sd/reuse/util/ToplamYoneticisi.js": {
+     "decision": "uyarla",
+     "rule": "playbook/templates/ui5-freestyle/*",
+     "sha256": "64efcecf2537718025efb8709b52b51efcb37bbab7b4d794f026153054fd4df4",
+     "status": "tamam"
+    },
+    "playbook/templates/ui5-freestyle/library/src/com/example/sd/reuse/util/TumSatir.js": {
+     "decision": "uyarla",
+     "rule": "playbook/templates/ui5-freestyle/*",
+     "sha256": "54a3bd42983692d953a6a23b035071de648dfc638d0b3e9e31230511c5f499f5",
+     "status": "tamam"
+    },
+    "playbook/templates/ui5-freestyle/library/src/com/example/sd/reuse/util/VaryantPenceresi.js": {
+     "decision": "uyarla",
+     "rule": "playbook/templates/ui5-freestyle/*",
+     "sha256": "ce13c90577498e8f66c82799e14fd09c071e99acb8efec005435ba815c52ab19",
+     "status": "tamam"
+    },
+    "playbook/templates/ui5-freestyle/library/src/com/example/sd/reuse/util/VaryantServisi.js": {
+     "decision": "uyarla",
+     "rule": "playbook/templates/ui5-freestyle/*",
+     "sha256": "88d2bb16bcba7828ac04d7bac855b435470dc50f27d7fce9660b6503dd41c0db",
+     "status": "tamam"
+    },
+    "playbook/templates/ui5-freestyle/library/ui5-deploy.yaml": {
+     "decision": "uyarla",
+     "rule": "playbook/templates/ui5-freestyle/*",
+     "sha256": "75699a492cf4f40afb545771e85862a8a00b4cebc6a4469b601d44b16322ac0f",
+     "status": "tamam"
+    },
+    "playbook/templates/ui5-freestyle/library/ui5.yaml": {
+     "decision": "uyarla",
+     "rule": "playbook/templates/ui5-freestyle/*",
+     "sha256": "7f3417b27f096d49d45d0b1e6b973f1f467f4f9444c10d55c418788edfd004fa",
      "status": "tamam"
     },
     "playbook/templates/ui5-freestyle/surum/1.120/README.md": {
      "decision": "uyarla",
      "rule": "playbook/templates/ui5-freestyle/*",
-     "sha256": "57aa79de4d5a29def6ba932feb9ff51f248d80838d0a867739dbb9c3e93c2946",
+     "sha256": "7519f4f72c32d11ea3b4c08d3036bf459db234294eb0ff89555fbaad621c2ead",
      "status": "tamam"
     },
     "playbook/templates/ui5-freestyle/surum/1.120/webapp/index.html": {
@@ -3499,13 +4021,13 @@
     "playbook/templates/ui5-freestyle/surum/1.120/webapp/util/SurumParca.js": {
      "decision": "uyarla",
      "rule": "playbook/templates/ui5-freestyle/*",
-     "sha256": "c3a73831bbcc8c558f8fbf6e4099c158a747864f3c6fa8d816b5c0aad4a15660",
+     "sha256": "8f8c9e0a59a1afc8fc19ed784719d635f2e18fcfd3c78c704716d7d429135eae",
      "status": "tamam"
     },
     "playbook/templates/ui5-freestyle/surum/1.71/README.md": {
      "decision": "uyarla",
      "rule": "playbook/templates/ui5-freestyle/*",
-     "sha256": "11131fd45cf33f1ad0c6c95bd8806d54a95ff9a6c263bf47e0308305c7297272",
+     "sha256": "dedafa6618d0d66834872a4a2a833fa3965e47426b397c2b75d5dd93bf366973",
      "status": "tamam"
     },
     "playbook/templates/ui5-freestyle/surum/1.71/webapp/index.html": {
@@ -3517,7 +4039,7 @@
     "playbook/templates/ui5-freestyle/surum/1.71/webapp/util/SurumParca.js": {
      "decision": "uyarla",
      "rule": "playbook/templates/ui5-freestyle/*",
-     "sha256": "46b30f86155a08a11fc326ba71b6f9ef17e79cb71991b74807b790f9f9eb6dea",
+     "sha256": "4208f6f2e30fe7f7903c1509a5e42e8bb8c8fbf59f3e2bf9217afdd62ee69a1e",
      "status": "tamam"
     },
     "playbook/ui-backend-rap.md": {
@@ -3529,7 +4051,7 @@
     "playbook/ui-freestyle-odata-v2.md": {
      "decision": "uyarla",
      "rule": "playbook/ui-freestyle-odata-v2.md",
-     "sha256": "4b2e2a29872b8b95e97a1973aa1f090105d096b616b704d5b767237ea4e6214c",
+     "sha256": "948895c518c1b8be9163a396401fd3d9c83473cd77530d40ec2fd85a3b0b5d22",
      "status": "tamam"
     },
     "profiles/btp_abap.yaml": {
@@ -3571,7 +4093,7 @@
     "scripts/activate_object.py": {
      "decision": "telafi",
      "rule": "scripts/activate_object.py",
-     "sha256": "9bded35b02ecf4372181a62b8e2fcdff9f22e58458cdd59d9bc4fe6732a6f56c",
+     "sha256": "2be7b7357b00e2d12ac6ce886494e768ff9623619a3df99bdf9d68b0d3268168",
      "status": "tamam"
     },
     "scripts/agent_log.py": {
@@ -3694,6 +4216,12 @@
      "sha256": "f4335c1512367f9a7ccd0e1f48af467aaf450b5d4f2b19416c75f2d72702164f",
      "status": "kismi"
     },
+    "scripts/cekirdek_yenilikler.py": {
+     "decision": "alinmaz",
+     "rule": "scripts/*",
+     "sha256": "9051e7f597234e590ba4312cd514578e718107a70a9c385a61fbc64603597bba",
+     "status": "-"
+    },
     "scripts/check_package.py": {
      "decision": "telafi",
      "rule": "scripts/check_package.py",
@@ -3798,8 +4326,8 @@
     },
     "scripts/create_rap_service.py": {
      "decision": "uyarla",
-     "rule": "scripts/create_*.py",
-     "sha256": "409fa7485d314db64f230ba8ca3fe0fb8402ca0a24a632c33618a4d7959f6e0b",
+     "rule": "scripts/create_rap_service.py",
+     "sha256": "983e74ad18eeaf882d227abb324b9267ee0cd8fe9bae9a5a0449569d6c2e29b8",
      "status": "kismi"
     },
     "scripts/create_structure.py": {
@@ -3841,7 +4369,7 @@
     "scripts/deploy_ui.py": {
      "decision": "uyarla",
      "rule": "scripts/deploy_ui.py",
-     "sha256": "2756cfa92aea1c1db2838259a4dcd54cf4cf703cece322221f3dd3818ae6ac7b",
+     "sha256": "fd56f534287b92639e5964ccd25fa79a5dcbc784616924a152336fc31db868d5",
      "status": "kismi"
     },
     "scripts/doc_equivalence_check.py": {
@@ -3853,7 +4381,7 @@
     "scripts/doc_tools.py": {
      "decision": "al",
      "rule": "scripts/doc_tools.py",
-     "sha256": "cf10f4b9ea3986c7f48e0097d6a461d15b48e6dc8ac719dacab73a8a145d49a0",
+     "sha256": "3a45d93266689b843c47f62b8649717f18d83acd08f7d4d53de2a3b12fc6c861",
      "status": "tamam"
     },
     "scripts/download_ddic_objects.py": {
@@ -3871,7 +4399,7 @@
     "scripts/fetch_ui_source.py": {
      "decision": "alinmaz",
      "rule": "scripts/*",
-     "sha256": "c2d4d500942d90b683f4bcadb06c29bb90fe2ec12ca5a6ea26542e58bd83cd52",
+     "sha256": "e8d7296c3414c2f295eeedd0c9b861eff0c19478d15d5124bf97d42847740630",
      "status": "-"
     },
     "scripts/foreign_project_audit.py": {
@@ -3879,6 +4407,12 @@
      "rule": "scripts/foreign_project_audit.py",
      "sha256": "f28a1a7945b8f07ddbd39c4bd4637e95738861905de9fa60d065588bc54900ba",
      "status": "tamam"
+    },
+    "scripts/gecici_temizlik.py": {
+     "decision": "alinmaz",
+     "rule": "scripts/*",
+     "sha256": "7f260b4d78946890cff0646e73267aa3e849a2b159470030416df4367c53d4a4",
+     "status": "-"
     },
     "scripts/gen_field_table.py": {
      "decision": "al",
@@ -3931,7 +4465,7 @@
     "scripts/hooks/README.md": {
      "decision": "alinmaz",
      "rule": "scripts/hooks/*",
-     "sha256": "feb309ae56e760a3527cdaf0445d7daa48e854aef74e42b89482b6ba5026883c",
+     "sha256": "833ebac500fd5882aec16bccc05f8e6a7dce40cfafc509729f8486cae0077614",
      "status": "-"
     },
     "scripts/hooks/_pbe_msag_textpool.py": {
@@ -3943,7 +4477,7 @@
     "scripts/hooks/_pbe_ui.py": {
      "decision": "alinmaz",
      "rule": "scripts/hooks/*",
-     "sha256": "f3451bc49fd0ee84fb0c8b8d160ba2d09476c5631fc05c1584ed50927bfad1bf",
+     "sha256": "b566de1e1b5c726da19800a4f6425b665b3308f3f2a575f5dd64e3d94954973a",
      "status": "-"
     },
     "scripts/hooks/config_change_guard.py": {
@@ -3979,7 +4513,7 @@
     "scripts/hooks/post_tool_failure.py": {
      "decision": "telafi",
      "rule": "scripts/hooks/post_tool_failure.py",
-     "sha256": "1b96971961598d6b04105297e6490ba338671f2f69246dfdbb4b01af9a12cb8e",
+     "sha256": "400e882ee9b23e9eb09934372197d86392d24f6b9f70064336f8ceaaa51ea137",
      "status": "tamam"
     },
     "scripts/hooks/post_validate.py": {
@@ -4021,7 +4555,7 @@
     "scripts/hooks/session_start.py": {
      "decision": "telafi",
      "rule": "scripts/hooks/session_start.py",
-     "sha256": "0a30040194125ebce64dfc2a9f9097aba4418b66d2c0340d29146f0fd303afc6",
+     "sha256": "a179b6b3abc09b220cfd4e52f2ae300d03d5370efd4681b8f97896dd76d1c9ee",
      "status": "tamam"
     },
     "scripts/hooks/skill_injector.py": {
@@ -4051,19 +4585,19 @@
     "scripts/init_project.py": {
      "decision": "telafi",
      "rule": "scripts/init_project.py",
-     "sha256": "cedaacff480b8cc63bc4e9d9016b59f39fed72e06d6d882631a43e04d822c6b0",
+     "sha256": "c3b5c9d3945982c51ae970473682f8a2e4e39015f0faed7ac65f0633839853a3",
      "status": "tamam"
     },
     "scripts/inspector.py": {
      "decision": "alinmaz",
      "rule": "scripts/*",
-     "sha256": "106c4641707ce7cb2fa70a1c0f72766182422171be15541fd3d2cec8be514476",
+     "sha256": "1e69296ca216aaa090d8a145cd96e695919b7a46716ddada5a2fe7fa1ade2cbc",
      "status": "-"
     },
     "scripts/ix_doctor.py": {
      "decision": "telafi",
      "rule": "scripts/ix_doctor.py",
-     "sha256": "7c953d6fee771df8ef23e0ac83abd41ac038a88c7bbd1c842ed4822a54e2e638",
+     "sha256": "cb72a6f3ebd615fc432bec49bbd113a78b0f6452650e458326eb90656343a24a",
      "status": "tamam"
     },
     "scripts/izin_bekleme_taramasi.py": {
@@ -4111,8 +4645,14 @@
     "scripts/object_types.py": {
      "decision": "uyarla",
      "rule": "scripts/object_types.py",
-     "sha256": "b9ba0a62957a9c8ee5596fbc23bcbfaea38d790da3dfff1455edf05c335b78e1",
+     "sha256": "bc7f61cb37ed176b7ee7b56ca0f204a738d4afd2a2b5a70fb4128d2cbe860a4b",
      "status": "kismi"
+    },
+    "scripts/oturum_durumu.py": {
+     "decision": "alinmaz",
+     "rule": "scripts/*",
+     "sha256": "27e55a57773d16cc4fb2c10cfc3c0c47e2ab310af178bb1f8f1f22f48350427a",
+     "status": "-"
     },
     "scripts/parity_probe.py": {
      "decision": "alinmaz",
@@ -4141,25 +4681,25 @@
     "scripts/populate_domains.py": {
      "decision": "uyarla",
      "rule": "scripts/populate_*.py",
-     "sha256": "977c95414f43cd0863b6b45b1c3c8d21ea6045ac942a376b49ca44dbda91e2ea",
+     "sha256": "005592843a0069f5794e8c479da3bd1d01426ac0bb864e8f894a24dd66d122c1",
      "status": "kismi"
     },
     "scripts/populate_lock_objects.py": {
      "decision": "uyarla",
      "rule": "scripts/populate_*.py",
-     "sha256": "de09463fa4168b759c9f36113364431bc7567f5f749e22e7678e7923ab0a6469",
+     "sha256": "ade320a80e4b4044ff1c245a6b81378331d591a7a9848f53a546d869b4d1e10e",
      "status": "kismi"
     },
     "scripts/populate_message_class.py": {
      "decision": "uyarla",
      "rule": "scripts/populate_*.py",
-     "sha256": "cc191ef19d11c4c4aec9c2af96959671a5b6e283e88619cea0fb747c748c1101",
+     "sha256": "3ac3fea7728ff33d9cbc3b0f1126359f4a35dc08f410e5032f1d41848904ce6a",
      "status": "kismi"
     },
     "scripts/populate_tables.py": {
      "decision": "uyarla",
      "rule": "scripts/populate_*.py",
-     "sha256": "aea0f8d915e7478087f4125eed9944d6644a34bad553e7220947a985677b8d6d",
+     "sha256": "2377e0914191fc2c00f872591fc33a339488ece928541976aeac1ea11f6f09e3",
      "status": "kismi"
     },
     "scripts/program_to_spec.py": {
@@ -4177,13 +4717,13 @@
     "scripts/push_bo_atomic.py": {
      "decision": "uyarla",
      "rule": "scripts/push_*.py",
-     "sha256": "09c467c2cab1e54ca2fccb4ea9cb85048fbc35a61d17bcf1418dc2e72e2b0760",
+     "sha256": "5b419a1ed7749679deec5c7586042b75f91fdfbaeef6cdd39c2139ef87702b09",
      "status": "kismi"
     },
     "scripts/push_object.py": {
      "decision": "uyarla",
      "rule": "scripts/push_*.py",
-     "sha256": "0aa4fdc215412e1cfae2f598345a1c5416f83d6dd6aff87aa39ecd8ea942bef0",
+     "sha256": "a1e9bd062a60603898dfb4e4e602f06d943bf36af95d78fc8e564356c55f544a",
      "status": "kismi"
     },
     "scripts/push_textpool.py": {
@@ -4231,13 +4771,13 @@
     "scripts/sap_adt_lib.py": {
      "decision": "uyarla",
      "rule": "scripts/sap_adt_lib.py",
-     "sha256": "7dddc73a48aaa7ccfb2f3146ac9c03efe262405c96703f476ef6db9a06ff30d7",
+     "sha256": "91ad80d2529e19c3eeb0afdeeed5179a210d510971bd9474c612e2f84d2a49b6",
      "status": "kismi"
     },
     "scripts/sap_client.py": {
      "decision": "uyarla",
      "rule": "scripts/sap_client.py",
-     "sha256": "fe449c078178cbaa189cbb14e1620833e855d6355a37e2a897e7d7d4d7f48b06",
+     "sha256": "21809277d6403ce58a13203114681246734d24e1ce09c4e8b746fd4b2ca2dd32",
      "status": "kismi"
     },
     "scripts/sap_doctor.py": {
@@ -4339,7 +4879,7 @@
     "scripts/syntax_check.py": {
      "decision": "telafi",
      "rule": "scripts/syntax_check.py",
-     "sha256": "2ab314dd8776c31f139311ef8231d95146c1de195963794eff1a2370f686d0ef",
+     "sha256": "cc7a7acb66ca5653fb5ba43d3dbc3c9be89787139b775fb3a222acc4ba013663",
      "status": "tamam"
     },
     "scripts/td_spec_check.py": {
@@ -4351,7 +4891,7 @@
     "scripts/team_setup.py": {
      "decision": "telafi",
      "rule": "scripts/team_setup.py",
-     "sha256": "10a2cae1d533c3f4adf7a2b6a5cc120ebdb9b55135e1e3e76bb0a8c033bb5ef1",
+     "sha256": "965f5481364361fec5bb9a9a3e26ed9e091ef6895718d02a25f27bc21749b228",
      "status": "tamam"
     },
     "scripts/tests/guard_conformance.py": {
@@ -4606,6 +5146,12 @@
      "sha256": "d723c9b285d8018fa99aa61d56b0172abaa0d2b7e83e0be4f46fd97188d8430d",
      "status": "-"
     },
+    "scripts/utils/ui5_kutuphane.py": {
+     "decision": "uyarla",
+     "rule": "scripts/utils/ui5_kutuphane.py",
+     "sha256": "3d750975503f6cc308015cb22534d5352307a0411821c981d8bbcc16819381f3",
+     "status": "tamam"
+    },
     "scripts/utils/xml_kacis.py": {
      "decision": "alinmaz",
      "rule": "scripts/utils/*",
@@ -4633,7 +5179,7 @@
     "scripts/validators/check_abaplint.py": {
      "decision": "uyarla",
      "rule": "scripts/validators/check_abaplint.py",
-     "sha256": "2bcf4c4682013478206f829c8bf26956a09527f9bc903259bc2771e0cdab1c64",
+     "sha256": "a2e3faf6a3c110c10948f9e4b4d28c2d62e8db975125e77cb4f4b9466783a6e3",
      "status": "kismi"
     },
     "scripts/validators/check_amdp_comment_apostrophe.py": {
@@ -4729,7 +5275,7 @@
     "scripts/validators/check_filter_search_pattern.py": {
      "decision": "uyarla",
      "rule": "scripts/validators/check_filter_search_pattern.py",
-     "sha256": "efe87d9af5a6039816f69948d6869337ebbc9b2bc00576bb0ffd43af0b6e258d",
+     "sha256": "8c0e90e16311c28552da4dd205c6dc398fd6f6043d43f483648b31d06bd9d9fa",
      "status": "tamam"
     },
     "scripts/validators/check_fm_signature_doc_sync.py": {
@@ -4879,7 +5425,7 @@
     "scripts/validators/check_rule_gate_coverage.py": {
      "decision": "bekliyor",
      "rule": "scripts/validators/*",
-     "sha256": "36b35dfff1b39f65c6e27f964425e553af0ab5c97d383fe80bc3e9bfc1951e8a",
+     "sha256": "53ee520c3681059d2cb19ddf755fbcab2aa31fb8e8c29080b2ff89d70e35e189",
      "status": "-"
     },
     "scripts/validators/check_sap_active_version.py": {
@@ -4909,7 +5455,7 @@
     "scripts/validators/check_settings_template_sync.py": {
      "decision": "alinmaz",
      "rule": "scripts/validators/check_settings_template_sync.py",
-     "sha256": "e6504324ca44b9e61d815d8d4fd2391952b8365cc23ede54d42911941652c81d",
+     "sha256": "d8a69cf77bb28a4172e7d13bcb7715bb19fe1d5bb61908a1f026de149d8e8e9a",
      "status": "-"
     },
     "scripts/validators/check_source_drift.py": {
@@ -4939,7 +5485,7 @@
     "scripts/validators/check_ui5_freestyle_traps.py": {
      "decision": "uyarla",
      "rule": "scripts/validators/check_ui5_freestyle_traps.py",
-     "sha256": "6e2e4df9ab257e961cac07f0848390c74c204aa89ed8719cda71cd00f9762c5d",
+     "sha256": "b7810eac5940062cc7a93b48a6171611544be9abe75899971cf43afe45a95362",
      "status": "tamam"
     },
     "scripts/validators/check_window_function_compatibility.py": {
@@ -4949,9 +5495,9 @@
      "status": "kismi"
     },
     "scripts/validators/checklist_check.py": {
-     "decision": "bekliyor",
-     "rule": "scripts/validators/*",
-     "sha256": "4961f7b514f8fd189a4ac1221ab8c5228e8fb2ccd98ee640084f654824ee4db5",
+     "decision": "alinmaz",
+     "rule": "scripts/validators/checklist_check.py",
+     "sha256": "e6db092222684e512d2a461ccaf5ca86e80150597f60b3558b5f5ab6214a32a7",
      "status": "-"
     },
     "scripts/validators/run_all_validators.py": {
@@ -4975,7 +5521,7 @@
     "scripts/verify_ui_static_assets.py": {
      "decision": "uyarla",
      "rule": "scripts/verify_ui_static_assets.py",
-     "sha256": "a7737fbcbcb3f19038c9d2d135cacc3c04ae98afca3fe9915114c878ff59520d",
+     "sha256": "c7c5a616ad94c5895ad96496e1ee1f06ae282e02f2c3c4fb8f4d7f3a5e076ca5",
      "status": "tamam"
     },
     "scripts/where_used.py": {
@@ -5017,25 +5563,25 @@
     "standards/02-coding-backend.md": {
      "decision": "uyarla",
      "rule": "standards/02-coding-backend.md",
-     "sha256": "6a054caa032566b043118ef4391a13557ef04abf345c2098ef2e4f74e5f36657",
+     "sha256": "a6d09429976773308c3c5feef7b3d0da6a2477ac50119d30a86951df6e01549a",
      "status": "tamam"
     },
     "standards/03-coding-ui-fiori.md": {
      "decision": "uyarla",
      "rule": "standards/03-coding-ui-fiori.md",
-     "sha256": "373c9ec7af4bb5f29b859a417069647771c9f54ef4811cd994055491208834ef",
+     "sha256": "deee48a44fd82fdf35eaf1cb5a7382bddc9fddcdd8991662bd791856402204d3",
      "status": "tamam"
     },
     "standards/04-documentation-fs-ts.md": {
      "decision": "uyarla",
      "rule": "standards/04-documentation-fs-ts.md",
-     "sha256": "375647cfb81b00c5157ee34ac010284ddce1cac320ba149d7c6ab06473ae7323",
+     "sha256": "7acc3db889b6c6dfde3751a7fc018b40ab2a69cf19cac8d068e018a0115e8a88",
      "status": "tamam"
     },
     "standards/05-coding-rap.md": {
      "decision": "uyarla",
      "rule": "standards/05-coding-rap.md",
-     "sha256": "3478a01ae922303c3fd859ddb7ec91177d5e48ed1a5ebe93e3bae01e396e1385",
+     "sha256": "d5cb817810abd4c4a4aafb8abe500720e638b8cfaf39a72ba764c99a17304549",
      "status": "tamam"
     },
     "standards/06-coding-classic-dialog.md": {
@@ -5101,13 +5647,13 @@
     "templates/new-package/.rules.md.tmpl": {
      "decision": "uyarla",
      "rule": "templates/*",
-     "sha256": "9ee14dd071b7b90900ed058e5d3eb49e807989196ea7667f8526c201f904fd77",
+     "sha256": "0f90bdd44fad2266ab0e8486f12c6e8bfc60f20d7b44b9ae3275f19381ba2982",
      "status": "tamam"
     },
     "templates/new-package/README.md.tmpl": {
      "decision": "uyarla",
      "rule": "templates/*",
-     "sha256": "49ebc11a545edf0ca5554eb8f93ed88639e2f1bf91e4bbdb962c2d73b96dd282",
+     "sha256": "f2d1db850046a772e37868f489368f654425c2088ec23ffaa008e582ee851040",
      "status": "tamam"
     },
     "templates/new-package/SESSION_NOTES.md.tmpl": {
@@ -5119,7 +5665,7 @@
     "templates/new-package/SPEC.md.tmpl": {
      "decision": "uyarla",
      "rule": "templates/*",
-     "sha256": "742e3d5e07d8ccc7a23d08d83708c111eacd240b9a3bd728c6cb448d5c788eb5",
+     "sha256": "4ea40520ec2c6e6bcd2eff550647664aca60dacb3d421cdfad97807f1d46ab72",
      "status": "tamam"
     },
     "templates/new-package/folders.txt": {
@@ -5131,7 +5677,7 @@
     "templates/new-package/ref_docs/README.md.tmpl": {
      "decision": "uyarla",
      "rule": "templates/*",
-     "sha256": "f8d9b28d483470941df32072b93e205a2eb549327c60938717e7eec158881495",
+     "sha256": "6cd88cb6f9aa856cfba85c7abf74b62b830f99dbaf05985e90970824ba342e3f",
      "status": "tamam"
     },
     "tests/fixture_sure_agirlik.json": {
@@ -5335,7 +5881,7 @@
     "tests/fixtures/b0_secim/run.py": {
      "decision": "uyarla",
      "rule": "tests/fixtures/*",
-     "sha256": "79deabec247f47a27bbb81c61288bc35bc2eda32f4c3a931928a47fe6719f3f8",
+     "sha256": "da2be060be7a827b3cef7201f21c72e01788c5daa40da7335b346a9e1a86d092",
      "status": "kismi"
     },
     "tests/fixtures/bootstrap_modul_klasoru/run.py": {
@@ -5359,7 +5905,7 @@
     "tests/fixtures/bsp_adi_namespace/run.py": {
      "decision": "uyarla",
      "rule": "tests/fixtures/*",
-     "sha256": "ef4980f44284056ba2aef17f1b671b1816fccee1e2f0b65eb26249850edf4589",
+     "sha256": "fc446feccf9d3214a2749de4ec135d92ca0afca0e16e691a3a82a6bf9969dc6b",
      "status": "kismi"
     },
     "tests/fixtures/build_kd_pdf_arguman/KD-SD-001_Ornek_Kullanici_Kilavuzu.md": {
@@ -5434,6 +5980,12 @@
      "sha256": "3c8fe4fee26c8f1b17e56b3084e7d14998a02068a607a81c078dd989c7fcde3d",
      "status": "kismi"
     },
+    "tests/fixtures/cekirdek_yenilikler/run.py": {
+     "decision": "uyarla",
+     "rule": "tests/fixtures/*",
+     "sha256": "0d7c9fba55c0b24142e0104e747cc1b16fb5b66fa5b07c554e3404c3eb0d9c2a",
+     "status": "kismi"
+    },
     "tests/fixtures/changelog_amend/run.py": {
      "decision": "uyarla",
      "rule": "tests/fixtures/*",
@@ -5443,7 +5995,7 @@
     "tests/fixtures/changelog_gate/run.py": {
      "decision": "uyarla",
      "rule": "tests/fixtures/*",
-     "sha256": "320286cc3a00b86918c3eff4d31e123f8f4c97374708f3a3c82b3293c4aa718b",
+     "sha256": "dfa79f483620d947b2ed02817e3fa383c1d90dde67c5792c20b0055647e2d768",
      "status": "kismi"
     },
     "tests/fixtures/check_amdp_comment_apostrophe/bad/SOURCE_CODES/ZSD001/src/zcl_amdp_navlun.clas.abap": {
@@ -5587,7 +6139,7 @@
     "tests/fixtures/checklist_check/run.py": {
      "decision": "uyarla",
      "rule": "tests/fixtures/*",
-     "sha256": "08cb39c326cb1abde05db6d049ceb17c4fb0e14608484b71c111e179f4f0681e",
+     "sha256": "cc8cfc31187f78aa01d5e6edca5bab66af56170ca16163a09d5fec5f6739d324",
      "status": "kismi"
     },
     "tests/fixtures/checkrun_sozdizimi/canli/cds_hatali_inactive.resp.xml": {
@@ -5641,7 +6193,7 @@
     "tests/fixtures/checkrun_sozdizimi/run.py": {
      "decision": "uyarla",
      "rule": "tests/fixtures/*",
-     "sha256": "4cb774dee77a2e5be1030637855ed8de637ed8715caca4849a9fc79b692b0ee8",
+     "sha256": "2fd235195a1c7fa03976708bca9a37a9ce19069ca89535a1d048cc00de44bfda",
      "status": "kismi"
     },
     "tests/fixtures/cikti_iddiasi_durustlugu/run.py": {
@@ -5821,7 +6373,7 @@
     "tests/fixtures/fs_docstd/run.py": {
      "decision": "uyarla",
      "rule": "tests/fixtures/*",
-     "sha256": "1b8a61b18ea433e1a0a213ebc617b099b9e3cfad8d1384accb803a9c1756e017",
+     "sha256": "d95905c2e3c846d030c4139cc289025c70d75848554ff7ddea2c296eb7877939",
      "status": "kismi"
     },
     "tests/fixtures/fugr_faz2_ioc_sondasi/canli/faz1_ioc.xml": {
@@ -5863,7 +6415,13 @@
     "tests/fixtures/fugr_include_yazim/run.py": {
      "decision": "uyarla",
      "rule": "tests/fixtures/*",
-     "sha256": "79362142b4d9a4e8094757bfedf7fe8fc57c26992b77f9bcea8a349bf48eb84e",
+     "sha256": "d748774e37fb3f7bd6e50169a256165eb17052ff322cbd18c936dc9d0b6c7024",
+     "status": "kismi"
+    },
+    "tests/fixtures/gecici_temizlik/run.py": {
+     "decision": "uyarla",
+     "rule": "tests/fixtures/*",
+     "sha256": "632d6fb2e7df226501ddfe0c0720c5af1c58f204a3da8965658ec26ef2ac212b",
      "status": "kismi"
     },
     "tests/fixtures/genericize_muafiyet_satir_bazli/run.py": {
@@ -5881,7 +6439,7 @@
     "tests/fixtures/gevsetme_pozitif_kontrol/run.py": {
      "decision": "uyarla",
      "rule": "tests/fixtures/*",
-     "sha256": "cbe933d315d0eb77140d6314eb3782d2491dd8665fe72304521bd678d6819a5c",
+     "sha256": "f180ca0d2fc93ed243558cb3ac491c9a867b3adf605b5f19df301e1bfc1270da",
      "status": "kismi"
     },
     "tests/fixtures/git_imza_ayiklama_dar/run.py": {
@@ -5974,10 +6532,16 @@
      "sha256": "2f5c12edbd3fcf508b7e13581e560136bbfb837b76a77a26dec12517ef10bad4",
      "status": "kismi"
     },
+    "tests/fixtures/inspector_a3_proje_disi/run.py": {
+     "decision": "uyarla",
+     "rule": "tests/fixtures/*",
+     "sha256": "6013ee0f6df814f86e7bffca2aebfccde08679767f639932fcc1c4c6d826cb90",
+     "status": "kismi"
+    },
     "tests/fixtures/instruction_budget/run.py": {
      "decision": "uyarla",
      "rule": "tests/fixtures/*",
-     "sha256": "0347f3f14a2f9c257c901cd2e2c6309c6c8f4ba15bb5d0ddba0cdf7435e37d6e",
+     "sha256": "79a98a4033f304563d31747a92f0627c5c3886e5cfed5b085a51c60b02131c5c",
      "status": "kismi"
     },
     "tests/fixtures/intake_modul_carpismasi/run.py": {
@@ -6022,6 +6586,12 @@
      "sha256": "4c46d3e0c765186c5ab3af8e90078242cf35c52e5f1c762c0129ac1d57d06c8b",
      "status": "tamam"
     },
+    "tests/fixtures/ix_doctor_pyright_lsp/run.py": {
+     "decision": "uyarla",
+     "rule": "tests/fixtures/*",
+     "sha256": "0f9d8f4c2df52b3f8c53254e8b14e94ff788f722f2398a94b0356ff245dd7fb7",
+     "status": "kismi"
+    },
     "tests/fixtures/ix_doctor_repo_mode/_senaryo.py": {
      "decision": "alinmaz",
      "rule": "tests/fixtures/ix_doctor_repo_mode/*",
@@ -6049,13 +6619,19 @@
     "tests/fixtures/kanca_kablolama/run.py": {
      "decision": "uyarla",
      "rule": "tests/fixtures/*",
-     "sha256": "735a69d28c8174468d0fd29e5ede5a4a1d54949268db80d7da02e9332e222717",
+     "sha256": "977a8ebe016569954b8f536b1f69b3831ee5509d4097aaf2411a821331a76dad",
      "status": "kismi"
     },
     "tests/fixtures/kilit_birakma_durustlugu/run.py": {
      "decision": "uyarla",
      "rule": "tests/fixtures/*",
-     "sha256": "60daffdcbb22a7372de55875f9965bb9220a9301ecea61329a96c05662632379",
+     "sha256": "e0ed26b35075f9c72cb8ba3de1a080550dc647dd075a5e008339977b745e6ac5",
+     "status": "kismi"
+    },
+    "tests/fixtures/lib_ad_kapisi/run.py": {
+     "decision": "uyarla",
+     "rule": "tests/fixtures/*",
+     "sha256": "3e9f3bbd3b1eb3eb69206d01eafb0927920d88cb528d687dee757c818bf801fb",
      "status": "kismi"
     },
     "tests/fixtures/lock_modification_support/run.py": {
@@ -6085,7 +6661,7 @@
     "tests/fixtures/mcp_import_denetimi/run.py": {
      "decision": "alinmaz",
      "rule": "tests/fixtures/mcp_import_denetimi/*",
-     "sha256": "4ec524260ea4aac2363be7ccc18047ac3a8305143d418ed7b6e7b0af216faea8",
+     "sha256": "25a26c6c708aed7385e5e8a2776173ce1bfed48b80db1a481165c319fff7713a",
      "status": "-"
     },
     "tests/fixtures/mcp_profil_aktivasyon_offline/run.py": {
@@ -6140,6 +6716,12 @@
      "decision": "uyarla",
      "rule": "tests/fixtures/*",
      "sha256": "92aad785c9cc5517dca9f926db1485a62aa37227123743047d2f0f6b512fba27",
+     "status": "kismi"
+    },
+    "tests/fixtures/oturum_durumu/run.py": {
+     "decision": "uyarla",
+     "rule": "tests/fixtures/*",
+     "sha256": "5cef1ed51cf43aa617e6181a2fbd7ebe94b81d000e59ffad93d74cfb76b08937",
      "status": "kismi"
     },
     "tests/fixtures/oturum_izi_ve_ddl_accept/run.py": {
@@ -6211,7 +6793,7 @@
     "tests/fixtures/pbe_ui/run.py": {
      "decision": "uyarla",
      "rule": "tests/fixtures/*",
-     "sha256": "862fffe4d6ed6ea6e1541aa91ef5728ac42e14b3029ef44715163acd4dc68e4e",
+     "sha256": "a4801bc5b293c4ba6da6d3cd48ea4d9e539e5a797c5151a3bd50891893c0f8b8",
      "status": "kismi"
     },
     "tests/fixtures/pbe_worktree_damga/run.py": {
@@ -6259,7 +6841,7 @@
     "tests/fixtures/post_tool_failure_bash/run.py": {
      "decision": "uyarla",
      "rule": "tests/fixtures/*",
-     "sha256": "f60cec71ee5f970dcf35107711e2938a52bbfcc22d2f25b19c723010544aa0cb",
+     "sha256": "1ca0571a0237a1cdf1400877cb9077878de509ad2ff49e63e0f4992e26d89938",
      "status": "kismi"
     },
     "tests/fixtures/pre_tool_guard/README.md": {
@@ -6388,6 +6970,18 @@
      "sha256": "59db7cc37f528fc313785c2513ddfba590c158cbd105b984b11dad6c9bc56d85",
      "status": "kismi"
     },
+    "tests/fixtures/publish_hub_kaydi/run.py": {
+     "decision": "uyarla",
+     "rule": "tests/fixtures/publish_hub_kaydi/run.py",
+     "sha256": "bd7c4b7242d26b2b08401d003b1cd6dd2f4951a208afccc3b849adb176d5acec",
+     "status": "kismi"
+    },
+    "tests/fixtures/push_ad_kapisi/run.py": {
+     "decision": "uyarla",
+     "rule": "tests/fixtures/*",
+     "sha256": "e444aaf99641df1633d3e3f53a304ddacd631345a56d3ab8ef0972da3560263a",
+     "status": "kismi"
+    },
     "tests/fixtures/push_atlandi_ve_kaynak_izi/run.py": {
      "decision": "uyarla",
      "rule": "tests/fixtures/*",
@@ -6409,7 +7003,7 @@
     "tests/fixtures/q393_namespace_ad_politikasi/run.py": {
      "decision": "uyarla",
      "rule": "tests/fixtures/*",
-     "sha256": "839c1d6ee752fe07362aecccf721e55e56659942bf6bcabee1f1606c4a78d7ac",
+     "sha256": "369e54a58ee0ca550f099fbb3136fa2d712c1dbba049d61d850d86c64d279230",
      "status": "kismi"
     },
     "tests/fixtures/q403_ns_ad_kardesleri/run.py": {
@@ -6427,7 +7021,7 @@
     "tests/fixtures/q405_kapsam_bosluklari/run.py": {
      "decision": "uyarla",
      "rule": "tests/fixtures/*",
-     "sha256": "72c33e2e3a69f1d395220e099aedc99f1f9a2a69fd11eb52f23c9f3fa7776cb8",
+     "sha256": "ff3fc56801f26e44ecb060cb0160bd2fbe3d675f0378462b042d2954df23eb62",
      "status": "kismi"
     },
     "tests/fixtures/rap_commit_ifade_kapsami/run.py": {
@@ -6499,7 +7093,7 @@
     "tests/fixtures/run_battery/run.py": {
      "decision": "uyarla",
      "rule": "tests/fixtures/*",
-     "sha256": "6ce9fb891797ecccf8bc2b5b91644f3aaba835994d0aa71f752f76ab63e5b484",
+     "sha256": "aaf64814c04459f11107e5cbe8cf1fedbf4357f2b4ce6cf513234e04b4f2379b",
      "status": "kismi"
     },
     "tests/fixtures/sablon_zorunlu_maddeler/run.py": {
@@ -6511,7 +7105,7 @@
     "tests/fixtures/sap_gate_skip_sozlesmesi/run.py": {
      "decision": "uyarla",
      "rule": "tests/fixtures/*",
-     "sha256": "25c4134be5ab3ce0db1e1c78b877cb5eb3bb0a89b40bc92f0a49df0e473fe3d9",
+     "sha256": "b6a10e478de9dfdb06cac3d77e572176de49221b1845a84a8bd69ac14e8c4486",
      "status": "kismi"
     },
     "tests/fixtures/seed_memory_hub_indeks/run.py": {
@@ -6613,7 +7207,7 @@
     "tests/fixtures/team_setup_hook_kablolama/run.py": {
      "decision": "uyarla",
      "rule": "tests/fixtures/*",
-     "sha256": "4a8852f8de80ab45a6f02dbd4f529503b0553cc5d8e616ce1b31e80a254bed8d",
+     "sha256": "d0df13787dd0fc6eaff1facb858406df7addaab7de18392c610c005ac48434be",
      "status": "kismi"
     },
     "tests/fixtures/team_setup_sablon_sapmasi/run.py": {
@@ -6679,7 +7273,25 @@
     "tests/fixtures/ui5_freestyle_sablon/run.py": {
      "decision": "uyarla",
      "rule": "tests/fixtures/ui5_freestyle_sablon/*",
-     "sha256": "bf4dc70f854480d6974b99f229e3f07cc1e59c07343dab0c4969ee3e25bd2395",
+     "sha256": "6a9775b50e6aadff8b058b5c959c18f7ba7b1a8df60700844d1347dbfb991779",
+     "status": "tamam"
+    },
+    "tests/fixtures/ui5_kutuphane/run.py": {
+     "decision": "alinmaz",
+     "rule": "tests/fixtures/ui5_kutuphane/*",
+     "sha256": "45de16f536e83301fee9478dea682ec27a5634ee4025f1384660f43abc7d4026",
+     "status": "-"
+    },
+    "tests/fixtures/ui5_library_kipi/run.py": {
+     "decision": "uyarla",
+     "rule": "tests/fixtures/ui5_library_kipi/*",
+     "sha256": "9aacd1fbda2a59ecc7a0d0ec2b9438b7eb294b51734d16af5c1d77fb7db0d590",
+     "status": "kismi"
+    },
+    "tests/fixtures/ui5_ortak_kutuphane_sablonu/run.py": {
+     "decision": "uyarla",
+     "rule": "tests/fixtures/ui5_ortak_kutuphane_sablonu/*",
+     "sha256": "c82d6fa66e4db93e441ec42a857ba562132ac3c3c89d042fc8859368076f07d4",
      "status": "tamam"
     },
     "tests/fixtures/ui5_t1_tirnak_sinifi/run.py": {
@@ -6733,7 +7345,7 @@
     "tests/fixtures/validator_kapsam_paydasi/run.py": {
      "decision": "uyarla",
      "rule": "tests/fixtures/*",
-     "sha256": "1f5061f5cff78007cc92e68a76f1ebe21a948025d8c9f93c9782f5e9355442a6",
+     "sha256": "9c09047963ca9c83b65a85a97b034fd99bbfb213dc2e92215c45dc830a1110c3",
      "status": "kismi"
     },
     "tests/fixtures/veri_yetki_guardlari/run.py": {
@@ -6784,6 +7396,12 @@
      "sha256": "46bfcbe8b4c5f724b7c942546aaebf8263ff271865b59319f87f7cf69055519e",
      "status": "kismi"
     },
+    "tests/fixtures/yeni_paket_sablon_linkleri/run.py": {
+     "decision": "uyarla",
+     "rule": "tests/fixtures/*",
+     "sha256": "f9473ed25ad24923df5b40d76ecfce121f46fedcf57843671a907bd8926a7991",
+     "status": "kismi"
+    },
     "tests/fixtures/z_obje_desen_kapsami/run.py": {
      "decision": "alinmaz",
      "rule": "tests/fixtures/z_obje_desen_kapsami/*",
@@ -6793,13 +7411,13 @@
     "tests/run_battery.py": {
      "decision": "uyarla",
      "rule": "tests/*",
-     "sha256": "a9275973568df1b734f132bdc555cf75440553d63367122d2b6c6fbf1aeb9d09",
+     "sha256": "3328e118e2cc8754c572f81a885ab9301037c9adcc66d47505baada96be65810",
      "status": "tamam"
     },
     "tests/run_fixture_tests.py": {
      "decision": "uyarla",
      "rule": "tests/*",
-     "sha256": "f7c799b522674fa5f9444d0bf9a9c892b4918ed387c812a49a136eb616ad3d7e",
+     "sha256": "be76cdface495935f1ab50bb8b4020e96bb3f0d02638afffb48837642040fb9e",
      "status": "tamam"
     },
     "tests/run_guard_fixture_tests.py": {
@@ -6809,15 +7427,15 @@
      "status": "tamam"
     }
    },
-   "locked_at": "2026-11-17T01:56:31"
+   "locked_at": "2026-12-15T12:35:42"
   },
   "PROVA": {
-   "commit": "bae2463865dfc0ef83a18670604e927cd503099a",
+   "commit": "c98919e4feaead6a6bfb972d243bda77d79ac199",
    "files": {
     ".claude/settings.json": {
      "decision": "telafi",
      "rule": ".claude/settings.json",
-     "sha256": "7428b7ad89d82d2a268b834d004d55a39a94a75a4cca77a8be6f420fa6164e5e",
+     "sha256": "ff1b7b569dab8d4a02650a7ae744d6520a8886667e26b8c574ba956c06a7cbc5",
      "status": "kismi"
     },
     ".gitattributes": {
@@ -6871,7 +7489,7 @@
     "SOURCE_CODES/SD/ZSD001_CLC/SESSION_NOTES.md": {
      "decision": "uyarla",
      "rule": "SOURCE_CODES/*",
-     "sha256": "e302a1bab399f0543be28b082e61fda16adf299b112c55a07f5f28076efe3f0a",
+     "sha256": "3684837d5ab04610c0fe972f433955499bd3f05fdfe4d61588fa93b6f3c19ace",
      "status": "tamam"
     },
     "SOURCE_CODES/SD/ZSD001_CLC/SPEC.md": {
@@ -6901,7 +7519,7 @@
     "governance/CORE-INDEX.md": {
      "decision": "alinmaz",
      "rule": "governance/CORE-INDEX.md",
-     "sha256": "e0a017b648622440aa5c6a49d2d64db49e363211efa81e8f4add07af0b6e9d93",
+     "sha256": "b7f40afe31405cbf30d374114332f443605624f8ce4a84e523527b2855b634a8",
      "status": "-"
     },
     "governance/archive/2026-09-20-tasima-RESUME.md": {
@@ -6937,7 +7555,7 @@
     "governance/infra-findings.md": {
      "decision": "telafi",
      "rule": "governance/*",
-     "sha256": "3aa1e1340e1982936ae3b71f003a252b8ce25b49b7e4f1b94005defba2915f39",
+     "sha256": "4392656a327f1ea95d37f25f1c4fdcee559fb2f772a501ee4ad3a9a7fe75b99b",
      "status": "tamam"
     },
     "governance/prova-bulgulari.md": {
@@ -6983,7 +7601,7 @@
      "status": "tamam"
     }
    },
-   "locked_at": "2026-11-17T01:56:32"
+   "locked_at": "2026-12-15T12:35:42"
   }
  }
 }
