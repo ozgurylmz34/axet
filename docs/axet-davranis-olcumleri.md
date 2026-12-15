@@ -1,6 +1,6 @@
 # aXet.code Davranış Ölçümleri
 
-> **Sürüm:** aXet.code 1.3.0 (Windows) · **Tarih:** 2026-09-13 · **1.5.1 ile yeniden ölçülen / eklenen satırlar tarihlidir (2026-11-16/20).** **Yöntem:** `_lab/` altında deneme projeleri;
+> **Sürüm:** aXet.code 1.3.0 (Windows) · **Tarih:** 2026-09-13 · **1.5.1 ile yeniden ölçülen / eklenen satırlar tarihlidir (2026-11-16/20); 1.5.3 satırları 2026-12-15 (`run` kipi, 18 koşu, kanıt motor logu + DB).** **Yöntem:** `_lab/` altında deneme projeleri;
 > her aday bağlam dosyasına rastgele işaret (`MK-…`) + hiç referans verilmeyen negatif kontrol dosyası; model
 > araç kullanmadan bağlamında gördüğünü listeledi (rastgele işaret tahmin edilemez). Dosya/DB/log ile çapraz kontrol.
 > Yeni sürümde bu tablo yeniden ölçülmeden güvenilmez.
@@ -63,3 +63,11 @@
 | `.pptx` okuma (1.5.1 — 2026-11-19/20) | `.pptx` okuyan araç yok | 1.5.1 araç listesi (`read_*` yalnız docx/xlsx/pdf) |
 | Yerleşik `task` alt ajanına `.docx` (1.5.1 — 2026-11-19/20) | Araç kümesi `glob, grep, ls, sourcegraph, view` (`read_*` ve `bash` yok). `.docx` yolu verilince belgeyi 2/2 okuyamadı (105-152 sn; biri talimatsız, biri "read_docx kullan" denince). Kaynak paketinin yolları verilince (`INDEX.md`, `metin.md`, `media/KG-01.png`) tablo değerini ve görseldeki kodu 45 sn'de doğru okudu | `run` kipi, motor logu `tools=5`; 2 + 1 koşu |
 | Özel alt ajanda (`mode: subagent`) `read_docx` izni (1.5.1 — 2026-11-19/20) | Ajan tanımında izin satırı yokken `read_docx` çağrısı `run` kipinde görünmeyen izin sorusunda asılı kaldı (3/3 + kontrol 1/1, >290 sn zaman aşımı). Frontmatter `permission: read_docx: allow` ile alt ajan belgeyi okuyup 41-54 sn'de bitirdi. İzinli alt ajan proje dışındaki `.docx`'i de sorusuz okudu (izin yol sınırı taşımaz). `.conn` benzeri metin dosyasında `read_docx` zip hatası verdi, içerikten bayt dönmedi | `run` kipi, kontrol gruplu (aynı deneme ajanı izinli/izinsiz); `.xlsx`/`.pdf` izni ve TUI ÖLÇÜLMEDİ |
+| Yerleşik `task` alt ajanı (1.5.3 — 2026-12-15) | 1.5.1 ile AYNI: araç kümesi 5 (`glob, grep, ls, sourcegraph, view`); `.docx` 2/2 okunamadı, "read_docx kullan" talimatına "araç mevcut değil" dedi | `run`; log `tools=5`; kontrol `coder` `read_docx` 6 sn |
+| `run` kipinde `ask_user` (1.5.3 — 2026-12-15) | **DEĞİŞTİ:** zaman aşımı beklenmez; araç 3 sn içinde hata döner ("No interactive user is available… Proceed using your best judgment"). 2 koşunun birinde model cevabı kendisi seçti, öbüründe soruyu reddetti | `run` 2 koşu (6–8 sn); DB tool_result `err=True` |
+| `run` kipinde `ask` izin deseni (1.5.3 — 2026-12-15) | 1.3.0 ile AYNI: `ask` deseni sorusuz onaylar (permission satırı yazılmaz); `deny` deseni reddeder (`rule_origin user`) | proje `.axet-code.json`'da 3 `ask` deseni → `--sil` koştu; aynı desenler `deny` → red |
+| Özel alt ajanda dar `bash` izni (1.5.3 — 2026-12-15) | `permission: bash: {"python -c *": allow}` → eşleşen komut sorusuz koşar (log `decision:allow rule_origin:agent`); izin dışı komut `run` kipinde görünmeyen soruda asılı kalır (421 sn). `git status` gibi güvenli salt-okur komutlar izinsiz de sorusuz koşar | `run`; izinsiz kontrol 420 sn asılı |
+| `.axetcode-denylist` ↔ dosya okuma araçları (1.5.3 — 2026-12-15) | `read_docx` / `read_pdf` / `read_xlsx` / `view` denylist'teki dosyayı 4/4 reddeder ("Access denied … denylist") | `run`; kontrol dosyaları okundu |
+| `read_*` araçlarına düz metin dosyası (1.5.3 — 2026-12-15) | Zip/PDF olmayan dosyada içerik dönmez: `read_pdf` "not a valid PDF", `read_xlsx`/`read_docx` "zip: not a valid zip file" | sahte kanarya DB'de 0 |
+| `agentic_fetch` (1.5.3 — 2026-12-15) | 10/10 başarılı; bağlantı izletilen 10 `web_fetch` 0 hata (1.5.1: 13/40 hata). Örneklem 15 genel belge URL'si, tek koşu | DB sayımı |
+| Yerel SAP ABAP paketi (1.5.3 — 2026-12-15) | 1.5.1 ile AYNI: paket `enabled` ama araçları modele sunulmuyor (`coder tools=42`, `mcp_hash` boş, `abap_*` 0) | log `Prompt prefix hashes` |
