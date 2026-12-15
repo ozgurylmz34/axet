@@ -124,6 +124,15 @@ def _baglanti_dosyasi() -> Path | None:
     return _proje_koku_env() / BAGLANTI_DOSYASI
 
 
+def _kok_kaynagi() -> str:
+    """İstemcinin proje kökü NEREDEN geldi — hata metni gerçek kaynağı söylesin (`_baglanti_dosyasi` ile aynı
+    sıra)."""
+    lib = sys.modules.get("sap_adt_lib")
+    if lib is not None and hasattr(lib, "get_conn_path"):
+        return "yükleyicinin bağlantı yolu (sap_adt_lib.get_conn_path)"
+    return f"env {PROJE_ENV}" if os.environ.get(PROJE_ENV) else "çalışma dizini"
+
+
 def _kok_coz(root) -> tuple[Path | None, str | None]:
     """(kök, hata). Kök = istemcinin bağlantı dosyasını aradığı dizin (dosya VAR OLMAYABİLİR — Z257: bağlantısız
     projede `sap-project.json` bildirimi yeterli). Yol çözülemezse ya da verilen `root` ondan ayrışırsa hata
@@ -135,7 +144,7 @@ def _kok_coz(root) -> tuple[Path | None, str | None]:
     kok = p.parent.resolve()
     if root and Path(root).resolve() != kok:
         return None, (f"{ANAHTAR}: verilen proje kökü ({Path(root).resolve()}) istemcinin proje kökünden "
-                      f"({kok}; env {PROJE_ENV} ya da çalışma dizini) farklı — namespace kabulü KAPALI")
+                      f"({kok}; {_kok_kaynagi()}) farklı — namespace kabulü KAPALI")
     return kok, None
 
 

@@ -850,7 +850,8 @@ def main() -> int:
     p1.add_argument("apps", nargs="+", help="uygulama klasör(ler)i (ui5-deploy.yaml'ın bulunduğu)")
     p1.add_argument("--no-build", action="store_true", help="build etme; mevcut dist'in tazeliğini kontrol et")
     p1.add_argument("--project-dir", help="proje kökü: sap-project.json (customer_namespaces) + .conn_adt "
-                                          "(deploy için; varsayılan: cwd)")
+                                          "(deploy için). Verilmezse cwd'nin projesinin bildirimi uygulanır — "
+                                          "başka projeden koşuyorsan ver")
     p2 = alt.add_parser("verify", help="salt-okuma: canlı preload == yerel dist mi")
     p2.add_argument("apps", nargs="+")
     p2.add_argument("--ignore-cert", action="store_true", help="TLS sertifika doğrulamasını kapat (self-signed)")

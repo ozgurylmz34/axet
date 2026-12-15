@@ -374,7 +374,8 @@ def main() -> int:
     ap.add_argument("--metadata-for", action="append", default=[], metavar="SERVIS=DOSYA",
                     help="ikincil servis metadata dosyası (tekrarlanabilir)")
     ap.add_argument("--project-dir", help="proje kökü (sap-project.json customer_namespaces); "
-                                          "yalnız namespace'li ana servis seçimi için (varsayılan: cwd)")
+                                          "yalnız namespace'li ana servis seçimi için. Verilmezse cwd'nin "
+                                          "projesinin bildirimi uygulanır — başka projeden koşuyorsan ver")
     a = ap.parse_args()
     if a.project_dir:
         pol = _ad_politikasi()

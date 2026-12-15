@@ -94,7 +94,9 @@ builder:
 - Validation'daki **"application name must be prefixed with [ZZ1_]"** kaynak sistemde **yumuşak uyarıydı**: `Z…` adlı
   uygulamalar deploy oldu. Başka sistemde davranış DOĞRULANMADI.
 - **BSP adı = müşteri ad alanı:** `Z…`/`Y…` ya da projede bildirilmiş `/<NS>/…` (`sap-project.json` → `customer_namespaces`;
-  bağlantısız projede de bildirim yeterlidir; bildirilmemiş namespace'li ad **reddedilir**). Karar tek yerde:
+  bağlantısız projede de bildirim yeterlidir; bildirilmemiş namespace'li ad **reddedilir**). Bildirim `--project-dir`
+  projesinden okunur; verilmezse komutun koştuğu dizinin projesinden — başka projeden koşuyorsan `--project-dir` ver.
+  Karar tek yerde:
   `sap-adt-foundation` müşteri ad politikası — `prepare` ve SAP yazma kapısı aynı kararı kullanır. Ad büyük harfe çevrilip
   denetlenir; 15 karakter sınırı ad'ın TAMAMINA uygulanır (namespace dahil). Namespace'li BSP'nin ICF yolu
   `/sap/bc/ui5_ui5/<ns>/<app>/` (küçük harf; Z/Y'de `/sap/bc/ui5_ui5/sap/<bsp>/`). ⚠ Namespace'li BSP'de 15 karakter

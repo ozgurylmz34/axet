@@ -261,6 +261,37 @@ class RuleTests(Base):
         self.assertEqual(self.denied_objects(msgs), {"/NSPC/CL_X"}, msgs)
         self.assertTrue(all("bildirilmemiş" in m for m in msgs), msgs)
 
+    def _two_projects_check(self, *extra: str, env_project: Path) -> list[str]:
+        """A = self.project (`/NSA/` bildirili), B = başka proje (`/NSB/` bildirili); ikisi de bağlantısız. Çalışma
+        alanında iki namespace'li nesne var; `check` env'i B'yi gösterirken koşar."""
+        self.declare_namespaces("/NSA/", conn=False)
+        b = self.d / "B"
+        b.mkdir(exist_ok=True)
+        (b / "sap-project.json").write_text(
+            json.dumps({"master_language": "TR", "customer_namespaces": ["/NSB/"]}), encoding="utf-8")
+        for ns in ("nsa", "nsb"):
+            self.write(f"src/#{ns}#cl_x.clas.abap", ABAP_OK)
+            self.write(f"src/#{ns}#cl_x.clas.xml", CLAS_XML.format(name=f"/{ns.upper()}/CL_X", lang="T", descript="x"))
+        rc, out, err = run("check", "--root", self.ws, "--json", "--files", "src/#nsa#cl_x.clas.abap",
+                           "src/#nsb#cl_x.clas.abap", *extra, env_extra={"AXET_SAP_PROJECT_DIR": str(env_project)})
+        self.assertIn(rc, (0, 2), err)
+        return [f["message"] for f in json.loads(out)["findings"] if f["code"] == "ADR_0005_A"]
+
+    def test_project_dir_overrides_env_project(self):
+        """N2b (inceleme E2): `--project-dir A` verilir, env başka projeyi (B) gösterir → karar A'nın bildirimiyle:
+        `/NSA/` KABUL, `/NSB/` RED (bildirilmemiş). Eskiden verilen kök env kökünden ayrıştığı için A'nın kendi
+        namespace'i de RED alıyordu ('farklı — KAPALI')."""
+        msgs = self._two_projects_check("--project-dir", self.project, env_project=self.d / "B")
+        self.assertEqual(self.denied_objects(msgs), {"/NSB/CL_X"}, msgs)
+        self.assertTrue(all("bildirilmemiş" in m for m in msgs), msgs)
+
+    def test_without_project_dir_running_project_declaration_applies(self):
+        """N2b (inceleme Ö1/E5): `--project-dir` verilmezse karar komutun koştuğu projenin (env → cwd) bildirimiyle
+        verilir — burada B: `/NSB/` KABUL, `/NSA/` RED. Bu yüzden başka projenin çalışma alanı denetlenirken
+        `--project-dir` verilmelidir (SKILL.md §Rules A)."""
+        msgs = self._two_projects_check(env_project=self.d / "B")
+        self.assertEqual(self.denied_objects(msgs), {"/NSA/CL_X"}, msgs)
+
     def test_namespace_body_must_be_valid(self):
         """Bildirilmiş namespace'te de gövde A-Z 0-9 _ olmalı (`musteri_adi_mi`)."""
         self.declare_namespaces("/NSPC/")

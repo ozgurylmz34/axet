@@ -191,6 +191,26 @@ class FailClosed(_Ortam):
         self.assertTrue(ap.musteri_adi_mi("/NSPC/X", root=self.kok))
         H.kaydet("AP açık kök ≠ bağlantı dizini → kapalı · eşit kök → açık", "False/True", "eşit", True)
 
+    def test_kok_ayrisma_metni_gercek_kaynagi_soyler(self):
+        """N2b (inceleme Ö2): açık kök ayrışınca red metni istemcinin kökünün GERÇEK kaynağını söyler."""
+        self.liste(["/NSPC/"])
+        baska = self.kok / "baska"
+        baska.mkdir()
+        self.assertIn("env AXET_SAP_PROJECT_DIR", ap.red_gerekcesi("/NSPC/X", root=baska))
+        sahte = types.SimpleNamespace(get_conn_path=lambda: self.kok / ".conn_adt")
+        with mock.patch.dict(sys.modules, {"sap_adt_lib": sahte}):
+            metin = ap.red_gerekcesi("/NSPC/X", root=baska)
+        self.assertIn("sap_adt_lib.get_conn_path", metin)
+        self.assertNotIn("env AXET_SAP_PROJECT_DIR", metin)
+        eski = Path.cwd()
+        os.environ.pop("AXET_SAP_PROJECT_DIR")
+        os.chdir(self.kok)
+        try:
+            metin = ap.red_gerekcesi("/NSPC/X", root=baska)
+        finally:
+            os.chdir(eski)
+        self.assertIn("çalışma dizini", metin)
+
     def test_yukleyici_baglantisi_onceliklidir(self):
         """Süreçte `sap_adt_lib` yüklüyse liste ONUN bağlantı dosyasının projesinden okunur (env değil)."""
         self.liste([])                                    # env'deki proje: liste boş

@@ -473,8 +473,8 @@ python <TEMPLATE>/skills-sap/sap-ui5-fiori/scripts/check_ui_odata_refs.py --app 
 - **Namespace'li servis** (`/sap/opu/odata/<ns>/<AD>/`) servis adı `/NS/<AD>` olarak çözülür
   (`--metadata-for /NSPC/ZCA000_VH_O2=<vh.xml>`). Ana servis otomatik seçiminde namespace'li aday yalnız projede bildirilmiş
   müşteri namespace'iyse kabul edilir (`--project-dir <proje_kökü>` → `sap-project.json` `customer_namespaces`;
-  `.conn_adt` gerekmez); bildirilmemiş namespace'te ana servis seçilmez → çıkış 2 "servis adı çözülemedi"
-  (`--metadata`'yı açıkça ver).
+  `.conn_adt` gerekmez; `--project-dir` verilmezse çalışma dizininin projesi); bildirilmemiş namespace'te ana servis
+  seçilmez → çıkış 2 "servis adı çözülemedi" (`--metadata`'yı açıkça ver).
 
 ### 8.1 Kopya UI'ı yeni servise taşırken (ör. SEGW → RAP) görülen tuzaklar
 | Tuzak | Belirti | Çözüm |
