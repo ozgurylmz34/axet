@@ -336,7 +336,7 @@ class CekirdekBelgeOkumaTest(unittest.TestCase):
                                             "kullanıcıdan metin"),
                     "`.pptx` → araç yok": (),
                     "`.png`/`.jpg`/`.jpeg`/`.gif` (harf duyarsız) → `view`": (),
-                    "`.bmp`/`.emf`/`.wmf` → Pillow": ("System.Drawing", "PNG iste")}
+                    "`.bmp`/`.emf`/`.wmf` → Pillow": ("System.Drawing", "yoldaki `'` → `''`", "PNG iste")}
         for tur, parcalar in beklenen.items():
             with self.subTest(tur=tur):
                 satir = next((s for s in alt if tur in s), None)

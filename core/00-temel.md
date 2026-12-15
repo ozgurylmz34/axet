@@ -81,7 +81,7 @@ denemeden önce (yeniden denemede zorunlu olan 1. adımdır, son hata mesajıyla
 - **Dosya okuma — tür → araç** (ölçüldü, 1.5.1): ikili dosyada `view` hata verir; bash'te kendi çözümleyicini (unzip/strings) yazma.
   - `.docx` → `read_docx` (yalnız metin: görsel işaretsiz düşer, tablo yapısı kaybolur) · `.xlsx` → `%office-excel` `profile` (`read_xlsx` metin hücresini boş getirebilir).
   - `.pdf` → `read_pdf` boş/hata dönerse "taranmış PDF" HÜKMÜ VERME; `python <template klonu>/scripts/pdf_metin.py <dosya> [--cikti <metin>]` (`pdftotext`'i Git kökünde de bulur); çıkış ≠ 0 ise kullanıcıdan metin iste · `.pptx` → araç yok: PDF/metin iste.
-  - `.png`/`.jpg`/`.jpeg`/`.gif` (harf duyarsız) → `view` · `.bmp`/`.emf`/`.wmf` → Pillow ile PNG'ye çevir (Pillow yoksa: `powershell -NoProfile -Command "Add-Type -AssemblyName System.Drawing; [Drawing.Bitmap]::new('<tam yol>').Save('<tam yol>.png', [Drawing.Imaging.ImageFormat]::Png)"`) ya da PNG iste.
+  - `.png`/`.jpg`/`.jpeg`/`.gif` (harf duyarsız) → `view` · `.bmp`/`.emf`/`.wmf` → Pillow ile PNG'ye çevir (Pillow yoksa: `powershell -NoProfile -Command "Add-Type -AssemblyName System.Drawing; [Drawing.Bitmap]::new('<tam yol>').Save('<tam yol>.png', [Drawing.Imaging.ImageFormat]::Png)"`; yoldaki `'` → `''`) ya da PNG iste.
 
 ## 5. Kapsam dışı bir kusur görürsen
 - Bizim işimizin yan etkisi mi → düzelt.

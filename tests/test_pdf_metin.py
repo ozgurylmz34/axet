@@ -17,6 +17,7 @@ KAPSAM — bakılmayanlar: aXet bash'inin PATH'i ve modelin aracı fiilen çağ�
 """
 from __future__ import annotations
 
+import hashlib
 import io
 import os
 import subprocess
@@ -121,6 +122,23 @@ class AracBulma(GeciciTest):
             yol, _ = pdf_metin.pdftotext_bul()
         self.assertEqual(Path(yol), kok / "ucrt64" / "bin" / "pdftotext.exe")
 
+    def test_adaylar_path_once_git_koku_sonra(self):
+        kok = self.sahte_git("ucrt64")
+        baska = self.tmp / "baska" / "pdftotext.exe"
+        with mock.patch("pdf_metin.shutil.which", which_taklidi(pdftotext=str(baska), git=str(kok / "cmd" / "git.exe"))), \
+                mock.patch("pdf_metin._git_exec_path", return_value=None):
+            adaylar = pdf_metin.pdftotext_adaylari()
+        self.assertEqual([(Path(y), n) for y, n in adaylar],
+                         [(baska, "PATH"), (kok / "ucrt64" / "bin" / "pdftotext.exe", "Git kökü (ucrt64/bin)")])
+
+    def test_adaylar_path_teki_ile_git_kokundeki_ayni_dosyaysa_bir_kez(self):
+        kok = self.sahte_git("ucrt64")
+        arac = kok / "ucrt64" / "bin" / "pdftotext.exe"
+        with mock.patch("pdf_metin.shutil.which", which_taklidi(pdftotext=str(arac), git=str(kok / "cmd" / "git.exe"))), \
+                mock.patch("pdf_metin._git_exec_path", return_value=None):
+            adaylar = pdf_metin.pdftotext_adaylari()
+        self.assertEqual(adaylar, [(str(arac), "PATH")])
+
     def test_ne_path_ne_git_kokunde_yoksa_bulunamaz(self):
         kok = self.sahte_git(None)
         with mock.patch("pdf_metin.shutil.which", which_taklidi(git=str(kok / "cmd" / "git.exe"))), \
@@ -136,14 +154,18 @@ class CagriVeCikis(GeciciTest):
         self.pdf = self.tmp / "belge.pdf"
         self.pdf.write_bytes(turkce_pdf())
 
-    def kos(self, *argv, arac=("C:/x/pdftotext.exe", "PATH"), sonuc=None):
+    IYI = subprocess.CompletedProcess([], 0, "MK-PDF Şirket kodu\r\n".encode("utf-8"), b"")
+
+    def kos(self, *argv, adaylar=(("C:/x/pdftotext.exe", "PATH"),), sonuclar=None, sonuc=None):
+        """`adaylar` sırayla denenecek araçlar; `sonuclar` her çağrının sonucu (yoksa `sonuc` ya da IYI)."""
         cagrilar = []
+        kuyruk = list(sonuclar or [])
 
         def run(komut, **kw):
             cagrilar.append(list(komut))
-            return sonuc or subprocess.CompletedProcess(komut, 0, "MK-PDF Şirket kodu\r\n".encode("utf-8"), b"")
+            return kuyruk.pop(0) if kuyruk else (sonuc or self.IYI)
         out, err = io.StringIO(), io.StringIO()
-        with mock.patch("pdf_metin.pdftotext_bul", return_value=arac), \
+        with mock.patch("pdf_metin.pdftotext_adaylari", return_value=list(adaylar)), \
                 mock.patch("pdf_metin.subprocess.run", side_effect=run), redirect_stdout(out), redirect_stderr(err):
             rc = pdf_metin.main([str(self.pdf), *argv])
         return rc, out.getvalue(), err.getvalue(), cagrilar
@@ -167,7 +189,7 @@ class CagriVeCikis(GeciciTest):
         self.assertEqual(hedef.read_bytes(), "MK-PDF Şirket kodu\n".encode("utf-8"))
 
     def test_arac_yoksa_cikis_4_ve_taranmis_hukmu_yok(self):
-        rc, out, err, cagrilar = self.kos(arac=(None, "yok"))
+        rc, out, err, cagrilar = self.kos(adaylar=())
         self.assertEqual(rc, 4)
         self.assertEqual(cagrilar, [])
         self.assertIn("pdftotext bulunamadı", err)
@@ -187,12 +209,125 @@ class CagriVeCikis(GeciciTest):
         self.assertEqual(rc, 2)
         self.assertIn("xref", err)
 
+    def test_komut_pdf_yolunu_mutlak_verir(self):
+        """`-` ile başlayan göreli ad pdftotext'e seçenek gibi görünmesin diye komuta mutlak yol gider."""
+        _, _, _, cagrilar = self.kos()
+        self.assertEqual(cagrilar[0][-2], str(self.pdf.resolve()))
+        self.assertTrue(Path(cagrilar[0][-2]).is_absolute())
+
+    def test_cikti_dizinse_cikis_2_tek_satir_hata(self):
+        rc, out, err, _ = self.kos("--cikti", str(self.tmp))
+        self.assertEqual(rc, 2)
+        self.assertIn("HATA: --cikti yazılamadı", err)
+        self.assertNotIn("Traceback", err)
+        self.assertEqual(out, "")
+
+    def test_path_araci_basarisizsa_git_kokundeki_denenir(self):
+        adaylar = (("C:/bozuk/pdftotext.exe", "PATH"), ("C:/Git/ucrt64/bin/pdftotext.exe", "Git kökü (ucrt64/bin)"))
+        hata = subprocess.CompletedProcess([], 1, b"", b"bozuk arac")
+        rc, out, err, cagrilar = self.kos(adaylar=adaylar, sonuclar=[hata])
+        self.assertEqual(rc, 0, err)
+        self.assertEqual([k[0] for k in cagrilar], [a for a, _ in adaylar])
+        self.assertIn("Şirket", out)
+        self.assertIn("UYARI: pdftotext çıkış 1 (C:/bozuk/pdftotext.exe)", err)
+        self.assertIn("önceki araç başarısız oldu, sonraki aday denendi (Git kökü (ucrt64/bin))", err)
+
+    def test_path_araci_bos_donerse_git_kokundeki_denenir(self):
+        adaylar = (("C:/a/pdftotext.exe", "PATH"), ("C:/b/pdftotext.exe", "Git kökü (mingw64/bin)"))
+        bos = subprocess.CompletedProcess([], 0, b"\f", b"")
+        rc, out, err, cagrilar = self.kos(adaylar=adaylar, sonuclar=[bos])
+        self.assertEqual(rc, 0, err)
+        self.assertEqual(len(cagrilar), 2)
+        self.assertNotIn("BOŞ", err)
+
+    def test_tum_adaylar_basarisizsa_cikis_2(self):
+        adaylar = (("C:/a/pdftotext.exe", "PATH"), ("C:/b/pdftotext.exe", "Git kökü (ucrt64/bin)"))
+        hata = subprocess.CompletedProcess([], 1, b"", b"x")
+        rc, out, err, cagrilar = self.kos(adaylar=adaylar, sonuclar=[hata, hata])
+        self.assertEqual(rc, 2)
+        self.assertEqual(len(cagrilar), 2)
+        self.assertEqual(err.count("HATA: pdftotext çıkış 1"), 2)
+        self.assertEqual(out, "")
+
     def test_dosya_yoksa_cikis_2(self):
         out, err = io.StringIO(), io.StringIO()
         with redirect_stdout(out), redirect_stderr(err):
             rc = pdf_metin.main([str(self.tmp / "yok.pdf")])
         self.assertEqual(rc, 2)
         self.assertIn("dosya yok", err.getvalue())
+
+
+def md5(yol: Path) -> str:
+    return hashlib.md5(yol.read_bytes()).hexdigest()
+
+
+class KaynagiKoruma(GeciciTest):
+    """`--cikti` kaynağın kendisini gösterirse (aynı yol farklı yazımla da) ya da `.pdf` ise yazılmaz; pdftotext hiç
+    çağrılmaz, kaynağın md5'i değişmez. Uzantı kuralı aynı-dosya kuralını gölgelemesin diye kaynak `.dat` adlıdır."""
+
+    def setUp(self):
+        super().setUp()
+        self.kaynak = self.tmp / "kaynak.dat"
+        self.kaynak.write_bytes(turkce_pdf())
+        self.ozet = md5(self.kaynak)
+
+    def kos(self, cikti: str):
+        run = mock.Mock(return_value=CagriVeCikis.IYI)
+        err = io.StringIO()
+        with mock.patch("pdf_metin.pdftotext_adaylari", return_value=[("C:/x/pdftotext.exe", "PATH")]), \
+                mock.patch("pdf_metin.subprocess.run", run), redirect_stdout(io.StringIO()), redirect_stderr(err):
+            rc = pdf_metin.main([str(self.kaynak), "--cikti", cikti])
+        return rc, err.getvalue(), run.call_count
+
+    def assertKorundu(self, cikti: str, neden: str):
+        rc, err, cagri = self.kos(cikti)
+        self.assertEqual(rc, 2, err)
+        self.assertIn(neden, err)
+        self.assertEqual(cagri, 0, "reddedilen --cikti için pdftotext çağrıldı")
+        self.assertEqual(md5(self.kaynak), self.ozet, "kaynak dosya değişti")
+
+    def test_cikti_kaynagin_kendisi_reddedilir(self):
+        self.assertKorundu(str(self.kaynak), "kaynak PDF'in kendisi")
+
+    def test_cikti_ayni_dosya_nokta_onekli_yazim_reddedilir(self):
+        self.assertKorundu(str(self.tmp / "." / "kaynak.dat"), "kaynak PDF'in kendisi")
+
+    def test_cikti_ayni_dosya_ust_dizin_yazimi_reddedilir(self):
+        (self.tmp / "alt").mkdir()
+        self.assertKorundu(str(self.tmp / "alt" / ".." / "kaynak.dat"), "kaynak PDF'in kendisi")
+
+    def test_cikti_ayni_dosya_goreli_yazim_reddedilir(self):
+        eski = os.getcwd()
+        os.chdir(self.tmp)
+        try:
+            self.assertKorundu(os.path.join(".", "kaynak.dat"), "kaynak PDF'in kendisi")
+        finally:
+            os.chdir(eski)
+
+    @unittest.skipUnless(os.name == "nt", "büyük/küçük harf eşliği yalnız Windows dosya sisteminde aynı dosyadır")
+    def test_cikti_ayni_dosya_buyuk_harf_yazim_reddedilir(self):
+        self.assertKorundu(str(self.tmp / "KAYNAK.DAT"), "kaynak PDF'in kendisi")
+
+    def test_cikti_sabit_bag_ile_ayni_dosya_reddedilir(self):
+        bag = self.tmp / "bag.txt"
+        try:
+            os.link(self.kaynak, bag)
+        except OSError as exc:
+            self.skipTest(f"sabit bağ kurulamadı: {exc}")
+        self.assertKorundu(str(bag), "kaynak PDF'in kendisi")
+
+    def test_cikti_pdf_uzantisi_reddedilir(self):
+        hedef = self.tmp / "baska.PDF"
+        self.assertKorundu(str(hedef), "PDF uzantılı olamaz")
+        self.assertFalse(hedef.exists())
+
+    def test_kontrol_farkli_txt_hedefe_yazar(self):
+        hedef = self.tmp / "metin.txt"
+        rc, err, cagri = self.kos(str(hedef))
+        self.assertEqual(rc, 0, err)
+        self.assertEqual(cagri, 1)
+        self.assertIn("Şirket", hedef.read_text(encoding="utf-8"))
+        self.assertEqual(md5(self.kaynak), self.ozet)
 
 
 ARAC, _NEREDEN = pdf_metin.pdftotext_bul()
@@ -220,6 +355,19 @@ class GercekPdftotext(GeciciTest):
         metin = hedef.read_text(encoding="utf-8")
         for satir in SATIRLAR:
             self.assertIn(satir, metin)
+
+    def test_gercek_tire_ile_baslayan_goreli_ad_okunur(self):
+        """`-x.pdf` göreli adı pdftotext'e seçenek gibi gitmez (komuta mutlak yol verilir); argparse için `--` gerekir."""
+        (self.tmp / "-x.pdf").write_bytes(turkce_pdf())
+        r = self.calistir(BETIK, "--", "-x.pdf", cwd=self.tmp)
+        self.assertEqual(r.returncode, 0, self.cikti(r))
+        self.assertIn(SATIRLAR[0], r.stdout)
+
+    def test_gercek_cikti_kaynak_pdf_ise_kaynak_korunur(self):
+        once = md5(self.pdf)
+        r = self.calistir(BETIK, str(self.pdf), "--cikti", str(self.pdf))
+        self.assertEqual(r.returncode, 2, self.cikti(r))
+        self.assertEqual(md5(self.pdf), once)
 
     def test_kontrol_enc_yokken_turkce_bozulur(self):
         """Kontrol grubu: aracın `-enc UTF-8` bayrağı olmadan aynı PDF'in UTF-8 okuması Türkçe harfleri kaybeder."""
