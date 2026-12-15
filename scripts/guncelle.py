@@ -99,6 +99,40 @@ def cakisma_isaretleri(metin: str, referans: str | None = None) -> list[str]:
 # §10/§2a: tüketicide git kimliği tanımsız olabilir → her yazan commit kendi kimliğini taşır.
 GIT_KIMLIK = ["-c", "user.name=axet-guncelle", "-c", "user.email=guncelle@yerel"]
 
+# ⛔ Komut satırı bütçesi (2026-12-15, yayın provası): Windows `CreateProcess` komut satırını 32 767 UTF-16
+# birimiyle sınırlar; aşılırsa süreç HİÇ başlamaz (`FileNotFoundError: [WinError 206]`). Kapanış plandaki
+# yolları git'e argv ile veriyordu; v0.1.0'dan güncellenen klonda (~birkaç bin yol) `ls-files` bu sınırı aştı.
+# Yol listesi alan her git çağrısı `Klon.git_yollarla` ile bu bütçeye sığan parçalara bölünür. Bütçe
+# sınırın altında tutulur (pay: ortam/yorumlayıcı farkı). Sabit "N yol" sınırı kullanılmaz: sınır yolların
+# SAYISINA değil UZUNLUĞUNA bağlıdır. (`--pathspec-from-file` seçilmedi: `ls-files` desteklemiyor — ölçüldü
+# git 2.56.1 `unknown option` rc=129 — ve `add`/`reset`'te git ≥ 2.25 ister; asgari git sürümü denetlenmiyor.)
+ARGV_BUTCESI = 24_000
+
+
+def _arg_uzunlugu(arg: str) -> int:
+    """Argümanın Windows komut satırındaki uzunluğu (tırnak/kaçış dahil, UTF-16 birimi) + ayırıcı boşluk."""
+    return len(subprocess.list2cmdline([arg]).encode("utf-16-le")) // 2 + 1
+
+
+def _yol_parcalari(onek: list[str], yollar: list[str], butce: int | None = None) -> list[list[str]]:
+    """`onek + parça` komut satırı `butce`'yi aşmayacak biçimde `yollar`'ı SIRAYI koruyarak böler.
+    Bütçeyi tek başına aşan yol kendi parçasında gider (bölünemez; sınırı git/OS söyler)."""
+    butce = ARGV_BUTCESI if butce is None else butce
+    taban = sum(_arg_uzunlugu(a) for a in onek)
+    parcalar: list[list[str]] = []
+    parca: list[str] = []
+    boy = taban
+    for y in yollar:
+        u = _arg_uzunlugu(y)
+        if parca and boy + u > butce:
+            parcalar.append(parca)
+            parca, boy = [], taban
+        parca.append(y)
+        boy += u
+    if parca:
+        parcalar.append(parca)
+    return parcalar
+
 # K6(a) ayrışma eşiği: >3 çakışma bloğu YA DA yerel fark >%50 → birleştirme DENENMEZ.
 ESIK_CAKISMA_BLOGU = 3
 ESIK_YEREL_FARK = 0.50
@@ -320,6 +354,21 @@ class Klon:
     def g(self, *args: str) -> str:
         return self.git(*args, kontrol=True).stdout.strip()
 
+    def git_yollarla(self, args: tuple[str, ...], yollar: list[str],
+                     ilk_hatada_dur: bool) -> list[subprocess.CompletedProcess]:
+        """`git <args> -- <yollar>`: yol listesi komut satırı bütçesine (`ARGV_BUTCESI`) sığan parçalara
+        bölünür, parça başına bir süreç. Dönüş: koşan parçaların sonuçları (sırayla). Parçalar BİRBİRİNDEN
+        BAĞIMSIZDIR — tek çağrının atomikliği (ör. `git add`in "bir pathspec patlarsa hiçbirini stage
+        etmez"i) parçalar arasında YOKTUR; çağıran bunu hesaba katar. `yollar` boşsa süreç açılmaz."""
+        onek = ["git", "-C", str(self.kok), *args, "--"]
+        sonuclar: list[subprocess.CompletedProcess] = []
+        for parca in _yol_parcalari(onek, yollar):
+            r = self.git(*args, "--", *parca)
+            sonuclar.append(r)
+            if ilk_hatada_dur and r.returncode != 0:
+                break
+        return sonuclar
+
     def _commit_coz(self, ref: str) -> str | None:
         """`ref^{commit}` çözümü; `toplu_okuma` bloğunun içinde ref başına TEK git süreci."""
         if self._agaclar is not None and ref in self._refler:
@@ -359,12 +408,13 @@ class Klon:
         yarısı budur; disk yarısı `(kok / yol).exists()`tir. İkisinin birleşimi dışındaki her
         pathspec `git add`i `fatal` ile düşürür ve o çağrıda HİÇBİR yol stage EDİLMEZ.
         """
-        if not yollar:
-            return set()
-        r = self.git("ls-files", "-z", "--", *yollar)
-        if r.returncode != 0:
-            return set()
-        return {y for y in r.stdout.split("\0") if y}
+        izlenen: set[str] = set()
+        # Parçalı (WinError 206): `ls-files` çıktısı pathspec'lerin eşleşme BİRLEŞİMİ ⇒ parçaların birleşimi aynıdır.
+        for r in self.git_yollarla(("ls-files", "-z"), yollar, ilk_hatada_dur=True):
+            if r.returncode != 0:
+                return set()
+            izlenen |= {y for y in r.stdout.split("\0") if y}
+        return izlenen
 
     def blob(self, sha: str) -> bytes:
         veri = self._blob_toplu(sha)
@@ -2705,6 +2755,36 @@ def komut_geri_al(b: Baglam, args) -> int:
 # =====================================================================================================
 # KAPANIŞ
 # =====================================================================================================
+def _kapanis_stage(k: Klon, add_yollari: list[str], plan_yollari: list[str]) -> str | None:
+    """Kapanışın `git add` adımı. Dönüş: None = stage edildi · metin = `EKSİK:` satırı (index geri alındı ya da
+    alınamadı). `add_yollari` süzgeçten GEÇMİŞ küme, `plan_yollari` süzgeçten ÖNCEKİ tüm plan kümesi."""
+    if not add_yollari:
+        return None
+    # Parçalı (WinError 206): ilk başarısız parçada durulur. Tek `git add` atomikti (bir pathspec patlarsa
+    # hiçbirini stage etmez); parçalıda ÖNCEKİ parçalar stage'lenmiş olabilir ⇒ aşağıdaki geri alma TÜM plan
+    # kümesini kapsar (zaten kapsıyordu: `Klon.sil()` silmeleri de oradadır).
+    r_add = next((r for r in k.git_yollarla(("add",), add_yollari, ilk_hatada_dur=True)
+                  if r.returncode != 0), None)
+    if r_add is None:
+        return None
+    # Index kapanıştan önceki yarım hâlinde bırakılmaz: `Klon.sil()` silmeleri ÖNCEDEN
+    # stage'lemişti. Kullanıcının sonraki elle `git commit`i bu yarım durumu commit'lemesin
+    # diye YALNIZ plandaki yollar HEAD'e geri alınır (çalışma ağacına dokunulmaz; kapanış
+    # yeniden koşunca silmeleri `izlenen_yollar` üzerinden yeniden stage'ler).
+    # ⚠ SÜZGEÇLİ liste YETMEZ: `Klon.sil()`in stage'lediği silme yolu ne diskte ne
+    # index'tedir ⇒ süzgeçten düşer; geri alma onu kaçırırdı. `git reset -- <yol>` HEAD'de
+    # ve index'te olmayan yolda da rc=0 döner (ölçüldü 2026-09-18) ⇒ tüm plan kümesi verilir.
+    # Parçalı reset'te bir parça başarısız olsa da kalanlar denenir (geri alınabileni geri al); herhangi
+    # bir parçanın hatası "geri ALINAMADI" demektir.
+    r_reset = [r for r in k.git_yollarla(("reset", "-q"), plan_yollari, ilk_hatada_dur=False)
+               if r.returncode != 0]
+    geri = ("plandaki yolların index'i HEAD'e geri alındı, çalışma ağacı değişmedi"
+            if not r_reset else
+            f"index geri ALINAMADI (elle: git reset -- <yollar>): {_tek_satir(r_reset[0].stderr)}")
+    return (f"kapanış `git add` başarısız — plandaki değişiklikler commit'e "
+            f"GİRMEDİ: {_tek_satir(r_add.stderr)} · {geri}")
+
+
 def _tek_satir(metin: str | None) -> str:
     """Alt-süreç stderr'ini tek satıra indirir: `EKSİK:` satırı ve RAPOR.md madde işareti
     çok satırlı bir metinle bozulmasın (git'in `.gitignore` hint bloğu 5 satırdır)."""
@@ -2842,23 +2922,10 @@ def _kapanis_git(b: Baglam, plan: dict, durum: dict, secili: set,
     plan_yollari = list(add_yollari)   # süzgeçten ÖNCEKİ küme — hata dalında index'i bununla geri al
     add_yollari = [y for y in add_yollari
                    if ((k.kok / y).exists() or y in izlenen) and y not in yerel_izlenmeyen]
-    if add_yollari:
-        r_add = k.git("add", "--", *add_yollari)
-        if r_add.returncode != 0:
-            # Index kapanıştan önceki yarım hâlinde bırakılmaz: `Klon.sil()` silmeleri ÖNCEDEN
-            # stage'lemişti. Kullanıcının sonraki elle `git commit`i bu yarım durumu commit'lemesin
-            # diye YALNIZ plandaki yollar HEAD'e geri alınır (çalışma ağacına dokunulmaz; kapanış
-            # yeniden koşunca silmeleri `izlenen_yollar` üzerinden yeniden stage'ler).
-            # ⚠ SÜZGEÇLİ liste YETMEZ: `Klon.sil()`in stage'lediği silme yolu ne diskte ne
-            # index'tedir ⇒ süzgeçten düşer; geri alma onu kaçırırdı. `git reset -- <yol>` HEAD'de
-            # ve index'te olmayan yolda da rc=0 döner (ölçüldü 2026-09-18) ⇒ tüm plan kümesi verilir.
-            r_reset = k.git("reset", "-q", "--", *plan_yollari)
-            geri = ("plandaki yolların index'i HEAD'e geri alındı, çalışma ağacı değişmedi"
-                    if r_reset.returncode == 0 else
-                    f"index geri ALINAMADI (elle: git reset -- <yollar>): {_tek_satir(r_reset.stderr)}")
-            eksikler.append(f"kapanış `git add` başarısız — plandaki değişiklikler commit'e "
-                            f"GİRMEDİ: {_tek_satir(r_add.stderr)} · {geri}")
-            return 1
+    hata = _kapanis_stage(k, add_yollari, plan_yollari)
+    if hata is not None:
+        eksikler.append(hata)
+        return 1
 
     # ⛔ ÇIKIŞ KODU SİNYALDİR, ÖLÇÜM DEĞİL. `git commit` rc=1 "commit edilecek bir şey yok"
     # anlamına geldiği KADAR "hook reddetti / index kilitli / config bozuk" anlamına da gelir.

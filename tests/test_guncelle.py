@@ -829,6 +829,139 @@ class Z224YayinDurumuTekKaynakTest(GeciciTest):
             self.assertEqual(self.g.yayin_durumu(rc, etiket, set()), sonuc, f"{etiket} (boş küme)")
 
 
+class ArgvButcesiTest(GeciciTest):
+    """Komut satırı bütçesi (2026-12-15, yayın provası v0.1.0 → aday `kapanis` rc=1): kapanış plandaki yolları
+    git'e argv ile veriyordu; Windows'ta komut satırı 32 767 birimi aşınca süreç başlamıyordu
+    (`FileNotFoundError: [WinError 206]`, `izlenen_yollar` → `git ls-files`). Yol listesi alan çağrılar
+    (`ls-files`, `add`, `reset`) artık `ARGV_BUTCESI`'ne sığan parçalara bölünür.
+
+    Gerçek git ile ölçülür; ortam `self.env`'dir (kullanıcının global git config'i sonucu değiştirmesin)."""
+
+    UZUN = "dizin-" + "x" * 40 + "/alt-dizin/dosya-{:05d}.md"   # ~67 karakter
+
+    @classmethod
+    def setUpClass(cls):
+        sys.path.insert(0, str(AXET_HOME / "scripts"))
+        import guncelle  # noqa: PLC0415
+        cls.g = guncelle
+
+    def setUp(self):
+        super().setUp()
+        self._ortam = mock.patch.dict(os.environ, self.env, clear=True)
+        self._ortam.start()
+        self.addCleanup(self._ortam.stop)
+        self.d = self.tmp / "depo"
+        self.d.mkdir()
+        self.git(self.d, "init", "-q", "-b", "main")
+        (self.d / "izli.md").write_text("v1\n", encoding="utf-8")
+        self.git(self.d, "add", "izli.md")
+        self.git(self.d, "commit", "-q", "-m", "ilk")
+        self.k = self.g.Klon(self.d)
+
+    def _yollar(self, n: int) -> list[str]:
+        return [self.UZUN.format(i) for i in range(n)]
+
+    def _komut_boyu(self, argv: list[str]) -> int:
+        return len(subprocess.list2cmdline(argv).encode("utf-16-le")) // 2
+
+    def _dosyalar(self, n: int) -> list[str]:
+        yollar = self._yollar(n)
+        for y in yollar:
+            f = self.d / y
+            f.parent.mkdir(parents=True, exist_ok=True)
+            f.write_text(y + "\n", encoding="utf-8")
+        return yollar
+
+    # --- bölme mantığı (birim) -------------------------------------------------------------------
+    def test_parcalar_butceye_sigar_sirayi_ve_kumeyi_korur(self):
+        onek = ["git", "-C", "C:/bir yol/klon", "ls-files", "-z", "--"]
+        yollar = self._yollar(3000) + ['bosluklu yol/a b.md', 'tirnak"li.md', "ç-ğ-ü/ş.md"]
+        parcalar = self.g._yol_parcalari(onek, yollar)
+        self.assertGreater(len(parcalar), 1)
+        self.assertEqual([y for p in parcalar for y in p], yollar)          # sıra + küme aynı
+        for p in parcalar:
+            self.assertLessEqual(self._komut_boyu(onek + p), self.g.ARGV_BUTCESI)
+        self.assertLess(self.g.ARGV_BUTCESI, 32767)
+        # kontrol grubu: bölünmemiş liste Windows sınırını AŞAR (test vakum değil)
+        self.assertGreater(self._komut_boyu(onek + yollar), 32767)
+
+    def test_bos_liste_ve_butceyi_tek_basina_asan_yol(self):
+        self.assertEqual(self.g._yol_parcalari(["git"], []), [])
+        dev = "a" * 500
+        self.assertEqual(self.g._yol_parcalari(["git"], ["x", dev, "y"], butce=100), [["x"], [dev], ["y"]])
+
+    # --- gerçek git ------------------------------------------------------------------------------
+    def test_izlenen_yollar_uzun_listede_calisir(self):
+        yollar = self._yollar(3000)
+        self.assertEqual(self.k.izlenen_yollar(yollar[:1500] + ["izli.md"] + yollar[1500:]), {"izli.md"})
+
+    def test_reset_uzun_listede_calisir(self):
+        sonuc = self.k.git_yollarla(("reset", "-q"), self._yollar(3000), ilk_hatada_dur=False)
+        self.assertGreater(len(sonuc), 1)
+        self.assertEqual([r.returncode for r in sonuc], [0] * len(sonuc), [r.stderr for r in sonuc])
+
+    def test_kapanis_stage_uzun_listede_hepsini_stage_eder(self):
+        yollar = self._dosyalar(600)    # 600 × ~68 ≈ 41 000 > 32 767
+        self.assertIsNone(self.g._kapanis_stage(self.k, yollar, yollar))
+        stage = set(self.git(self.d, "diff", "--cached", "--name-only", "-z").stdout.split("\0")) - {""}
+        self.assertEqual(stage, set(yollar))
+
+    @unittest.skipUnless(os.name == "nt", "komut satırı sınırı (WinError 206) Windows'a özgü")
+    def test_kontrol_grubu_bolme_kapaliyken_WinError_206(self):
+        """Testlerin vakum olmadığını gösterir: bütçe sınırsız yapılınca (tek parça) aynı çağrı Windows'ta düşer."""
+        with mock.patch.object(self.g, "ARGV_BUTCESI", 10 ** 9):
+            with self.assertRaises(OSError) as cm:
+                self.k.izlenen_yollar(self._yollar(3000))
+        self.assertEqual(getattr(cm.exception, "winerror", None), 206)
+
+    # --- hata dalı -------------------------------------------------------------------------------
+    def _parcali_hata_kurgusu(self) -> tuple[list[str], list[str]]:
+        """Küçük bütçeyle çok parçalı `add`; SON parçadaki yol `.gitignore`lu ⇒ o parçada `git add` rc=1, önceki
+        parçalar ise stage'lenmiş olur. Plan kümesinde ayrıca kapanıştan önce stage'lenmiş bir silme var."""
+        yollar = self._dosyalar(60)
+        (self.d / "zz-yok-sayilan").mkdir()
+        (self.d / "zz-yok-sayilan" / "y.md").write_text("y\n", encoding="utf-8")
+        (self.d / ".gitignore").write_text("/zz-yok-sayilan/\n", encoding="utf-8")
+        self.git(self.d, "rm", "-q", "--cached", "--", "izli.md")      # `Klon.sil()` benzeri önceden stage
+        add = yollar + ["zz-yok-sayilan/y.md"]
+        plan = ["izli.md"] + add
+        return add, plan
+
+    def test_parcali_add_hatasinda_TUM_plan_geri_alinir(self):
+        add, plan = self._parcali_hata_kurgusu()
+        with mock.patch.object(self.g, "ARGV_BUTCESI", 1500):
+            self.assertGreaterEqual(len(self.g._yol_parcalari(["git", "-C", str(self.d), "add", "--"], add)), 3)
+            mesaj = self.g._kapanis_stage(self.k, add, plan)
+        self.assertIsNotNone(mesaj)
+        self.assertIn("`git add` başarısız", mesaj)
+        self.assertIn("ignored by one of your .gitignore files", mesaj)
+        self.assertIn("index'i HEAD'e geri alındı", mesaj)
+        stage = self.git(self.d, "diff", "--cached", "--name-only").stdout.strip()
+        self.assertEqual(stage, "", f"parçalı add hatasından sonra index'te yarım stage kaldı: {stage[:300]}")
+
+    def test_parcali_reset_herhangi_parcada_hata_ALINAMADI_der(self):
+        add, plan = self._parcali_hata_kurgusu()
+        gercek = self.k.git
+        ilk_parca = set()
+
+        def sahte(*args, **kw):
+            if args[:2] == ("reset", "-q") and not ilk_parca:
+                ilk_parca.update(args)
+                return subprocess.CompletedProcess(["git", *args], 128, "", "fatal: sahte reset hatası\n")
+            return gercek(*args, **kw)
+
+        with mock.patch.object(self.g, "ARGV_BUTCESI", 1500), mock.patch.object(self.k, "git", side_effect=sahte):
+            mesaj = self.g._kapanis_stage(self.k, add, plan)
+        self.assertIn("index geri ALINAMADI", mesaj)
+        self.assertIn("sahte reset hatası", mesaj)
+        # yalnız İLK parça başarısızdı (son parça değil) ve kalan parçalar yine geri alındı
+        self.assertIn("izli.md", ilk_parca)
+        self.assertNotIn("zz-yok-sayilan/y.md", ilk_parca)
+        stage = set(self.git(self.d, "diff", "--cached", "--name-only", "-z").stdout.split("\0")) - {""}
+        self.assertNotIn("zz-yok-sayilan/y.md", stage)
+        self.assertTrue(stage <= ilk_parca, stage - ilk_parca)
+
+
 class Z225KesintidenSurmeTest(GuncelleTemel):
     """Z225 (2026-12-15): 429/kesintiden sonra "devam et" akışı baştan almasın.
 
