@@ -222,6 +222,25 @@ class HubOlcumEskiYol(unittest.TestCase):
         self.assertEqual(db.sorgular, [])
         self.assertFalse(RS._srh_surumu_uyar({"SERVICE_VERSION": "\u0661"}, "0001"))
         self.assertTrue(RS._srh_surumu_uyar({"SERVICE_VERSION": "1"}, "0001"))   # kontrol: ASCII aynı değer eşleşir
+        db = kusurlu_db()                                         # zincir okuyucu sürümü kendisi de doğrular
+        with self.assertRaises(ValueError):
+            RS.hub_zinciri_oku(db, B, "\u0661")
+        self.assertEqual(db.sorgular, [])
+
+    def test_hub_H15_ascii_disi_ad_katlanmaz(self):
+        # upper() ASCII dışı harfi ASCII'ye katlar ('ı'→'I', 'ſ'→'S', 'ﬀ'→'FF') → başka nesne ölçülmemeli.
+        for ham in ("zu\u0131_srv", "\u017f", "\ufb00"):
+            db = kusurlu_db()
+            o = RS.hub_kaydi_olc(db, ham, "0001")
+            self.assertEqual((o.get("hukum"), o.get("ad_kaynagi")), ("olculemedi", "ad_gecersiz"), (ham, o))
+            self.assertEqual(db.sorgular, [], ham)
+        with self.assertRaises(ValueError):
+            RS._hub_ad("zu\u0131_srv")                          # SAP'den okunan ad da aynı süzgeçten
+        self.assertFalse(RS._srh_surumu_uyar({"SERVICE_VERSION": "1"}, "\u0661"))
+        db = kusurlu_db()                                         # kontrol grubu: ASCII ad normal akış
+        o = RS.hub_kaydi_olc(db, "zui_srv", "0001")
+        self.assertNotEqual(o.get("ad_kaynagi"), "ad_gecersiz", o)
+        self.assertIn("'ZUI_SRV'", db.sorgular[0])
 
 
 class HubOlcumZincir(unittest.TestCase):

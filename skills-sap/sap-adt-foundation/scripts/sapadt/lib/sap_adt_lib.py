@@ -5225,7 +5225,7 @@ class SAPADTClient:
 
         This call ASKS SAP to add an R3TR <type> <name> catch-all entry so CTS
         attributes every subsequent include change to the caller's transport.
-        HTTP 200 = the request was ACCEPTED; whether the E071 entry was created is
+        HTTP 2xx (200/201/204) = the request was ACCEPTED; whether the E071 entry was created is
         NOT measured here. The earlier text "Idempotent — SAP accepts a duplicate
         add as a no-op" was an unmeasured claim and is withdrawn: a case was
         measured where a 2xx answer left no E071 entry at all.
@@ -5285,7 +5285,7 @@ class SAPADTClient:
         #   POST /sap/bc/adt/cts/transportrequests/<TRKORR>
         #   Content-Type: application/xml
         #   Body: <tm:root><tm:request tm:number><tm:object tm:pgmid tm:type tm:name/>
-        # 200 = istek kabul edildi; E071 kaydi OLCULMEDI. Eski "200 on success.
+        # 2xx (200/201/204) = istek kabul edildi; E071 kaydi OLCULMEDI. Eski "200 on success.
         # Creates an R3TR CLAS entry" metni yanlisti: 2xx'e ragmen kayit olusmayan vaka olculdu.
         target_url = f'{self.url}/sap/bc/adt/cts/transportrequests/{trkorr}'
 

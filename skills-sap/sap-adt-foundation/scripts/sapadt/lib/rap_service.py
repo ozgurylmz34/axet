@@ -282,7 +282,7 @@ def hub_kaydi_adlari(srvb, version="0001"):
     TÜRETİLMİŞ adlar (zincir boş/okunamazken eski yol; ad doğrulaması her durumda burada).
     Geçersiz ad/sürüm → ValueError (SQL'e literal girmez)."""
     from utils.ad_politikasi import ad_namespace
-    ad = str(srvb or "").strip().upper()
+    ad = _ascii_buyuk(srvb)
     ver = str(version or "").strip()
     # `[0-9]`, `\d` DEĞİL: `\d` Unicode rakamı ("١") da kabul eder ve `int()` onu sayıya çevirir.
     if not _HUB_AD_RE.match(ad) or not re.fullmatch(r"[0-9]{1,4}", ver):
@@ -297,13 +297,21 @@ def hub_kaydi_adlari(srvb, version="0001"):
     return {"IWSG": iwsg, "IWOM": iwom, "OA2S": list(iwsg)}
 
 
+def _ascii_buyuk(deger):
+    """Ad büyük harfe ÇEVRİLMEDEN ÖNCE ASCII denetlenir: `upper()` ASCII dışı harfi ASCII'ye katlar
+    ('zuı_srv' → 'ZUI_SRV', 'ſ' → 'S', 'ﬀ' → 'FF') ve BAŞKA bir nesnenin kaydı ölçülür. ASCII değilse "" döner
+    (`_HUB_AD_RE` boşu reddeder → çağıran ValueError fırlatır)."""
+    s = str(deger or "").strip()
+    return s.upper() if s.isascii() else ""
+
+
 def _sql_liste(degerler):
     return ", ".join("'%s'" % d for d in degerler)
 
 
 def _hub_ad(deger):
     """SAP'den okunan ad SQL literaline girmeden aynı süzgeçten geçer (tırnak/uzunluk)."""
-    a = str(deger or "").strip().upper()
+    a = _ascii_buyuk(deger)
     if not _HUB_AD_RE.match(a):
         raise ValueError("SRH/SRG'den okunan ad ölçüme uygun değil: %r" % (deger,))
     return a
@@ -312,6 +320,8 @@ def _hub_ad(deger):
 def _srh_surumu_uyar(satir, ver):
     """SRH satırı istenen sürümde mi: `SERVICE_VERSION` doluysa ondan (sayısal kıyas), boşsa
     `SRV_IDENTIFIER` sonundaki `_<VER>` ekinden."""
+    if not re.fullmatch(r"[0-9]{1,4}", str(ver)):   # int(ver) yalnız ASCII sürümle
+        return False
     sv = str(satir.get("SERVICE_VERSION", "")).strip()
     if sv:
         return bool(re.fullmatch(r"[0-9]+", sv)) and int(sv) == int(ver)   # isdigit() Unicode rakamı kabul eder
@@ -323,7 +333,10 @@ def hub_zinciri_oku(adt, srvb, version="0001"):
     İki salt okur SELECT; SRH boşsa SRG sorgulanmaz. Hata/tanınmayan yanıt istisna olarak ÇAĞIRANA
     gider (`hub_kaydi_olc` eski yola düşer)."""
     ad = _hub_ad(srvb)
-    ver = str(version).strip().zfill(4)
+    ver = str(version or "").strip()
+    if not re.fullmatch(r"[0-9]{1,4}", ver):        # savunma derinliği: çağıran doğrulamış olsa da
+        raise ValueError("sürüm ölçüme uygun değil: %r" % (version,))
+    ver = ver.zfill(4)
     srh = _datapreview_satirlari(adt.run_query(
         "SELECT SRV_IDENTIFIER, OBJECT_NAME, SERVICE_VERSION FROM %s WHERE OBJECT_NAME = '%s'"
         % (_HUB_SRH, ad), row_number=50))
