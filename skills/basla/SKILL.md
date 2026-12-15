@@ -26,9 +26,10 @@ description: >
    Çalışmazsa hatayı aynen göster; özeti tahminle üretme. O durumda bağlamdaki "AÇILIŞ BRIEF'İ" bloğunu üretim
    saatiyle aktar; tarihi bugün değilse `— BAYAT` yaz.
 2. **Önceki gün sonu tamam mı:** özetin `ÖNCEKİ GÜN SONU` bölümündeki `⚠` satırları (push'suz dal/commit, ana dala
-   birleşmemiş dal, gün sonunda güncellenmemiş görünen iş listesi) ve `SAĞLIK` bölümündeki FAIL'ler raporun İLK
-   maddesidir; iş seçiminden önce kapatılmasını öner. "main dışı push'lu dal" satırı hüküm değildir (main'e girdiği
-   ölçülmedi): PR durumunu sormadan "birleşmedi" deme.
+   birleşmemiş dal, ayrık HEAD, hiç commit'lenmemiş iş listesi) ve `SAĞLIK` bölümündeki FAIL'ler raporun İLK
+   maddesidir; iş seçiminden önce kapatılmasını öner. `bilgi:` ile başlayan satır (ör. iş listesinin son
+   commit günü) ilk madde değildir; gerekiyorsa "Nerede kaldık" içinde an. "main dışı push'lu dal" satırı hüküm
+   değildir (main'e girdiği ölçülmedi): PR durumunu sormadan "birleşmedi" deme.
 3. **Aktif paket ve son durum:** özetin `PAKET` bölümü (paketin `SESSION_NOTES.md` son kaydı) ve varsa devir notu
    (`DEVİR NOTLARI`). Devir notunun ayrıntısı gerekiyorsa dosyayı `view` ile oku.
 4. **Açık işleri üç kovaya ayır** — kaynak: `İŞ LİSTESİ` ve `AGENTS.md AÇIK İŞLER` bölümleri + devir notları.
@@ -38,10 +39,12 @@ description: >
    | Bizde | sırası gelmiş, bizim yapacağımız iş |
    | Bekleyen | kullanıcı/müşteri dönüşü bekleyen: test sonucu, onay, bilgi |
    | Tetik | bir olay olmadan başlanamayan (`Ertelenmiş tetikler`: sürüm, başka iş, tarih) |
-5. **Raporu yaz — bu adım koşulsuzdur.** Bu yanıt çekirdek §0/§8 açılışının KENDİSİDİR: kimlik satırını ve özeti bir
-   kez yaz (yanıtın: en fazla 5 satırlık brief özeti + ardından bu rapor), bağlamdaki eski brief'ten ayrıca
-   aktarma. Yanıtının ilk satırı çekirdek §0'daki kimlik satırıdır (değerleri yalnız bağlamında gördüğün
-   kimliklerden doldur, göremediğine `YOK` yaz). Biçim:
+5. **Raporu yaz — bu adım koşulsuzdur;** rapordan önce ne yazılacağı çekirdek §0/§8'in koşuluna bağlıdır.
+   Bu konuşmada henüz kimlik satırı yazmadıysan (önceki mesajlarına bak; "ilk yanıt mı" diye yorumlama) bu yanıt
+   §0/§8 açılışının KENDİSİDİR: ilk satır kimlik satırı (değerleri yalnız bağlamında gördüğün kimliklerden doldur,
+   göremediğine `YOK` yaz), ardından adım 1'in taze özetinden en fazla 5 satır, sonra bu rapor; bağlamdaki eski
+   brief'i ayrıca aktarma. Kimlik satırını bu konuşmada daha önce yazdıysan (oturum ortasında çağrı) brief taze
+   koşulur, rapor ondan kurulur, kimlik satırı ve brief özeti yazılmaz. Biçim:
 
    ```
    Açılış brief'i: <üretim saati>
@@ -62,8 +65,8 @@ description: >
    kanıt (özetin bölüm adı ya da okunan dosya). Sonra **dur**: kullanıcı seçmeden işe başlama. Önerin öneridir, onay değildir.
 
 ## Kurallar
-- `%basla`'dan sonra aynı oturumda gelen mesajlarda kimlik satırını ve özeti tekrar yazma; skill oturum ortasında
-  yeniden çağrılırsa özeti taze çalıştır, kimlik satırını tekrar yazma.
+- Kimlik satırı ve brief özeti konuşmada bir kez yazılır (adım 5); sonraki mesajlarda — skill yeniden çağrılsa
+  da — tekrar yazılmaz. Yeniden çağrıda değişen tek şey özetin taze koşup raporun ondan kurulmasıdır.
 - Özet FAIL gösteriyorsa (ör. doctor) onu ilk satırlarda söyle; iş seçiminden önce çözülmesini öner.
 - Özet "template eski" diyorsa `%guncelle`, "proje şablonu eski" diyorsa `%guncelle-proje` öner; kendiliğinden çalıştırma.
 - Özetin göstermediği kalem (8 maddeden sonra `…`) gerekiyorsa iş listesi dosyasını oku; görmediğin kalemi tahminle doldurma.

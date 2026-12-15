@@ -511,3 +511,42 @@ class OncekiGunSonuTest(GeciciTest):
         self.assertTrue(any(s.startswith("iş listesi commit günü ÖLÇÜLEMEDİ (git log rc=128)") for s in out), out)
         self.assertFalse(any("hiç commit'lenmemiş" in s for s in out), out)
         self.assertFalse(any("iş listesi" in s for s in self.bolum(d)), self.bolum(d))   # kontrol grubu: git sağlam
+
+    def test_F7_yalniz_ilk_git_log_bozuksa_olculemedi(self):
+        # M5: dosyaya özgü `git log -- <iş listesi>` sağlamken yalnız son commit günü okunamazsa da ÖLÇÜLEMEDİ yazılır
+        import os
+        from unittest import mock
+        import session_brief as sb
+        d = self.proje()
+        self.git(d, "add", "-A")
+        self.git(d, "commit", "-q", "--no-verify", "-m", "kurulum")
+        gercek = sb._git
+
+        def bozuk(cwd, *args, **kw):
+            if args[:1] == ("log",) and "--" not in args:
+                return (128, "")
+            return gercek(cwd, *args, **kw)
+        with mock.patch.dict(os.environ, self.env, clear=True), mock.patch.object(sb, "_git", side_effect=bozuk):
+            out = sb.onceki_gun_sonu(d)
+        self.assertTrue(any(s.startswith("iş listesi commit günü ÖLÇÜLEMEDİ (git log rc=128)") for s in out), out)
+
+    def test_F4_upstreamsiz_dalda_fark_olculemezse_olculemedi(self):
+        # M7: upstream tanımsız dalda uzak izleme dalıyla fark (`rev-list --count`) okunamazsa ÖLÇÜLEMEDİ yazılır;
+        # boş sayıyla "wip/x ( commit push'suz …" gibi bozuk satır çıkmaz
+        import os
+        from unittest import mock
+        import session_brief as sb
+        d = self.uzakli_repo()
+        self.git(d, "switch", "-q", "-c", "wip/x")
+        self.commit(d, "w.txt")
+        self.git(d, "push", "-q", "origin", "wip/x")
+        gercek = sb._git
+
+        def bozuk(cwd, *args, **kw):
+            return (128, "") if args[:2] == ("rev-list", "--count") else gercek(cwd, *args, **kw)
+        with mock.patch.dict(os.environ, self.env, clear=True), mock.patch.object(sb, "_git", side_effect=bozuk):
+            out = sb.onceki_gun_sonu(d)
+        metin = "\n".join(out)
+        self.assertIn("wip/x (upstream tanımsız; origin/wip/x ile fark ÖLÇÜLEMEDİ)", metin)
+        self.assertNotIn("( commit", metin)
+        self.assertNotIn("push'suz iş yok", metin)
