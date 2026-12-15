@@ -51,7 +51,11 @@ description: >
    kontrol ettir ya da foundation ile salt-okur `adt_get` ile doğrula.
 
 ## Rules (Kesin Yasaklar ile eşleşme)
-- **A:** Z/Y dışı nesne dosyası teslime giremez (kilit nesnesi EZ/EY; ad alanı `/Z…/`, `/Y…/`). → `ADR_0005_A`
+- **A:** müşteri ad alanı dışındaki nesne dosyası teslime giremez → `ADR_0005_A`. Karar foundation ad politikasındadır:
+  Z/Y · kilit nesnesi EZ/EY · projede `sap-project.json` → `customer_namespaces` ile bildirilmiş `/<NS>/` (dosya adında
+  `#ns#` / `(ns)`). Namespace'in ilk harfine bakılmaz: bildirilmemiş `/ZNS/` da RED. Namespace kabulü için proje kökünde
+  `.conn_adt` gerekir ve komut proje kökünden koşulur (ya da `AXET_SAP_PROJECT_DIR` = `--project-dir`); aksi hâlde
+  namespace'li nesne RED, sebebi FAIL satırında yazar. Bağlantısız projede namespace'li teslim bu sürümde desteklenmez.
 - **A (genişletme, Z104):** Z adlı DDLS/DDLX/DCLS/BDEF/SRVD/TABL kaynağı standart objeyi genişletiyorsa (`extend type|view …`,
   `annotate …`, BDEF `extension`; TABL XML'inde `TABCLASS=APPEND` + standart `SQLTAB`) → `ADR_0005_A`. Tarayıcı yazma kapısıyla
   AYNI fonksiyondur (`sapadt/std_ext_scan.py`); yüklenemezse teslim üretilmez (`std_ext_scan_unavailable`).
