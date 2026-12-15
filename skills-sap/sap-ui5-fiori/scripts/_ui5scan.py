@@ -32,22 +32,23 @@ KUTUPHANE_KAYNAK = "src"       # deploy_ui.KUTUPHANE_KAYNAK ile aynı ad
 
 
 def kutuphane_kaynak_mi(dizin: Path, kok: Path) -> bool:
-    """`dizin` bir UI5 reuse library KAYNAĞINDA mı: `src` segmentinde ya da altında kalan, `kok` altındaki en yakın
-    ata dizinlerden birinde `.library` var. Tanım deploy_ui'nın kütüphane kaynak kökü kuralıyla aynıdır (`.library`
-    adı TAM eşleşir — `os.listdir` ile platformdan bağımsız). `kok`un ÜSTÜNDEKİ dizinlere bakılmaz.
+    """`dizin` bir UI5 reuse library KAYNAĞINDA mı: yol üzerinde `src` segmenti var ve `dizin`den `kok`a (dahil) kadar uzanan
+    ata dizinlerden birinde `.library` var. Tanım deploy_ui'nın kütüphane kaynak kökü kuralıyla aynıdır (`.library` adı TAM
+    eşleşir — `os.listdir` ile platformdan bağımsız). `kok`un ÜSTÜNDEKİ dizinlerde `.library` aranmaz; ama `src` segmenti
+    `kok`un üstünde de olabilir: kök olarak `<lib>/src` ya da `<lib>/src/<ns-yolu>` verilince kütüphane yine tanınır.
     Neden: kütüphane kaynağı `webapp/` altında değil `src/<ns-yolu>/` altındadır; yalnız `webapp` segmentine bakan bir
     tarama kütüphaneyi sessizce hiç görmez (aynı kusur çekirdekte 2026-11-28'de ölçüldü)."""
     try:
-        goreli = Path(dizin).resolve().relative_to(Path(kok).resolve()).parts
+        d = Path(dizin).resolve()
+        k = Path(kok).resolve()
+        goreli = d.relative_to(k).parts
     except ValueError:
         return False
-    if KUTUPHANE_KAYNAK not in {p.lower() for p in goreli}:
+    if KUTUPHANE_KAYNAK not in {p.lower() for p in d.parts}:
         return False
-    for i in range(len(goreli), 0, -1):
-        if KUTUPHANE_KAYNAK not in {p.lower() for p in goreli[:i]}:
-            break
+    for i in range(len(goreli), -1, -1):
         try:
-            if KUTUPHANE_TANIM in os.listdir(Path(kok).joinpath(*goreli[:i])):
+            if KUTUPHANE_TANIM in os.listdir(k.joinpath(*goreli[:i])):
                 return True
         except OSError:
             return False
@@ -164,8 +165,14 @@ class Kapsam:
             yield d
 
     def bas(self) -> None:
-        print(f"KAPSAM: {self.sayi} {self.birim} tarandı.")
-        if self.kutuphane_kok is not None:
+        if self.kutuphane_kok is None:
+            print(f"KAPSAM: {self.sayi} {self.birim} tarandı.")
+        else:
+            taban = Path(self.kutuphane_kok)
+            taban = taban if taban.is_dir() else taban.parent
+            lib = sum(1 for f in self.dosyalar if "webapp" not in {p.lower() for p in f.parts}
+                      and kutuphane_kaynak_mi(f.parent, taban))
+            print(f"KAPSAM: {self.sayi - lib} {self.birim} tarandı.")
             print(kutuphane_kapsam_satiri(self.dosyalar, self.kutuphane_kok).strip())
         print("BAKILMAYANLAR (bu araç şunları ÖLÇMEZ):")
         for madde in self.bakilmayanlar:
@@ -182,7 +189,9 @@ def yol_dogrula(yol: str) -> Path:
 
 def olcum_yok(kapsam: Kapsam) -> int:
     kapsam.bas()
-    print("\nÖLÇÜM YOK — 'temiz' DEĞİL: verilen yolda `webapp` altında taranacak dosya bulunamadı (exit 2).")
+    print("\nÖLÇÜM YOK — 'temiz' DEĞİL: verilen yolda `webapp` altında (ya da UI5 kütüphane kaynağı olarak — `src/` altında "
+          "`.library` kökü) taranacak dosya bulunamadı (exit 2). UI5 kütüphanesi için kütüphane kök dizinini ver "
+          "(`<lib>/` ya da `<lib>/src`; `src/` içeren ağacın ÜSTÜ) — `.library` dosyası olmayan `src/` kütüphane sayılmaz.")
     return 2
 
 

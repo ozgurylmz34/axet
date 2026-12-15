@@ -4,14 +4,14 @@ sap.ui.define([
   "use strict";
 
   // ============================================================================================
-  // TarihKurali — seçim varyantı DİNAMİK TARİH kuralları (kütüphane TS'i §21.7 S4). SAF işlev: DOM / model / servis bilmez.
+  // TarihKurali — seçim varyantı DİNAMİK TARİH kuralları . SAF işlev: DOM / model / servis bilmez.
   //   TarihKurali.hesapla(tip, n, bugun) → { from: Date, to: Date }     (yerel gece yarısı; tip: bugun · dun · buHafta · buAy · gecenAy · buYil · sonNGun)
   //   TarihKurali.bugun() → Date            referans gün = tarayıcının YEREL takvim günü (saat atılır); `?ortak-bugun=yyyy-MM-dd` yalnız test için değiştirir (Config)
   //   TarihKurali.uygunTipler(tur) → string[]   "aralik" → 7 tip · "tek" → bugun, dun · "donem" → buAy, gecenAy, buYil
   //   TarihKurali.gecerliN(n) → bool         tam sayı 1…366
   //   TarihKurali.dizeye(d) / diziden(s)     saklama biçimi "yyyy-MM-dd" (YEREL yıl/ay/gün parçaları — FE-45; toISOString / Date.UTC YOK)
   // Hesap yalnız yerel yıl/ay/gün aritmetiğidir (`new Date(y, m, d + k)`). Milisaniye ekleme (`getTime() + k * 86400000`) YASAK: yaz saati geçiş
-  // gününde 24 saatlik gün bir önceki/sonraki güne taşar (kütüphane TS'i §21.7). `Tarih.js` (UTC gün yardımcıları) bu dosyadan BAĞIMSIZDIR, değişmez.
+  // gününde 24 saatlik gün bir önceki/sonraki güne taşar . `Tarih.js` (UTC gün yardımcıları) bu dosyadan BAĞIMSIZDIR, değişmez.
   // ============================================================================================
 
   var TIPLER = ["bugun", "dun", "buHafta", "buAy", "gecenAy", "buYil", "sonNGun"];

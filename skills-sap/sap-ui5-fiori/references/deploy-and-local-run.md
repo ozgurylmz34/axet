@@ -203,7 +203,7 @@ python <TEMPLATE>/skills-sap/sap-ui5-fiori/scripts/deploy_ui.py verify <app_mutl
 
 Kütüphane (`templates/ui5-freestyle/library/`, `ortak-kutuphane.md`) aynı `deploy_ui.py` ile yayınlanır; akış aynıdır
 (`prepare` → statik kontroller → **kullanıcı OK'u** → `deploy` → canlı doğrulama). **Kütüphane tipi `ui5.yaml`'dan otomatik tanınır**
-(`type: library`; tip okunamazsa — PyYAML yok, yinelenen anahtar, şema dışı tip — uygulama yolu koşar ve `webapp/` ya da
+(`type: library`; tip stdlib ile okunur, PyYAML gerekmez; okunamazsa — yinelenen anahtar, şema dışı tip, çoklu/boş belge, akış stili `{type: library}` — uygulama yolu koşar ve `webapp/` ya da
 `Component-preload.js` yok diye deploy ÖNCESİ reddedilir: fail-closed). Farklar:
 
 | Konu | Uygulama | Kütüphane |
@@ -218,9 +218,10 @@ Kütüphane (`templates/ui5-freestyle/library/`, `ortak-kutuphane.md`) aynı `de
 sonrası `.canli/` anlık görüntüsü kütüphane için kurulmaz (aracın anlık görüntü / tam liste katmanı uygulama düzenine göre
 yazılı; test: `tests/test_deploy_ui_kutuphane.py` L4/L4b). **Gerçek BSP/ICF'de kütüphane yayını DOĞRULANMADI.**
 
-> ⚠ **İlk kütüphane deploy'unda `drift` kapısı `--anliksiz` isteyebilir.** BSP canlıda VARSA ve `.canli/` anlık görüntüsü
+> ⚠ **Her kütüphane deploy'unda `drift` kapısı `--anliksiz` ister.** BSP canlıda VARSA ve `.canli/` anlık görüntüsü
 > yoksa `deploy` "canlıdaki değişiklik ezilebilir" diye DURUR (§7.4); kütüphane için anlık görüntü kurulamadığından bu durum
-> her kütüphane deploy'unda tekrarlanır. `--anliksiz` bu durumda **güvenlidir, şu koşulla**: yalnız canlı-yerel kayma
+> ilk deploy'dan sonraki HER deploy'da tekrarlanır. Kütüphanede FAIL iletisi `anlik-kur` / `indir` önermez (`anlik-kur`
+> kütüphanede ÖLÇÜLEMEDİ döner, `.canli/` yazmaz; `indir` uygulama iskeleti kurar — çıkmaz); yol aşağıdaki teyit + `--anliksiz`'dir. `--anliksiz` bu durumda **güvenlidir, şu koşulla**: yalnız canlı-yerel kayma
 > kıyasını atlar (kimlik · kapsam · transport · tier · hedef-sistem kapıları ve deploy sonrası `library-preload.js` hash
 > doğrulaması DURUR; canlı ≠ dist ise başarı beyan edilmez). Kullanıcı deploy'dan önce canlı kütüphanenin başkasınca
 > değiştirilmediğini (ör. `/UI5/APPIDX` güncelleme zamanı / son sürüm etiketi) teyit etmiş olmalı; `--anliksiz`'i model

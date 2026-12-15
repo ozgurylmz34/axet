@@ -2,7 +2,7 @@ sap.ui.define([], function () {
   "use strict";
 
   // ============================================================================================
-  // Toplam / ara toplam motoru (FS KR-018…KR-021, ilk tüketici TS'i B4.5 §2.2, §2.4, §2.5; kütüphane TS §5.8). İki ek özellik:
+  // Toplam / ara toplam motoru . İki ek özellik:
   //   · BİRİMSİZ aile (`sum: "-"`): ölçünün birim kolonu yoktur (ör. adet / koli sayısı) — tek satırlık toplam, prop'a birim yazılmaz.
   //   · `birimsizAtla`: gerçek birimli ailede (miktar / ağırlık / tutar) birimi BOŞ satır toplama katılmaz — sunucu boş decimal'i "0.00"
   //     gönderir (FE-52); tutarı olmayan satır (para birimi boş) toplamda sahte "0,00" birim satırı üretmesin.
@@ -146,7 +146,7 @@ sap.ui.define([], function () {
     }
   }
 
-  // KR-019: her aile birimlerini koduna göre artan (boş birim en başta) alt alta dizer; satır sayısı = en çok birimli aile.
+  // Her aile birimlerini koduna göre artan (boş birim en başta) alt alta dizer; satır sayısı = en çok birimli aile.
   // Biten ailenin hücreleri sonraki satırlarda BOŞ (prop yok). Dönüş: satır nesneleri (>= 1).
   function yerlestir(oTop, mAile, sTur, iLvl) {
     var aUnitKeys = Object.keys(mAile);

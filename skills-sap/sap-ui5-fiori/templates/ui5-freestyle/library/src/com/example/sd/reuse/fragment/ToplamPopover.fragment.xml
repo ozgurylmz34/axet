@@ -1,10 +1,10 @@
 <core:FragmentDefinition
   xmlns="sap.m"
   xmlns:core="sap.ui.core">
-  <!-- Toplam menüsü (FS KR-020, Ekran 2; kütüphane TS'i §4.5.4, §5.7) — tüm tüketicilerde ORTAK. Durum modeli "tm" (ToplamYoneticisi.getModel(),
-       tüketici view'a "tm" adıyla koyar); metinler "ortak" ResourceModel'inden (kütüphane bundle'ı; tüketici manifest'inde kurulur — K-T11);
+  <!-- Toplam menüsü  — tüm tüketicilerde ORTAK. Durum modeli "tm" (ToplamYoneticisi.getModel(),
+       tüketici view'a "tm" adıyla koyar); metinler "ortak" ResourceModel'inden (kütüphane bundle'ı; tüketici manifest'inde kurulur);
        işleyiciler util/ToplamMenusu'ndadır (denetleyici = modülün kendisi). Seçenekler her açılışta GÖRÜNÜR + sıralanabilir + toplanmayan kolonlardan kurulur.
-       "Görünüm" (düzey özeti, §5.5.1): Detayları göster / Yalnız 1. düzey toplamlar / Yalnız 2. düzey toplamlar; etkinlik tm>/dzEtkin, tm>/dz2Etkin. -->
+       "Görünüm" (düzey özeti): Detayları göster / Yalnız 1. düzey toplamlar / Yalnız 2. düzey toplamlar; etkinlik tm>/dzEtkin, tm>/dz2Etkin. -->
   <ResponsivePopover id="totPopover" title="{ortak>tot.menuTitle}" placement="Bottom" contentWidth="22rem">
     <content>
       <VBox class="sapUiSmallMargin" renderType="Bare">

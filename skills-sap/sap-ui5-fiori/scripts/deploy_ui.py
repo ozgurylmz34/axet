@@ -60,7 +60,7 @@ BSP ADI (2026-11-17): ad = ilk `deploy-to-abap` görevinin `configuration.app.na
    sınırı ÖLÇÜLMEDİ — muhafazakâr).
 UI5 REUSE LIBRARY (`ui5.yaml` `type: library`): aynı akış, iki fark — doğrulanan dosya `library-preload.js` ve build
 çıktısı `--output-style Flat` olmalı (dist kökü = BSP kökü; Namespace düzeni — `dist/resources/` — deploy ÖNCESİ
-FAIL). Kaynak `<lib>/src/<ns-yolu>/`. Tip okunamazsa (PyYAML yok / belge hatası) uygulama yolu koşar → deploy öncesi
+FAIL). Kaynak `<lib>/src/<ns-yolu>/`. Tip okunamazsa (belge hatası, yinelenen anahtar, şema dışı tip) uygulama yolu koşar → deploy öncesi
 FAIL (fail-closed). SINIR (ÖLÇÜLMEDİ): library için canlının TAM dosya listesi kıyası (`verify --tam`) ve deploy sonrası
 `.canli/` anlık görüntüsü kurulmaz — `_bspkaynak` uygulama düzenine (`webapp/` + `Component-preload.js`) göre yazılı;
 library'de yalnız `library-preload.js` kanıtlanır.
@@ -115,50 +115,58 @@ KUTUPHANE_TANIM = ".library"
 UI5_PROJE_TIPLERI = ("application", "library", "theme-library", "module")
 
 
-def _yinelenen_anahtar_yukleyici(_yaml):
-    """PyYAML SafeLoader + YİNELENEN ANAHTAR = HATA (js-yaml gibi; PyYAML sessizce SONUNCUYU alırdı)."""
-    class _Yukleyici(_yaml.SafeLoader):
-        pass
-
-    def _esleme(loader, node, deep=False):
-        anahtarlar = set()
-        for k_node, _v in node.value:
-            k = loader.construct_object(k_node, deep=deep)
-            try:
-                if k in anahtarlar:
-                    raise _yaml.constructor.ConstructorError(None, None, f"yinelenen anahtar: {k!r}", k_node.start_mark)
-                anahtarlar.add(k)
-            except TypeError:   # hash edilemeyen anahtar — SafeLoader'ın kendi hatasına bırak
-                pass
-        return loader.construct_mapping(node, deep=deep)
-    _Yukleyici.add_constructor(_yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG, _esleme)
-    return _Yukleyici
-
-
 def proje_tipi(app_dir: Path) -> tuple:
-    """`ui5.yaml` → (tip, açıklama). Tip TEK `kind: project` belgesinin `type`'ıdır. Okunamazsa (dosya yok / PyYAML yok /
-    belge hatası / 0 ya da >1 project belgesi / tip metin değil / şemada yok / yinelenen anahtar) tip None + neden.
+    """`ui5.yaml` → (tip, açıklama). Tip TEK `kind: project` belgesinin üst seviye `type` skaleridir. Yalnız stdlib
+    (`_bspnet.yaml_duzlestir`; PyYAML KURULU OLMAK ZORUNDA DEĞİL — aXet kurulumu PyYAML kurmaz). Okunamazsa (dosya yok /
+    okunamadı / belge yok ya da boş belge / 0 ya da >1 project belgesi / `type` yok ya da metin değil / şemada yok /
+    YİNELENEN anahtar) tip None + neden.
 
     ⛔ Karar kuralı: YALNIZ tip == "library" library kipini açar; None dahil her şey uygulama yoludur. Library'nin tipi
-    okunamazsa uygulama yolu `Component-preload.js` ister ve deploy ÖNCESİ FAIL verir (fail-closed)."""
+    okunamazsa uygulama yolu `webapp/` / `Component-preload.js` ister ve deploy ÖNCESİ FAIL verir (fail-closed).
+    Sınır: akış stili (`{type: library}`), anchor/alias ve çok satırlı blok metin okunmaz ⇒ `type` bulunamaz ⇒ None
+    (kütüphane açılmaz, sessiz kütüphane YOK). Çekirdek ekip aynı tipi PyYAML + @ui5/project ile 22 vakada kıyasladı;
+    aXet'in stdlib okuyucusu bu kıyasa sokulmadı — vakalar `tests/test_deploy_ui_kutuphane.py` L1'dedir."""
     y = Path(app_dir) / UI5_YAML
     if not y.is_file():
         return None, f"{UI5_YAML} yok"
     try:
-        import yaml as _yaml
-    except Exception:                                   # noqa: BLE001
-        return None, "PyYAML yok"
-    try:
-        belgeler = list(_yaml.load_all(y.read_text(encoding="utf-8-sig"), Loader=_yinelenen_anahtar_yukleyici(_yaml)))
-    except Exception as exc:                            # noqa: BLE001
-        return None, f"{UI5_YAML} ayrıştırılamadı ({type(exc).__name__})"
-    if not all(isinstance(b, dict) for b in belgeler):
-        return None, f"{UI5_YAML}'da eşleme (object) olmayan belge var"
-    projeler = [b for b in belgeler if (b.get("kind") or "project") == "project"]
+        metin = y.read_text(encoding="utf-8-sig")
+    except (OSError, UnicodeDecodeError) as exc:
+        return None, f"{UI5_YAML} okunamadı ({type(exc).__name__})"
+    # Belge ayracı: satır başında `---` (ya da `...`). İlk ayraçtan ÖNCE yalnız yorum/boşluk varsa o parça belge DEĞİLDİR.
+    parcalar, mevcut = [], []
+    for satir in metin.splitlines():
+        if re.match(r"^(---|\.\.\.)(\s|$)", satir):
+            parcalar.append(mevcut)
+            mevcut = []
+            if satir.startswith("---") and satir[3:].strip() and not satir[3:].strip().startswith("#"):
+                mevcut.append(satir[3:].strip())     # `--- type: library` biçimi
+        else:
+            mevcut.append(satir)
+    parcalar.append(mevcut)
+
+    def bos(s):
+        return all(not x.strip() or x.strip().startswith("#") for x in s)
+    if parcalar and bos(parcalar[0]):
+        parcalar = parcalar[1:]            # ilk `---` öncesi boş parça belge değil
+    if parcalar and len(parcalar) > 1 and bos(parcalar[-1]) and metin.rstrip().endswith("..."):
+        parcalar = parcalar[:-1]           # `...` belge sonu işareti
+    if not parcalar:
+        return None, f"{UI5_YAML} boş"
+    projeler = []
+    for s in parcalar:
+        if bos(s):
+            return None, f"{UI5_YAML}'da boş belge var"
+        yinelenen: set = set()
+        sk, _ls = B.yaml_duzlestir("\n".join(s), yinelenen)
+        if yinelenen:
+            return None, f"{UI5_YAML}'da YİNELENEN anahtar: {', '.join(sorted(yinelenen))} — hangi değerin geçerli olduğu belirsiz"
+        if (sk.get("kind") or "project") == "project":
+            projeler.append(sk)
     if len(projeler) != 1:
         return None, f"{UI5_YAML}'da {len(projeler)} 'kind: project' belgesi (tam 1 beklenir)"
     tip = projeler[0].get("type")
-    if not isinstance(tip, str):
+    if not tip:
         return None, f"{UI5_YAML} project belgesinde `type` yok"
     if tip not in UI5_PROJE_TIPLERI:
         return None, f"{UI5_YAML} `type: {tip}` @ui5/project şemasında yok ({', '.join(UI5_PROJE_TIPLERI)})"
@@ -190,6 +198,31 @@ def kutuphane_dist_engeli(dist: Path) -> str:
     if eksik:
         return f"build sonrası dist/ kökünde {', '.join(eksik)} yok — library build çıktısı beklenmedik"
     return ""
+
+
+def anliksiz_mesaji(app: Path, ilk_deploy: bool = False, anliksiz: bool = False, var: bool | None = True) -> str:
+    """Anlık görüntü (`.canli/`) YOK iken drift kapısının iletisi. Library'de anlık görüntü KURULMAZ (tam liste ölçülmez):
+    `fetch_ui_source.py anlik-kur` / `indir` önerilmez (çıkmaz: kurmaz ya da uygulama iskeleti kurar) ve "deploy sonrası
+    anlık görüntü kurulur" denmez; yol `--anliksiz` + canlının başkasınca değişmediğinin kullanıcıyla teyididir."""
+    lib = kutuphane_mi(app)
+    if ilk_deploy:
+        return "  ilk deploy (canlıda BSP yok) — kayma kontrolü gerekmez" + ("." if lib else "; deploy sonrası anlık görüntü kurulur.")
+    if anliksiz:
+        return ("  [UYARI] --anliksiz: canlı ile kıyaslanmadan deploy ediliyor (kullanıcı kabul etti) — canlıda yerelde "
+                "olmayan bir değişiklik varsa EZİLİR." + ("" if lib else " Deploy sonrası anlık görüntü kurulur."))
+    if lib:
+        return (f"\n[FAIL] UI5 kütüphanesi: {K.ANLIK_KLASOR}/ anlık görüntüsü YOK ve BSP canlıda VAR — kütüphane için anlık görüntü "
+                "KURULMAZ (canlının tam dosya listesi library'de ÖLÇÜLMEZ; `fetch_ui_source.py anlik-kur` kütüphanede "
+                "ÖLÇÜLEMEDİ döner, `indir` uygulama iskeleti kurar — ikisini de DENEME). Deploy KOŞULMADI, build yapılmadı. "
+                "Yol: kullanıcı canlı kütüphanenin başkasınca değiştirilmediğini teyit eder (ör. `/UI5/APPIDX` güncelleme "
+                "zamanı / son sürüm etiketi), sonra deploy'a `--anliksiz` (kimlik · kapsam · transport · tier kapıları ve "
+                "deploy sonrası library-preload.js hash doğrulaması ATLANMAZ). `--anliksiz`'i model kendiliğinden "
+                "eklemez. (exit 1)")
+    return (f"\n[FAIL] {K.ANLIK_KLASOR}/ anlık görüntüsü yok ve BSP canlıda VAR — canlıdaki, yerelde olmayan bir "
+            "değişiklik bu deploy'la sessizce ezilebilir. Deploy KOŞULMADI, build yapılmadı. Önce:\n"
+            f"  python \"{Path(__file__).resolve().parent / 'fetch_ui_source.py'}\" anlik-kur \"{app}\"\n"
+            "  (yerel build ↔ canlı tam liste; eşitse anlık görüntüyü yazar, farkı kullanıcıya gösterir). "
+            "Canlıyı bilerek ezmek kullanıcının kararıysa: deploy'a --anliksiz. (exit 1)")
 
 
 def tam_liste(app: Path, ayar: dict, kimlik, ignore_cert: bool, preload_karsilastir_fn):
@@ -688,18 +721,13 @@ def komut_deploy(a) -> int:
         print(f"  canlıda BSP: {vnot}")
         anliksiz = bool(getattr(a, "anliksiz", False))
         if var is False:
-            print("  ilk deploy (canlıda BSP yok) — kayma kontrolü gerekmez; deploy sonrası anlık görüntü kurulur.")
+            print(anliksiz_mesaji(app, ilk_deploy=True))
         elif anliksiz:
-            print("  [UYARI] --anliksiz: canlı ile kıyaslanmadan deploy ediliyor (kullanıcı kabul etti) — canlıda "
-                  "yerelde olmayan bir değişiklik varsa EZİLİR. Deploy sonrası anlık görüntü kurulur.")
+            print(anliksiz_mesaji(app, anliksiz=True))
             asil_logla = logla  # yazma logunda kıyassız deploy AYIRT EDİLİR (denetim izi)
             logla = lambda kod, cikis: asil_logla(f"{kod}+anliksiz", cikis)  # noqa: E731
         elif var:
-            print(f"\n[FAIL] {K.ANLIK_KLASOR}/ anlık görüntüsü yok ve BSP canlıda VAR — canlıdaki, yerelde olmayan bir "
-                  "değişiklik bu deploy'la sessizce ezilebilir. Deploy KOŞULMADI, build yapılmadı. Önce:\n"
-                  f"  python \"{Path(__file__).resolve().parent / 'fetch_ui_source.py'}\" anlik-kur \"{app}\"\n"
-                  "  (yerel build ↔ canlı tam liste; eşitse anlık görüntüyü yazar, farkı kullanıcıya gösterir). "
-                  "Canlıyı bilerek ezmek kullanıcının kararıysa: deploy'a --anliksiz. (exit 1)")
+            print(anliksiz_mesaji(app))
             logla("no_snapshot", 1)
             return 1
         else:

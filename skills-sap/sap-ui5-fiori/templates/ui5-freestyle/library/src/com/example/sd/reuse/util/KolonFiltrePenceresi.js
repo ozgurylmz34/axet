@@ -17,9 +17,9 @@ sap.ui.define([
   "use strict";
 
   // ============================================================================================
-  // Kolon filtresi seçim penceresi (FS FR-023 · KR-029 · AK-6 · AK-7 · Ekran 5; ilk tüketici TS'i §2.7).
+  // Kolon filtresi seçim penceresi .
   // Kolon menüsündeki "Filtre…" öğesinden açılır. Koşul açılır listeden seçilir (listeyi tür belirler: ColumnFilterParser.kosulListesi),
-  // değer yazılır/seçilir; "Arasında" için ikinci değer alanı açılır. Kolon başına TEK koşul (AK-6).
+  // değer yazılır/seçilir; "Arasında" için ikinci değer alanı açılır. Kolon başına TEK koşul .
   // Pencere yalnız koşul düğümünü üretir ({op,tur,deger,deger2} — ColumnFilterParser.kosulDugumu); sorguyu/filtreyi KURMAZ:
   // çağıran `uygula(kosul, dugum)` ile alır ve mevcut toFilter → süzgeç akışına verir (SAP'ye giden sorgu değişmez).
   //
@@ -125,7 +125,7 @@ sap.ui.define([
       if (!oSonuc.ok) {
         if (oSonuc.alan === 2) { hataGoster(oDeger2, hataMetni(oB, oSonuc, s2)); }
         else { hataGoster(oDeger1, hataMetni(oB, oSonuc, s1)); }
-        return;                                 // pencere kapanmaz (KR-029)
+        return;                                 // pencere kapanmaz 
       }
       oDlg.close();
       o.uygula(oSonuc.kosul, oSonuc.dugum);

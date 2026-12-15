@@ -146,8 +146,10 @@ Proje kökünde ara: `**/ui/*/src/**/.library` (`<source_root>` altında; aXet k
 > ÖNCESİ reddedilir; `verify` `library-preload.js`'i karşılaştırır). **Ölçülmeyenler, kodda açıkça ÖLÇÜLEMEDİ basılır, sessiz
 > PASS değildir:** canlının **tam dosya listesi** (`verify --tam`) ve deploy sonrası **`.canli/` anlık görüntüsü** library için
 > kurulmaz (aracın anlık görüntü / tam liste katmanı uygulama düzenine — `webapp/` + `Component-preload.js` — göre yazılıdır).
-> **Sonuç — ilk kütüphane deploy'unda `drift` kapısı `--anliksiz` isteyebilir:** BSP canlıda VARSA ve `.canli/` anlık
-> görüntüsü yoksa deploy "canlıdaki değişiklik ezilebilir" diye DURUR (fail-closed). Kütüphane kaynağı bu projede zaten
+> **Sonuç — HER kütüphane deploy'unda (ilk deploy'dan sonrakiler dahil) `drift` kapısı `--anliksiz` ister:** BSP canlıda VARSA ve
+> `.canli/` anlık görüntüsü yoksa deploy "canlıdaki değişiklik ezilebilir" diye DURUR (fail-closed); kütüphanede anlık görüntü
+> hiç kurulmadığı için bu her deploy'da tekrarlanır. Kütüphanede iletisi `fetch_ui_source.py anlik-kur` / `indir` ÖNERMEZ
+> (`anlik-kur` kütüphanede ÖLÇÜLEMEDİ döner ve `.canli/` yazmaz; `indir` uygulama iskeleti kurar — çıkmaz). Kütüphane kaynağı bu projede zaten
 > sürümlenen ve sahibi belli tek yerdense (§1: projede tek kütüphane) kullanıcı **bilerek** `--anliksiz` verebilir; bu bayrak
 > yalnız kayma kıyasını atlar, kimlik · kapsam · transport · tier kapılarını ve deploy sonrası `library-preload.js`
 > hash doğrulamasını atlamaz ⇒ canlı ≠ dist ise başarı yine beyan edilmez. **Güvenli** olmasının koşulu: deploy'dan önce canlı

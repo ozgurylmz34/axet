@@ -472,7 +472,35 @@ class TestKutuphaneSablonu(unittest.TestCase):
             beklenen = sum(1 for p in (self.LIB / "src").rglob("*") if p.is_file() and p.suffix in {".js", ".xml"})
             if rc != 0 or n != beklenen or not n:
                 hata.append(f"{betik}: rc={rc} kütüphane N={n} beklenen={beklenen} · {out.strip()[-120:]}")
+            # F4: KAPSAM'ın "webapp" sayısı kütüphane dosyalarını İÇERMEZ (ikisi ayrı satır)
+            w = re.search(r"^KAPSAM: (\d+) ", out, re.M)
+            web_beklenen = sum(1 for p in (self.APP / "webapp").rglob("*") if p.is_file() and p.suffix in {".js", ".xml"})
+            if not w or int(w.group(1)) != web_beklenen:
+                hata.append(f"{betik}: webapp KAPSAM={w.group(1) if w else None} beklenen={web_beklenen} (kütüphane dosyaları sayıya karışmamalı)")
         H.kaydet("kütüphane şablonu V1: iki kontrol kütüphane kaynağını tarar + temiz", "OK", "OK" if not hata else str(hata)[:60], not hata)
+        self.assertFalse(hata, hata)
+
+    def test_F4_kok_src_ve_src_ns_verilince_kutuphane_taninir(self):
+        """F4: kök olarak `<lib>/src` ya da `<lib>/src/<ns-yolu>` verilince kütüphane yine taranır; `.library`'siz `src/` kütüphane DEĞİL
+        ve ÖLÇÜM YOK iletisi kütüphane kök dizini ipucunu verir."""
+        beklenen = sum(1 for p in (self.LIB / "src").rglob("*") if p.is_file() and p.suffix in {".js", ".xml"})
+        hata = []
+        for ad, kok in (("lib", self.LIB), ("lib/src", self.LIB / "src"), ("lib/src/<ns>", self.LIB / "src" / LIB_YOL)):
+            for betik in ("check_ui5_freestyle_traps.py", "check_filter_search_pattern.py"):
+                rc, out = H.kos(betik, kok)
+                m = re.search(r"KAPSAM \(kütüphane\):[^\n]*?: (\d+) dosya tarandı", out)
+                if rc != 0 or not m or int(m.group(1)) != beklenen:
+                    hata.append(f"{betik} kök={ad}: rc={rc} N={m.group(1) if m else None} beklenen={beklenen}")
+        kok2 = Path(tempfile.mkdtemp(prefix="ui5kut_f4_"))
+        try:
+            (kok2 / "src" / "x").mkdir(parents=True)
+            (kok2 / "src" / "x" / "a.js").write_text("var a = 1;\n", encoding="utf-8")   # `.library` YOK
+            rc, out = H.kos("check_ui5_freestyle_traps.py", kok2)
+        finally:
+            shutil.rmtree(kok2, ignore_errors=True)
+        if rc != 2 or "kütüphane kök dizinini" not in out:
+            hata.append(f".library'siz src: rc={rc} ipucu={'kütüphane kök dizinini' in out}")
+        H.kaydet("kütüphane şablonu F4: kök src / src/<ns> tanınır; .library'siz src ÖLÇÜM YOK + ipucu", "OK", "OK" if not hata else str(hata)[:60], not hata)
         self.assertFalse(hata, hata)
 
     def test_V1_negatif_kutuphane_kaynaginda_ihlal_yakalanir(self):

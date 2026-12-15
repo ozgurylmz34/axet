@@ -9,10 +9,10 @@ sap.ui.define([
   "use strict";
 
   // ============================================================================================
-  // ExcelAktar — ortak Excel dışa aktarma (kütüphane TS'i §5.9, K-T08/K-T17). Taban: ilk tüketicinin `BaseController._exportExcel / _doExport / _kindToEdm`
+  // ExcelAktar — ortak Excel dışa aktarma . Taban: ilk tüketicinin `BaseController._exportExcel / _doExport / _kindToEdm`
   // gövdeleri BİREBİR; ekler: `Spreadsheet.build()` zincirinde `.catch` (Log.error; MessageBox.error(exp.fail) YALNIZ UI5'in pencere açmadığı redde —
-  // `UI5_PENCERESIZ_RED`; işleme hatasında pencere tektir, UI5'inki; iptalde hata nesnesi boş → ne log ne mesaj — TS §5.9.2 satır 13),
-  // "Uygulanan Filtre" sayfası (§5.9.6) ve kapsam diyaloğu `contentWidth`.
+  // `UI5_PENCERESIZ_RED`; işleme hatasında pencere tektir, UI5'inki; iptalde hata nesnesi boş → ne log ne mesaj),
+  // "Uygulanan Filtre" sayfası ve kapsam diyaloğu `contentWidth`.
   //
   //   ExcelAktar.aktar({ table, perso, toplam?, dosyaAdi, secimFiltreleri?, veri? })
   //     table    sap.ui.table.Table  — `rows` binding'i yoksa SESSİZ dönüş; veri kümesi BOŞSA da SESSİZ dönüş (kapsam diyaloğu/toast/dosya YOK; aşağıdaki sıfır satır notu)

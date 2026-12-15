@@ -13,15 +13,15 @@ sap.ui.define([
   "use strict";
 
   // ============================================================================================
-  // ToplamYoneticisi — toplam / ara toplam mod makinesi (FS FR-018…FR-021, KR-018…KR-024; ilk tüketici TS'i B4.5 §2.1–§2.6).
+  // ToplamYoneticisi — toplam / ara toplam mod makinesi .
   //
   //   ODATA      sayfalı OData binding (bugünkü davranış)
   //   YUKLENIYOR tüm satırlar arka planda yükleniyor (tablo busy)
   //   JSON       tüm satırlar istemcide; detay + ara toplam + genel toplam satırları aynı gridde (satır arası)
   //   PANEL      N > Config.TOPLAM_TAVAN: liste sayfalı kalır, satır arası toplam YOK; toplamlar Toplamlar panelinde (sunucu toplamı,
-  //              ToplamPaneli: ikinci OData modeli `tot`, FS FR-021 / KR-022; TS B4.5 §2.8)
+  //              ToplamPaneli: ikinci OData modeli `tot`)
   //
-  // Karar tablosu (§2.1):  (genel toplam ∨ ara toplam seçili) ∧ N ≤ tavan → tam yükleme → JSON
+  // Karar tablosu:  (genel toplam ∨ ara toplam seçili) ∧ N ≤ tavan → tam yükleme → JSON
   //                        (genel toplam ∨ ara toplam seçili) ∧ N > tavan → PANEL · aksi halde ODATA (tam yükleme YOK)
   //
   // Tablonun `rows` bağlaması BU sınıfça yönetilir: ODATA/PANEL'de sahip bileşenin OData modeline, JSON'da tablo düzeyindeki
@@ -58,12 +58,12 @@ sap.ui.define([
       this._o = opts;
       this._t = opts.table;
       this._meta = opts.columns;
-      // Metin kaynağı = kütüphane bundle'ı (TS §5, K-T07): `opts.bundle` verilirse yok sayılır + uyarı (geçiş kolaylığı).
+      // Metin kaynağı = kütüphane bundle'ı : `opts.bundle` verilirse yok sayılır + uyarı (geçiş kolaylığı).
       if (opts.bundle) {
         Log.warning("`bundle` seçeneği kütüphanede yok sayılır (metinler kütüphane bundle'ından gelir); tüketici satırını silin.", undefined, LOG_BILESEN);
       }
       this._bundle = Lib.getResourceBundleFor("com.example.sd.reuse");
-      this._dz = 0;                    // düzey özeti (§5.5.1): 0 = Detayları göster · 1 = yalnız 1. düzey toplamlar · 2 = yalnız 2. düzey toplamlar
+      this._dz = 0;                    // düzey özeti: 0 = Detayları göster · 1 = yalnız 1. düzey toplamlar · 2 = yalnız 2. düzey toplamlar
       this._gosterim = null;           // son hesaplanan gösterim dizisi (düzey özetinde süzülmüş) — Excel kopyası için
       this._gosterimLvl = [];          // o hesapta kullanılan ara toplam kolonları (key)
 
@@ -75,7 +75,7 @@ sap.ui.define([
       }, this);
 
       this._mod = "ODATA";
-      this._gt = true;                 // AK-1: genel toplam varsayılan AÇIK
+      this._gt = true;                 // Genel toplam varsayılan AÇIK
       this._lvl = [];                  // ara toplam kolonları (key), en çok SEVIYE_MAX
       this._N = null;                  // OData binding'in son bilinen satır sayısı (Inline count)
       this._ham = null;                // yüklenen ham satırlar (JSON modu)
@@ -206,7 +206,7 @@ sap.ui.define([
     // ── dışa açık durum ─────────────────────────────────────────────────────────────────────
     jsonModu: function () { return this._mod === "JSON"; },
 
-    // KR-024: o anda ekranda en az bir toplam görünür mü (genel toplam satırı ∨ ara toplam satırı ∨ Toplamlar paneli).
+    // O anda ekranda en az bir toplam görünür mü (genel toplam satırı ∨ ara toplam satırı ∨ Toplamlar paneli).
     toplamGorunur: function () {
       if (this._mod === "PANEL" && this._ps.goster) { return true; }
       if (this._kaynakAsiri) { return false; }   // H10 tavan dalı: Σ/GT satırı yok, liste ham detay
@@ -214,7 +214,7 @@ sap.ui.define([
     },
 
     // Excel girdisi: JSON modunda süzülmüş + sıralı HAM detay dizisi; başka modda null (OData binding kullanılır).
-    // Düzey özeti açıkken (`duzey() >= 1`, §5.5.1) EKRANDA GÖRÜNEN toplam satırlarının KOPYASI (detay yok; ekrandaki veri modeli değişmez).
+    // Düzey özeti açıkken (`duzey() >= 1`) EKRANDA GÖRÜNEN toplam satırlarının KOPYASI (detay yok; ekrandaki veri modeli değişmez).
     // Edm.Time ham değeri JSON modunda {ms} nesnesi olabilir; OData modundaki dosyayla aynı hücreyi vermek için ISO süreye çevrilir.
     excelVeri: function () {
       if (this._mod !== "JSON" || !this._detay) { return null; }
@@ -236,7 +236,7 @@ sap.ui.define([
       });
     },
 
-    // Düzey özeti Excel kopyası (§5.5.1, F5): süzülmüş gösterim satırlarının KOPYASI; ekranda `rowsGuncellendi`'nin DOM'a yazdığı etiketlerin
+    // Düzey özeti Excel kopyası (F5): süzülmüş gösterim satırlarının KOPYASI; ekranda `rowsGuncellendi`'nin DOM'a yazdığı etiketlerin
     // veri karşılığı kopyaya yazılır. 1) GT satırı (her biri): etiket kolonu = ilk görünür ∧ toplanmayan ∧ birimsiz ∧ string kolon ← `tot.grandLabel`.
     // 2) SUB satırı: kırılım anahtarı yalnız grubun `_ilk` satırındadır → grubun diğer satırlarına aynı `_lvl` grubunun `_ilk` satırındaki kırılım
     // kolonları (1. seviyede 1. kırılım; 2. seviyede 1. + 2. kırılım) yazılır; string kolonda değer zaten "Σ <değer>", tipli kolonda ham değer kalır.
@@ -270,13 +270,13 @@ sap.ui.define([
       });
     },
 
-    // Varyant (§5): { gt, lvl:[key…], dz }; lvl içindeki GİZLİ kolon düşürülür; `dz` (düzey özeti, §4.2) seviye sayısını aşmaz.
+    // Varyant: { gt, lvl:[key…], dz }; lvl içindeki GİZLİ kolon düşürülür; `dz` (düzey özeti) seviye sayısını aşmaz.
     durum: function () {
       var aL = this._lvl.filter(this._uygunMu, this);
       return { gt: this._gt, lvl: aL, dz: this._dz <= aL.length ? this._dz : 0 };
     },
 
-    // Düzey özeti — ETKİN değer (§5.5.1): yalnız JSON modunda uygulanır; ODATA/YUKLENIYOR/PANEL'de 0 (hatırlanan seçim `_dz` bellekte durur).
+    // Düzey özeti — ETKİN değer: yalnız JSON modunda uygulanır; ODATA/YUKLENIYOR/PANEL'de 0 (hatırlanan seçim `_dz` bellekte durur).
     // H10 tavan dalı (`_kaynakAsiri`): Σ/GT satırı yok ⇒ 0 (Excel ham detayı verir).
     duzey: function () { return (this._mod === "JSON" && !this._kaynakAsiri) ? this._dz : 0; },
 
@@ -290,8 +290,8 @@ sap.ui.define([
       this._degistiBildir();
     },
 
-    // Varyant uygula; eski/Standart varyantta (oTot yok) varsayılana SIFIRLANIR (AS-13: gt=true, lvl=[], dz=0).
-    // `dz` yoksa / tamsayı değilse / NORMALİZE edilmiş `lvl` sayısından büyükse 0 (§5.5.1; eski varyantlar bozulmaz).
+    // Varyant uygula; eski/Standart varyantta (oTot yok) varsayılana SIFIRLANIR (gt=true, lvl=[], dz=0).
+    // `dz` yoksa / tamsayı değilse / NORMALİZE edilmiş `lvl` sayısından büyükse 0 (eski varyantlar bozulmaz).
     durumUygula: function (oTot) {
       this._gt = (oTot && typeof oTot.gt === "boolean") ? oTot.gt : true;
       var aL = (oTot && Array.isArray(oTot.lvl)) ? oTot.lvl : [];
@@ -302,7 +302,7 @@ sap.ui.define([
     },
 
     kolonGorunurlukDegisti: function () {
-      var aYeni = this._normalizeSeviyeler(this._lvl);       // gizlenen kolonun seviyesi kalkar (KR-020)
+      var aYeni = this._normalizeSeviyeler(this._lvl);       // gizlenen kolonun seviyesi kalkar 
       if (aYeni.length !== this._lvl.length) {
         this._lvl = aYeni;
         this._menuDegisti();
@@ -437,7 +437,7 @@ sap.ui.define([
       this._degerlendir();
     },
 
-    // §2.1 karar tablosu
+    // Karar tablosu
     _degerlendir: function () {
       if (this._kaynakKipi) { return; }                    // H10: mod makinesi yok (menü yolu `_menuDegisti` kaynak dalına gider)
       var bIste = this._gt || this._lvl.length > 0;
@@ -479,7 +479,7 @@ sap.ui.define([
       if (!this._gt && !aLvl.length) { this._panelKapat(); return; }
       var aKol = this._kolonlar();
       var aOlcu = aKol.filter(function (x) { return x.meta.sum && !x.meta.istemci && x.col.getVisible(); }).map(function (x) { return x.meta.key; });
-      var aYon = aLvl.map(function (k) { return that._kullaniciYonu(k); });     // K1/K2 grup sırası listedeki kullanıcı yönünü izler (KR-020/KR-022)
+      var aYon = aLvl.map(function (k) { return that._kullaniciYonu(k); });     // K1/K2 grup sırası listedeki kullanıcı yönünü izler 
       var sImza = JSON.stringify([this._o.perso.kolonImzasi(), this._gt, aLvl, aYon, aOlcu]);
       if (this._panelImza === sImza) { return; }
       this._panelImza = sImza;
@@ -545,7 +545,7 @@ sap.ui.define([
           that._modAyarla("PANEL");
           return;
         }
-        if (e && e.kod === "SAYI" && !bTekrar) { that._yukle(true); return; }      // §2.3-d: bir kez yeniden dene
+        if (e && e.kod === "SAYI" && !bTekrar) { that._yukle(true); return; }      // bir kez yeniden dene
         var oH = e && e.hata;       // HATA: ODataModel hata nesnesi (statusCode / responseText)
         Log.error("Tüm satır yüklemesi başarısız", JSON.stringify(e && e.kod ? {
           kod: e.kod, neden: e.neden, beklenen: e.beklenen, alinan: e.alinan, mesaj: oH && oH.message,
@@ -626,7 +626,7 @@ sap.ui.define([
       // H10 tavan dalı (`_kaynakAsiri`): yalnız süzülmüş + sıralı detay (Σ/GT yok); menü seçimleri (`_gt/_lvl/_dz`) hatırlanır, tavan altına inince yeniden etkin.
       var bAsiri = this._kaynakAsiri === true;
       var oR = Toplam.hesapla(aS, { meta: this._meta, seviyeler: bAsiri ? [] : this._lvl, genel: bAsiri ? false : this._gt, sigma: this._sigmaMetni.bind(this), birimsizAtla: this._o.birimsizAtla === true });
-      // Düzey özeti (§5.5.1): satır nesneleri AYNI kalır (kopya yok) ⇒ Σ etiketi + satır vurgusu değişmeden çalışır. `_detay` ve başlık sayısı değişmez.
+      // Düzey özeti: satır nesneleri AYNI kalır (kopya yok) ⇒ Σ etiketi + satır vurgusu değişmeden çalışır. `_detay` ve başlık sayısı değişmez.
       var aGosterim = oR.satirlar;
       if (this._dz > 0 && !bAsiri) {                         // tavan dalında düzey filtresi UYGULANMAZ: yalnız toplam satırlarını bırakır ⇒ detay satırlarının hepsi elenirdi
         var iDz = this._dz;
@@ -639,7 +639,7 @@ sap.ui.define([
       this._json.setData({ satirlar: aGosterim });
       this._gtK = oR.gtSayisi;
       this._gtSabitle();
-      this._o.baslikYaz(oR.detay);                           // KR-021: başlık yalnız detay satırlarını sayar
+      this._o.baslikYaz(oR.detay);                           // Başlık yalnız detay satırlarını sayar
     },
 
     // Genel toplam satırlarını (k) tablonun altına SABİTLER — yalnız k görünür satır sayısından KÜÇÜKSE. UI5 `setFixedBottomRowCount`,
@@ -670,7 +670,7 @@ sap.ui.define([
         this._hesapla();
         if (this._kaynakKipi) { this._degistiBildir(); }        // H10: sıralama gösterilen satır dizilimini değiştirir
       } else if (this._mod === "PANEL" && this._lvl.length) {
-        oEvt.preventDefault();                               // KR-020: ara toplam kolonları önce, kullanıcı sıralaması grup içinde
+        oEvt.preventDefault();                               // Ara toplam kolonları önce, kullanıcı sıralaması grup içinde
         this._sortGostergeleri();
         this._levelSort = null;
         this._odataSirala();
@@ -718,7 +718,7 @@ sap.ui.define([
       return a;
     },
 
-    // Ara toplam kolonunun grup sırası: kullanıcı o kolonun başlığından azalan istediyse gruplar azalan, aksi halde artan (FS KR-020 yönü
+    // Ara toplam kolonunun grup sırası: kullanıcı o kolonun başlığından azalan istediyse gruplar azalan, aksi halde artan (yönü
     // belirtmez; gösterge ile veri aynı yönü söylesin diye kullanıcı yönü seviye sıralamasına taşınır).
     _kullaniciYonu: function (sKey) {
       var sPath = this._byKey[sKey].path;
@@ -726,7 +726,7 @@ sap.ui.define([
       return !!(s && s.desc);
     },
 
-    // PANEL: sayfalı liste de önce ara toplam kolonlarına göre sıralanır (FS KR-020; sunucuya $orderby).
+    // PANEL: sayfalı liste de önce ara toplam kolonlarına göre sıralanır (sunucuya $orderby).
     _odataSirala: function () {
       var oB = this._t.getBinding("rows");
       if (!oB || this._mod === "JSON" || typeof oB.sort !== "function") { return; }
@@ -758,7 +758,7 @@ sap.ui.define([
         .map(function (x) { return x.meta.text; });
     },
 
-    // KR-020: görünür ∧ sortProperty var ∧ ölçü değil
+    // Görünür ∧ sortProperty var ∧ ölçü değil
     _uygunMu: function (sKey) {
       var m = this._byKey[sKey];
       if (!m || m.sum || m.araToplamYok) { return false; }     // H10: araToplamYok → ara toplam kırılım kolonu olamaz
@@ -776,7 +776,7 @@ sap.ui.define([
 
     _menuDegisti: function () {
       this._hataImza = null;
-      if (this._dz > this._lvl.length) { this._dz = 0; }       // seviye düştü (kaldırıldı / kolon gizlendi): düzey özeti geçersiz → Detayları göster (§5.5.1)
+      if (this._dz > this._lvl.length) { this._dz = 0; }       // seviye düştü (kaldırıldı / kolon gizlendi): düzey özeti geçersiz → Detayları göster
       if (this._kaynakKipi) {                                  // H10: mod makinesi / `_odataSirala` yok; menü değişimi gösterilen kümeyi değiştirir
         this._hesapla();
         this._modelYayinla();
@@ -824,7 +824,7 @@ sap.ui.define([
       });
     },
 
-    // Toplamlar paneli başlığı (FS Ekran 4): ara toplam kolonu seçiliyse "Toplamlar — Ara toplam kolonu: <ad>" (2 seviyede "<ad1> > <ad2>"), değilse "Toplamlar".
+    // Toplamlar paneli başlığı : ara toplam kolonu seçiliyse "Toplamlar — Ara toplam kolonu: <ad>" (2 seviyede "<ad1> > <ad2>"), değilse "Toplamlar".
     _panelBasligi: function () {
       var that = this;
       var aAd = this._lvl.filter(this._uygunMu, this).map(function (k) { return that._byKey[k].text; });

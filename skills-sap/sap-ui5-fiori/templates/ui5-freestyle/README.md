@@ -87,7 +87,7 @@ olduğunu ölçmesi. Bunlar ekranın çalıştığını göstermez. Şablondan �
 | Kayıt sayısı başlığı (`dataReceived`) · tarih sınırı (`utcGun`) · kısmi kaydetme sonrası yeniden okuma · varsayılan varyant sırası · grid hata süzgeci · sıralı kolon yüklemi · validator metni | mantık sahte modüllerle ölçüldü, **tarayıcıda ÖLÇÜLMEDİ** | §5 |
 | Kolon tarih/sayı filtresinin kabul ettiği metinler | `util/Tarih` + `util/Sayi` + kolon filtresi tarayıcıda (CDN 1.71.85 · 1.120.52; `tr` ve `en`; gerçek grid) ölçüldü. Gerçek backend'e giden `$filter` ÖLÇÜLMEDİ (literal `ODataUtils.formatValue` ile ölçüldü) | §0 adım 2 |
 | Kolon filtresi penceresi (`util/KolonFiltrePenceresi` + `util/ColumnFilterParser` + menü öğesi) | tarayıcıda ölçüldü (CDN 1.71.85 · 1.120.52; `tr`; gerçek grid + menü kutusu; binding `JSONModel`): öğe dört kolon türünde görünür, pencere koşul listesi/ikinci değer/hata/dolu açılış/kaldır, kutuda koşul yazımı reddi + önceki filtre korunur, iki sürümde AYNI. **OData `$filter` metni ve gerçek backend ÖLÇÜLMEDİ**; 1.72–1.119 ve `AnalyticalTable` menüsü ÖLÇÜLMEDİ | §0 adım 2 · §4 `_addFilterMenuItem` |
-| Sayı hücresinin (`sap/ui/model/odata/type/Decimal`) gösterimi | **tarayıcıda** ölçüldü (2026-12-05; CDN 1.71.85 · 1.84.62 · 1.96.51 · 1.108.57 · 1.114.10 · 1.120.52, `tr`; tip programatik `sap.m.Text` bağlamasında): **kısıtsız** Decimal 1.71.81 ve 1.84.59'da kesri ATAR (`"12.50"` → `12`, `"0.005"` → `0`), 1.96.49+'da atmaz ama sondaki sıfırı düşürür (`12,5`). `constraints: { scale: 'variable' }` 1.71/1.84'ü 1.96+ ile aynı yapar, 1.96+ çıktısını değiştirmez ⇒ `app-bagimsiz/` sayı hücresi bu kısıtı taşır (fixture V11). Para birimli tutar: `app/` List.view'daki `Currency` tipi (para biriminin hanesi; 6 sürümde `"12.50"` EUR/TRY → `12,50`, JPY `"1250"` → `1.250`). **Sınır:** 1.71/1.84'te para biriminden FAZLA haneli tutar (`"1234.567"` EUR) `1.234,56`'ya kesilir (1.96+ `1.234,567`). XMLView içinde `core:require`'lı hücre 1.120 öncesinde ÖLÇÜLEMEDİ (ölçüm düzeneği tüm tipli hücreleri boş verdi — düzenek sınırı mı davranış mı ayrılamadı) | §0 adım 2 |
+| Sayı hücresinin (`sap/ui/model/odata/type/Decimal`) gösterimi | **tarayıcıda** ölçüldü (2026-12-05; CDN 1.71.85 · 1.84.62 · 1.96.51 · 1.108.57 · 1.114.10 · 1.120.52, `tr`; tip programatik `sap.m.Text` bağlamasında): **kısıtsız** Decimal 1.71.81 ve 1.84.59'da kesri ATAR (`"12.50"` → `12`, `"0.005"` → `0`), 1.96.49+'da atmaz ama sondaki sıfırı düşürür (`12,5`). `constraints: { scale: 'variable' }` 1.71/1.84'ü 1.96+ ile aynı yapar, 1.96+ çıktısını değiştirmez ⇒ `app-bagimsiz/` sayı hücresi bu kısıtı taşır (ölçüm bu metinde). Para birimli tutar: `app/` List.view'daki `Currency` tipi (para biriminin hanesi; 6 sürümde `"12.50"` EUR/TRY → `12,50`, JPY `"1250"` → `1.250`). **Sınır:** 1.71/1.84'te para biriminden FAZLA haneli tutar (`"1234.567"` EUR) `1.234,56`'ya kesilir (1.96+ `1.234,567`). XMLView içinde `core:require`'lı hücre 1.120 öncesinde ÖLÇÜLEMEDİ (ölçüm düzeneği tüm tipli hücreleri boş verdi — düzenek sınırı mı davranış mı ayrılamadı) | §0 adım 2 |
 | Excel dışa aktarımının 1.71'de ve 1.120'de dosya üretmesi | yalnız kaynak okundu, **çalışma zamanında ÖLÇÜLMEDİ** | §0 adım 2 |
 | Sürüm yüzeyi testinin kapsamı | test bir **ad listesidir**: yalnız bir sürümde VAR OLMAYAN API adlarını yakalar; iki sürümde de var olan bir API'nin farklı girdi kabul etmesini / farklı varsayılanını göremez (`Spreadsheet` `dataSource: <binding>` bu yüzden ayrı kuralla denetlenir). Bilinen vakalara ayrı kural var (`getSortOrder() "None"`, `_addFilterMenuItem`, Spreadsheet `dataSource`, kolon kutusu = düz arama). Yeni bir ortak API kullanırken iki sürümdeki **gövdesini** oku | §4 |
 
@@ -227,7 +227,7 @@ python $S/deploy_ui.py prepare <app> --no-build
 
 ## 7. Ortak ekran kütüphanesi (`library/`) — UI5 reuse library
 
-`library/` projenin **ortak ekran kütüphanesinin tam, çalışan, jenerik gövdesidir** (B120, 2026-11-30): çalışan bir
+`library/` projenin **ortak ekran kütüphanesinin tam, çalışan, jenerik gövdesidir** (2026-11-30): çalışan bir
 kurulumun 1.3.0 sürümünden alınıp arındırıldı, sürümü `1.0.0`'a çekildi; seçim varyantı ve varyant kodunun
 `VaryantServisi` + `VaryantPenceresi`'ne ayrılması aynı kurulumun 1.4.0'ından aynı yolla eklendi (2026-12-10 —
 şablon sürümü `1.1.0`'a çıktı, şablon `app/` manifest'i kütüphaneyi `"minVersion": "1.1.0"` ile bağlar; yorumları çıkarılmış kod kaynağıyla satır satır aynı). Kütüphane kendi ui-root'unda tek başına
@@ -242,11 +242,11 @@ durur (`<paket>/<ui-root>/<lib-dizini>/`), `webapp/` taşımaz; kaynak `src/<ns-
 | `ToplamYoneticisi` · `Toplam` · `TumSatir` · `PanelVeri` · `ToplamMenusu` · `ToplamPaneli` | toplam / ara toplam (yöntem A satır arası + B panel); kipler OData / yükleniyor / JSON / panel · `fragment/ToplamPopover` · `fragment/ToplamPaneli` |
 | `ExcelAktar` | kapsam sorusu · filtreye uyan tüm satırlar · toplam görünürken düzey özeti · "Uygulanan Filtre" sayfası |
 | `Config` | `VARYANT_SERVISI` · `TOPLAM_TAVAN` · `PANEL_GRUP_MAX` · `SEVIYE_MAX` (proje başına bir kez ayarlanır) · `BUGUN_TEST` (URL'den, yalnız test) |
-| `Surum` | `SURUM` — her yayında artırılır (`.library` + `library.js` + `package.json` ile aynı; fixture K2) |
+| `Surum` | `SURUM` — her yayında artırılır (`.library` + `library.js` + `package.json` ile aynı; şablon testi K2) |
 
 Metinler `messagebundle(_tr).properties` (136 anahtar; seçim varyantının 23 `sv.*` anahtarı dahil — 2026-12-10'a kadar
 113); tüketici bunları manifest `ortak` modeliyle okur. Yorumlardaki
-`K-…` / `H…` / `F…` / `TS §…` etiketleri kaynak kurulumun karar ve tasarım kayıtlarıdır — yeni projede karşılığı yoktur,
+`H…` / `F…` etiketleri kaynak kurulumun karar ve tasarım kayıtlarıdır — yeni projede karşılığı yoktur,
 gerekçe metni yanlarında yazılıdır. Yorumlardaki ve `messagebundle*.properties` başlığındaki `1.3.0` / `1.4.0` sürüm
 notları kaynak kurulumun tarihçesidir.
 
@@ -263,7 +263,7 @@ Build + deploy (ölçülmüş üç fark, 2026-11-27, @ui5/cli 4.0.61 · @sap/ux-
    `<lib>/src/<ns-yolu>/**`'yi kullanır (komut: `fetch_ui_source.py … --karsilastir "<lib>/src/<ns-yolu>" --damgala`).
 
 Deploy yine **yalnız** `python <TEMPLATE>/skills-sap/sap-ui5-fiori/scripts/deploy_ui.py --app <lib-dizini> --ui-root <ui-root>` ile (references/deploy-and-local-run.md §3).
-Şablonun kendisi `ui5 build` ile derlendi (fixture E1, `UI5_CLI` verildiğinde); gerçek BSP'ye yayın ve launchpad'de
+Şablonun kendisi `ui5 build` ile derlendi (şablon testi E1 — bu depoda koşmaz); gerçek BSP'ye yayın ve launchpad'de
 yükleme kaynak kurulumda ölçüldü (S/4HANA, UI5 1.120.23) — **bu şablondan kurulan yeni bir kütüphanede ilk yayın canlı
 turla yeniden doğrulanır** (reçete §2). Testler: `tests/test_deploy_ui.py` (araç zinciri) ·
 `tests/test_ui5_kutuphane_sablonu.py` (şablon tutarlılığı).

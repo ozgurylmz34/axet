@@ -6,10 +6,10 @@ sap.ui.define([
   "use strict";
 
   // ============================================================================================
-  // Tüm-satır yükleyici (ilk tüketici TS'i B4.5 §2.3). kardeş uygulama ODataLoader.readAll deseninden türetilmiştir:
+  // Tüm-satır yükleyici . kardeş uygulama ODataLoader.readAll deseninden türetilmiştir:
   //   ilk sayfa $inlinecount=allpages ile → toplam bilinir → kalan sayfalar PARALEL işçilerle $skip → sayı doğrulama →
   //   eksik varsa SIRALI yedek; sayı tavanı aşarsa yükleme BAŞLAMADAN reddedilir.
-  // Taban ilk tüketici TS'i B4.5 §2.3; farklar: $select YOK (sanal kolonlar da dönsün) · ayrı GEÇİCİ model (ana modelin varlık önbelleği şişmesin) ·
+  // Farklar: $select YOK (sanal kolonlar da dönsün) · ayrı GEÇİCİ model (ana modelin varlık önbelleği şişmesin) ·
   //   $orderby anahtar (sayfa kayması/tekrar olmasın) · iptal (loadToken) · ilerleme geri çağrısı.
   //
   // ⛔ FE-48: geçici model ana modelin istemci parametrelerini (sap-client) AÇIKÇA devralır — manifest dışı model bunu
@@ -145,7 +145,7 @@ sap.ui.define([
         return aAcc;
       });
     }).then(function (aSatir) {
-      // sayı doğrulaması (TS §2.3-d): eksik / fazla satırla toplam GÖSTERİLMEZ (çağıran bir kez yeniden dener)
+      // sayı doğrulaması : eksik / fazla satırla toplam GÖSTERİLMEZ (çağıran bir kez yeniden dener)
       if (aSatir.length !== iBeklenenToplam) {
         return Promise.reject({ kod: "SAYI", neden: "sayi-uyusmuyor", beklenen: iBeklenenToplam, alinan: aSatir.length });
       }

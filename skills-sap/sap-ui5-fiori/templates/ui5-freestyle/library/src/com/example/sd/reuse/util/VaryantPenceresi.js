@@ -23,7 +23,7 @@ sap.ui.define([
   "use strict";
 
   // ============================================================================================
-  // VaryantPenceresi — varyant listesi + düğmeler + ad penceresi (kütüphane TS'i §21.3 S2).
+  // VaryantPenceresi — varyant listesi + düğmeler + ad penceresi .
   // TablePersonalizer'dan ÇIKARILDI (1.4.0, refaktör — davranış 1.3.0 ile aynı). YÜK-BAĞIMSIZDIR: varyantın içeriğini (düzen / seçim)
   // bilmez; tüketici iki işlev verir. Servis çağrıları VaryantServisi'ndedir.
   //
@@ -86,7 +86,7 @@ sap.ui.define([
         // Varsayılan varyant = bu tarayıcıda işaretlenen; listede (görünür kümede) yoksa yok sayılır.
         var sDef = oSvc.varsayilanOku();
         var oDef = sDef ? map[sDef] : null;
-        // Kapı (isteğe bağlı): okuma sürerken kullanıcı ekrana yazdıysa ★ onun girdisini EZMEZ (TS §21.8-3).
+        // Kapı (isteğe bağlı): okuma sürerken kullanıcı ekrana yazdıysa ★ onun girdisini EZMEZ .
         if (oDef && (!that._varsayilanKapi || that._varsayilanKapi())) {
           that._aktifAyarla(oDef.uuid);             // seçim listesi bunu gösterir (_seciliAnahtar); uygula() ile aynı sıra (önce etkin, sonra uygula)
           if (that._configUygula(oDef) === false) { that._aktifAyarla(null); }   // uygulanamadı (bozuk Config): Standart kalır

@@ -23,9 +23,9 @@ sap.ui.define([
 
   // ============================================================================================
   // TablePersonalizer — sap.ui.table.Table (grid / ALV-tarzı) kişiselleştirme (references/list-grid-alv.md §2 + §3, liste ekranı ALV paritesi (SAP çekirdeği))
-  // Çekirdek şablondan göç (kütüphane TS §5.1): kolon filtresi ColumnFilterParser (KR-025…KR-029). Metinler kütüphane bundle'ından gelir.
+  // Çekirdek şablondan göç : kolon filtresi ColumnFilterParser . Metinler kütüphane bundle'ından gelir.
   //  - Sort/Filter: GRID'in NATIVE kolon menüsünden (sortProperty/filterProperty) → custom kolon menüsü YOK.
-  //    Kolon menüsüne yalnız "Filtre…" öğesi eklenir (kolon filtresi seçim penceresi, FR-023): bkz. _onMenuAc.
+  //    Kolon menüsüne yalnız "Filtre…" öğesi eklenir (kolon filtresi seçim penceresi): bkz. _onMenuAc.
   //  - "Kolonlar" göster/gizle penceresi (arama + tümünü seç/kaldır + kaydırma) + varyant bölümü (1.4.0: util/VaryantServisi + util/VaryantPenceresi'ne çıkarıldı;
   //    TablePersonalizer yalnız düzen (cols/tot) yükünü sağlar: configUret / configUygula).
   //  - DB varyant: Config = TAM layout { cols: [ {key, visible, width, index} ] }.
@@ -69,7 +69,7 @@ sap.ui.define([
   var EXCEL_TURLERI = ["string", "numeric", "date", "time", "boolean"];
 
   // Kolon filtresi KUTUSU doğrulama hatası (ColumnFilterParser.kutuDugumu neden) → [önceki filtre yokken, önceki filtre korunurken] i18n anahtarı.
-  // Kept varyantı {1} (önceki filtre) taşır; "zaman" saat kolonunda geçersiz saat; "kosulYazimi" kutuya koşul yazımıdır (AK-7: koşullar yalnız Filtre… penceresinden).
+  // Kept varyantı {1} (önceki filtre) taşır; "zaman" saat kolonunda geçersiz saat; "kosulYazimi" kutuya koşul yazımıdır (koşullar yalnız Filtre… penceresinden).
   var HATA_MESAJ = {
     "sayi":   ["flt.numberInvalid", "flt.numberInvalidKept"],
     "tamsayi": ["kfp.intOnly", "kfp.intOnlyKept"],
@@ -84,7 +84,7 @@ sap.ui.define([
       this._t = opts.table;                      // sap.ui.table.Table
       this._key = opts.persoKey;
       this._cols = opts.columns;                 // [{key,path,colId,text,type}]
-      // Metin kaynağı = kütüphane bundle'ı (TS §5, K-T07): kalkan `bundle` / `itemsPath` seçenekleri verilirse yok sayılır + uyarı.
+      // Metin kaynağı = kütüphane bundle'ı : kalkan `bundle` / `itemsPath` seçenekleri verilirse yok sayılır + uyarı.
       if (opts.bundle || opts.itemsPath) {
         Log.warning("`bundle` / `itemsPath` seçenekleri kütüphanede yok sayılır (metinler kütüphane bundle'ından gelir; itemsPath okunmuyordu); tüketici satırlarını silin.",
           "persoKey=" + opts.persoKey, LOG_BILESEN);
@@ -94,7 +94,7 @@ sap.ui.define([
       this._kolonFiltreKanca = (typeof opts.onColumnFilterChange === "function") ? opts.onColumnFilterChange : null;
 
       // Varyant servisi + penceresi (1.4.0: VaryantServisi / VaryantPenceresi'ne çıkarıldı; davranış 1.3.0 ile aynı).
-      // Servis parametresi: kütüphane varsayılanı (Config.VARYANT_SERVISI) + `opts.variantService` alan alan ezmesi (TS §5.1.5).
+      // Servis parametresi: kütüphane varsayılanı (Config.VARYANT_SERVISI) + `opts.variantService` alan alan ezmesi .
       var that = this;
       this._varServis = new VaryantServisi({
         sahip: this._t, reportId: this._key, servis: opts.variantService,
@@ -153,14 +153,14 @@ sap.ui.define([
       this._varPen.baslat();
     },
 
-    // ── kolon menüsüne "Filtre…" öğesi (FR-023) ──
+    // ── kolon menüsüne "Filtre…" öğesi  ──
     // Menü UI5'in yerleşik sap.ui.table.ColumnMenu'sudur (LegacyColumnMenuAdapter kurar; AnalyticalTable'da AnalyticalColumnMenu — ortak
     // _addFilterMenuItem). Öğe, kutunun (MenuTextFieldItem "Filtre") HEMEN ALTINA eklenir: menünün `_addFilterMenuItem` metodu bu menü
     // örneğinde sarılır. Sarma `columnMenuOpen` olayında (menü açılmadan önce, ilk açılışta öğeler henüz kurulmamıştır) bir kez yapılır;
     // menü yeniden kurulduğunda (_invalidate) sarılmış metot yeniden çağrılır ⇒ öğe kalıcıdır.
     // ⚠ ÖZEL UI5 metodu (`_addFilterMenuItem`, `_invalidate`): yama sürümünde değişirse "Filtre…" görünmez ve kolon filtresinde KOŞULA
-    // ERİŞİLEMEZ (kutu yalnız düz aramadır, AK-7) — bu yüzden sürüm ilk açılışta loglanır ve öğenin menüde olup olmadığı açılıştan sonra
-    // denetlenir (yoksa Log.error). TS risk R-1.
+    // ERİŞİLEMEZ (kutu yalnız düz aramadır) — bu yüzden sürüm ilk açılışta loglanır ve öğenin menüde olup olmadığı açılıştan sonra
+    // denetlenir (yoksa Log.error).
     _onMenuAc: function (oEvent) {
       var that = this, oCol = oEvent.getSource(), oMenu = oEvent.getParameter("menu");
       var sSurum = (window.sap && window.sap.ui) ? window.sap.ui.version : "?";
@@ -269,8 +269,8 @@ sap.ui.define([
     // Kolonda (filterProperty = meta path) aktif kolon filtresi var mı.
     hasColumnFilter: function (sProp) { return !!this._colFilters[sProp]; },
 
-    // ── grid native kolon-filtresi KUTUSU (FS KR-025/026/027; ayrıştırma util/ColumnFilterParser.kutuDugumu) ──
-    // Kutu DÜZ ARAMADIR (AK-7): metinde içerir · sayı/tarih/saatte eşittir. Koşul yazımı (`=` `!` `<` `>` `*` ile başlayan, `..` ya da
+    // ── grid native kolon-filtresi KUTUSU (ayrıştırma util/ColumnFilterParser.kutuDugumu) ──
+    // Kutu DÜZ ARAMADIR : metinde içerir · sayı/tarih/saatte eşittir. Koşul yazımı (`=` `!` `<` `>` `*` ile başlayan, `..` ya da
     // `*` içeren) uyarı verir, filtre uygulanmaz, önceki filtre korunur. Koşullar yalnız Filtre… penceresinden verilir.
     // Kutudaki metin pencereden verilmiş koşulun gösterim metniyle aynıysa (kullanıcı değiştirmeden Enter'a bastı) HİÇBİR ŞEY yapılmaz;
     // farklı bir değer yazılırsa düz arama koşulun YERİNE geçer.
@@ -332,7 +332,7 @@ sap.ui.define([
       oBinding.filter(oF ? oF : [], "Application");
     },
 
-    // ── toplam / ara toplam köprüsü (TS §2.7-d/e) ──
+    // ── toplam / ara toplam köprüsü ──
     setToplam: function (oToplam) { this._toplam = oToplam; },
 
     _imza: function (k) { return k + "\u0001" + this._colNodes[k].tur + "\u0001" + this._colNodes[k].metin; },
@@ -443,13 +443,13 @@ sap.ui.define([
         };
       });
     },
-    // Config JSON'u: { cols:[…], tot:{ gt, lvl:[key…], dz } } — `tot` isteğe bağlı (AK-2, TS §5); eski kod yalnız `cols` okur.
+    // Config JSON'u: { cols:[…], tot:{ gt, lvl:[key…], dz } } — `tot` isteğe bağlı ; eski kod yalnız `cols` okur.
     _layoutToConfig: function (aCols) {
       var o = { cols: aCols || [] };
       if (this._toplam) { o.tot = this._toplam.durum(); }
       return JSON.stringify(o);
     },
-    // Config'teki toplam durumu; yoksa null (eski varyant → varsayılan: gt=true, lvl=[] — AS-13).
+    // Config'teki toplam durumu; yoksa null (eski varyant → varsayılan: gt=true, lvl=[]).
     _configToTot: function (sConfig) {
       try {
         var o = JSON.parse(sConfig || "{}");

@@ -2,27 +2,27 @@ sap.ui.define(["./Toplam"], function (Toplam) {
   "use strict";
 
   // ============================================================================================
-  // Toplamlar paneli — sorgu kurucu + sonuç birleştirici (FS FR-021, KR-022; ilk tüketici TS'i B4 "Sorgu sözleşmesi", B4.5 §2.8).
+  // Toplamlar paneli — sorgu kurucu + sonuç birleştirici .
   // SAF modül: DOM'suz, UI5 model/kontrol bağımlılığı yok (yalnız Toplam.anahtar). Sorgu GÖNDERMEZ — adlarını/parametrelerini üretir ve
   // gelen satırlardan panel satır dizisini kurar; okuma + kolon üretimi ToplamPaneli'ndedir.
   //
   //  · sorgular(o)    aile × seviye başına bir okuma tanımı: { id, aile, lv, anahtarlar, select, orderby, top }.
-  //                   aile = { unit: <birim kolonu key>, olcu: [<ölçü key>…] } (yalnız GÖRÜNÜR toplanan kolonlar — AS-06).
-  //                   L0 = genel toplam (kırılımsız), L1 = 1. seviye, L2 = 1.+2. seviye. Birim alanı DAİMA $select'tedir (INTAKE §3.6);
-  //                   kırılım kolonu birim kolonunun kendisiyse alan bir kez yazılır (B4 madde 7). Her okuma açık $top taşır (sunucu $top'suz
+  //                   aile = { unit: <birim kolonu key>, olcu: [<ölçü key>…] } (yalnız GÖRÜNÜR toplanan kolonlar).
+  //                   L0 = genel toplam (kırılımsız), L1 = 1. seviye, L2 = 1.+2. seviye. Birim alanı DAİMA $select'tedir;
+  //                   kırılım kolonu birim kolonunun kendisiyse alan bir kez yazılır. Her okuma açık $top taşır (sunucu $top'suz
   //                   istekte 100 satırda kesip __next döner): L1/L2 için `max + 1` (gözcü satır); L0 için test anahtarından BAĞIMSIZ `l0Top`
-  //                   (yoksa max + 1). K1/K2 sırası `yon` (kırılım başına desc bayrağı; listedeki kullanıcı yönü, FS KR-020/KR-022), birim DAİMA asc:
+  //                   (yoksa max + 1). K1/K2 sırası `yon` (kırılım başına desc bayrağı; listedeki kullanıcı yönü), birim DAİMA asc:
   //                   tüm okumalar aynı K1 sırasını kullandığından kesim/kesişim mantığı yönden bağımsızdır.
   //  · birlestir(o)   okuma sonuçları → { satirlar, kesildi, gtSayisi, bos } | { hata:true, neden }.
-  //                   Kesim kuralları (§2.8): her ailenin dönüşünde (max+1). satır (gözcü) varsa o okuma KESİLMİŞTİR; gözcü atılır, kesilmiş
+  //                   Kesim kuralları: her ailenin dönüşünde (max+1). satır (gözcü) varsa o okuma KESİLMİŞTİR; gözcü atılır, kesilmiş
   //                   okumanın SON GÖZLENEN K1 değeri bütünüyle atılır (L2'de yalnız son K2 değil; birim satırları yarım kalmış olabilir).
   //                   Gösterilen K1 kümesi = tüm (aile × seviye) okumalarının eksiksiz K1'lerinin kesişimi.
   //                   L0 kesilemez: gözcü ya da __next gelirse hata (kısmi sonuç GÖSTERİLMEZ).
   //
-  // Satır sırası (liste ile aynı, FR-019): 1 seviyede [K1 satırı]…; 2 seviyede her K1 için [K2 grupları…] ardından [K1 (dış ara toplam) satırı]; en sonda GT.
+  // Satır sırası (liste ile aynı): 1 seviyede [K1 satırı]…; 2 seviyede her K1 için [K2 grupları…] ardından [K1 (dış ara toplam) satırı]; en sonda GT.
   // Panel satır nesnesi: { _rt: "GT"|"SUB"|undefined, _ilk: true (grubun ilk satırı), _etiket: "…" (yalnız GT ilk satırı),
   //   <kırılım prop'ları> (grubun YALNIZ ilk satırında; 2 seviyede K1 ayrıca her K1 bloğunun ilk iç satırında), <birim + ölçü prop'ları> }. Satır kimliği ID'ye bağlı DEĞİL
-  //   (analitik V2 `ID` alanı kullanılmaz; AS-B11): kırılım + birim değerleriyle tanımlanır.
+  //   (analitik V2 `ID` alanı kullanılmaz): kırılım + birim değerleriyle tanımlanır.
   // ============================================================================================
 
   var BIRIMSIZ = "-";             // aile birim kolonu yok (ör. adet): $select/$orderby'a birim yazılmaz, satıra birim prop'u konmaz
@@ -71,7 +71,7 @@ sap.ui.define(["./Toplam"], function (Toplam) {
 
   function boslukMu(v) { return v === null || v === undefined || v === ""; }
 
-  // Bir grubun (aile başına birim satırları) → panel satırları (KR-019: satır sayısı = en çok birimli aile; biten ailenin hücreleri boş).
+  // Bir grubun (aile başına birim satırları) → panel satırları (satır sayısı = en çok birimli aile; biten ailenin hücreleri boş).
   // aGrup: [{ aile, satirlar:[ham satır, birim sırasıyla] }]; oKir: kırılım prop'ları (YALNIZ ilk satır); sRt: _rt.
   function grupSatirlari(aGrup, oKir, sRt, sEtiket) {
     var k = 1, aOut = [], i;
@@ -158,7 +158,7 @@ sap.ui.define(["./Toplam"], function (Toplam) {
         var aL1Satir = grupSatirlari(aG1, oK1 || {}, nL > 1 ? "SUB" : undefined);
         mK1Ilk[s1] = true;
         // 1 seviyede L1 satırı grubun tek satırıdır → hemen yazılır. 2 seviyede dış ara toplam (L1) iç grupların (L2) ALTINA gelir:
-        // liste (FR-019) ile aynı sıra (detay → iç ara toplam → dış ara toplam); lider kararı L-2, 15.11.2026.
+        // liste  ile aynı sıra (detay → iç ara toplam → dış ara toplam); lider kararı L-2, 15.11.2026.
         if (nL === 1) { aL1Satir.forEach(function (x) { aSatir.push(x); }); }
 
         if (nL > 1) {

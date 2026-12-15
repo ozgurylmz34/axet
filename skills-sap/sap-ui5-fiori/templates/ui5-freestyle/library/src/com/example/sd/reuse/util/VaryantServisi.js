@@ -12,7 +12,7 @@ sap.ui.define([
   "use strict";
 
   // ============================================================================================
-  // VaryantServisi — ortak varyant servisi (Config.VARYANT_SERVISI; BE sözleşmesi: şablon backend-referans/README.md) istemcisi (kütüphane TS'i §21.3 S1).
+  // VaryantServisi — ortak varyant servisi (Config.VARYANT_SERVISI; BE sözleşmesi: şablon backend-referans/README.md) istemcisi .
   // TablePersonalizer'dan ÇIKARILDI (1.4.0, refaktör — davranış 1.3.0 ile aynı): okuma / yaratma / güncelleme / silme, ad normali,
   // "benim mi", SAP hata mesajı, ★ varsayılan (localStorage `<anahtar>_defVar`), ana modelin istemci parametrelerini (sap-client) devralan lazy model.
   // YÜK-BAĞIMSIZDIR: `Config` metni kayıtta HAM tutulur (`config`); düzen/seçim gibi iş içeriğini tüketici `configCoz` ile çıkarır.
@@ -43,7 +43,7 @@ sap.ui.define([
       this._metinler = opts.metinler || {};
       this._t18 = Lib.getResourceBundleFor("com.example.sd.reuse");
 
-      // Varyant servisi: kütüphane varsayılanı (Config.VARYANT_SERVISI) + `opts.servis` alan alan ezmesi (TS §5.1.5).
+      // Varyant servisi: kütüphane varsayılanı (Config.VARYANT_SERVISI) + `opts.servis` alan alan ezmesi .
       var vs = Object.assign({}, Config.VARYANT_SERVISI, opts.servis || {});
       this._varSvc = (vs && vs.serviceUrl && vs.entitySet) ? vs : null;
       this._varNameMax = (vs && vs.nameMaxLen) || 14;

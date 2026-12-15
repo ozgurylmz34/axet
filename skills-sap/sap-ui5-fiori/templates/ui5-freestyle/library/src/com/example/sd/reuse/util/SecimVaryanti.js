@@ -23,9 +23,9 @@ sap.ui.define([
   "use strict";
 
   // ============================================================================================
-  // SecimVaryanti — rapor SEÇİM EKRANI varyantı (kütüphane TS'i §21, S3; 1.4.0). Kullanıcı seçim ekranının değerlerini ad vererek kaydeder, sonra
+  // SecimVaryanti — rapor SEÇİM EKRANI varyantı . Kullanıcı seçim ekranının değerlerini ad vererek kaydeder, sonra
   // seçip uygular; tarih alanları sabit ya da DİNAMİK ("bu ay", "son 7 gün"…) saklanabilir. Düzen varyantıyla (TablePersonalizer) AYNI servis ve
-  // pencere (VaryantServisi + VaryantPenceresi), FARKLI ReportId: ayrı kayıt kümesi (TS §21.5).
+  // pencere (VaryantServisi + VaryantPenceresi), FARKLI ReportId: ayrı kayıt kümesi .
   //
   // Kütüphane kontrol türünü BİLMEZ: ekran durumunu tüketici okur/yazar (`al` / `uygula` / `sifirla`).
   //
@@ -35,9 +35,9 @@ sap.ui.define([
   //     al: function () → object,                     // ekran durumu (düz JSON; token alanları tokenDizisi ile; tarih alanları {from: Date|null, to: Date|null})
   //     uygula: function (sel) → string[]|void,       // sel'i ekrana kurar; tarih alanları HESAPLANMIŞ Date; dönüş = tanımadığı anahtarlar (sv.ignored)
   //     sifirla: function (),                         // ekranı Standart duruma getirir (uygula'dan ÖNCE çağrılır)
-  //     tarihAlanlari: [{ ad, tur: "aralik", etiket }],   // isteğe bağlı; bugün yalnız "aralik" kodlu (kütüphane TS'i §21.15)
+  //     tarihAlanlari: [{ ad, tur: "aralik", etiket }],   // isteğe bağlı; bugün yalnız "aralik" kodlu 
   //     kirliMi: function () → bool,                  // isteğe bağlı: ekranda henüz token/tarihe dönmemiş (Enter/odak kaybı beklenen) yazı var mı?
-  //                                                   //   true → ★ uygulanmaz (`al()` bunu göremez; `sifirla()` o yazıyı silerdi) — TS §21.8-3
+  //                                                   //   true → ★ uygulanmaz (`al()` bunu göremez; `sifirla()` o yazıyı silerdi)
   //     varyantServisi: { serviceUrl, entitySet, nameMaxLen }   // isteğe bağlı; yoksa Config.VARYANT_SERVISI
   //   });
   //   oSecim.baslat();   // Promise: varyant listesini okur, ★ varsa ekrana uygular (liste isteği / navTo YOK — ★ yalnız DOLDURUR)
@@ -46,7 +46,7 @@ sap.ui.define([
   //   oSecim.destroy();  // view yıkılırken
   //   SecimVaryanti.tokenDizisi(oMultiInput) → [{key,text[,op,v1,v2,excl]}]      SecimVaryanti.tokenKur(oMultiInput, aDizi, sKeyField)
   //
-  // Config: {"v":1,"sel":{...},"dyn":{"<tarihAlanı>":{"tip":"...","n":7}}} (TS §21.6). `v > 1` ya da bozuk → hiçbir şey uygulanmaz, etkin varyant değişmez.
+  // Config: {"v":1,"sel":{...},"dyn":{"<tarihAlanı>":{"tip":"...","n":7}}} . `v > 1` ya da bozuk → hiçbir şey uygulanmaz, etkin varyant değişmez.
   // ============================================================================================
 
   var LOG_BILESEN = "com.example.sd.reuse.SecimVaryanti";
@@ -76,7 +76,7 @@ sap.ui.define([
     }
     if (o.v > SURUM) { return { secim: { hata: "version" } }; }
     // `dyn` içindeki her kural GEÇERLİ olmalı (bilinen tip; sonNGun için 1…366 tam sayı N): geçersizse Config bozuk sayılır ve
-    // uygulama `sifirla()`dan ÖNCE reddedilir — ekran ve etkin varyant değişmez (TS §21.6).
+    // uygulama `sifirla()`dan ÖNCE reddedilir — ekran ve etkin varyant değişmez .
     var oDyn = duzNesne(o.dyn);
     var bKuralGecerli = Object.keys(oDyn).every(function (sAd) {
       var k = oDyn[sAd];
@@ -97,7 +97,7 @@ sap.ui.define([
       this._sifirlaFn = opts.sifirla;
       this._kirliFn = (typeof opts.kirliMi === "function") ? opts.kirliMi : null;     // isteğe bağlı: `al()`ın göremediği, henüz değere dönmemiş yazı (token/tarih metni)
       this._t18 = Lib.getResourceBundleFor("com.example.sd.reuse");
-      // Bugün yalnız "aralik" kodlanır (kütüphane TS'i §21.15): "tek" / "donem" sözleşmede kalır, burada hata verip atlanır.
+      // Bugün yalnız "aralik" kodlanır : "tek" / "donem" sözleşmede kalır, burada hata verip atlanır.
       this._tarihAlanlari = (opts.tarihAlanlari || []).filter(function (ta) {
         var bOk = ta && typeof ta.ad === "string" && ta.tur === "aralik";
         if (!bOk) { Log.error("tarihAlanlari girdisi desteklenmiyor (yalnız tur 'aralik'): " + JSON.stringify(ta), undefined, LOG_BILESEN); }
@@ -119,7 +119,7 @@ sap.ui.define([
         configUret: function (vMevcut, oDyn) { return that._configUret(vMevcut, oDyn); },
         configUygula: function (v) { return that._varyantUygula(v); },
         meshgul: function () { return that._dlg; },
-        // Düzen penceresinden farklı olan DÖRT metin (kolon düzeni yerine seçim; tarih davranışı) — TS §21.9.
+        // Düzen penceresinden farklı olan DÖRT metin (kolon düzeni yerine seçim; tarih davranışı).
         metinler: {
           "var.overwriteKeep": "sv.overwriteKeep", "var.saveTip": "sv.saveTip",
           "var.privateHint": "sv.privateHint", "var.info.foreign": "sv.info.foreign"
@@ -140,7 +140,7 @@ sap.ui.define([
 
     // ── açılış (★) ──
     // Varyant listesini okur; bu tarayıcıda ★ varyant varsa ekrana UYGULAR (liste isteği / navTo YOK — ★ yalnız DOLDURUR). Okuma sürerken kullanıcı bir alana
-    // yazdıysa ★ uygulanmaz (TS §21.8-3): başlangıç anlık görüntüsü ile okuma sonrası `al()` karşılaştırılır.
+    // yazdıysa ★ uygulanmaz : başlangıç anlık görüntüsü ile okuma sonrası `al()` karşılaştırılır.
     baslat: function () {
       this._anlik = this._anlikAl();
       return this._pen.baslat();
@@ -233,7 +233,7 @@ sap.ui.define([
 
     // ── kaydetme: ekran durumu → Config ──
     // vMevcut: üzerine yazılan kayıt (Kaydet / aynı adlı kendi varyantı) ya da null; oDyn: ad penceresinden gelen tarih kuralları (undefined = Kaydet:
-    // mevcut kayıttaki kurallar KORUNUR, ekrandaki tarih o alanlar için `sel`e YAZILMAZ — TS §21.7).
+    // mevcut kayıttaki kurallar KORUNUR, ekrandaki tarih o alanlar için `sel`e YAZILMAZ).
     _configUret: function (vMevcut, oDyn) {
       var oAl = this._al() || {};
       var oSel = kopya(oAl);                                       // Date değerleri dizeye döner; tarih alanları aşağıda yeniden yazılır
@@ -347,7 +347,7 @@ sap.ui.define([
 
   // ── token yardımcıları (rapor seçim ekranlarının ortak deseni) ──
   // MultiInput token'ları → düz dizi: düz token {key,text}; range'li token (VH "Koşulları tanımla" / yazılı joker) {key,text,op,v1,v2,excl}.
-  // Değer DAİMA kontrolden okunur (ui>/filter/ranges yalnız _syncTokens'ta yazılır — bayat olabilir; TS §21.4 yükümlülük ①).
+  // Değer DAİMA kontrolden okunur (ui>/filter/ranges yalnız _syncTokens'ta yazılır — bayat olabilir).
   SecimVaryanti.tokenDizisi = function (oMultiInput) {
     return (oMultiInput.getTokens() || []).map(function (oTok) {
       var o = { key: oTok.getKey(), text: oTok.getText() };

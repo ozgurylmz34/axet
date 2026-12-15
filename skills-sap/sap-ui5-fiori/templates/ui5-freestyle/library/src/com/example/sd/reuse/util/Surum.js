@@ -4,7 +4,7 @@ sap.ui.define([
 	"use strict";
 
 	/**
-	 * Kütüphane sürüm damgası (yayın/önbellek doğrulaması — S5 yöntemi; TS §5.8, §12.3): her kütüphane sürümünde güncellenir; git etiketi `ui-lib-<SURUM>`.
+	 * Kütüphane sürüm damgası (yayın/önbellek doğrulaması): her kütüphane sürümünde güncellenir; git etiketi `ui-lib-<SURUM>`.
 	 */
 	var Surum = {
 		SURUM: "1.1.0",

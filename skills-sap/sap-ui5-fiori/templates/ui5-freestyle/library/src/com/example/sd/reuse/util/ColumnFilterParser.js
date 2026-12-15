@@ -7,13 +7,13 @@ sap.ui.define([
   "use strict";
 
   // ============================================================================================
-  // Kolon başlığı filtresi — koşul modeli ve OData çevirici (FS KR-025 / KR-026 / KR-027 / KR-029, ilk tüketici TS'i §2.7).
+  // Kolon başlığı filtresi — koşul modeli ve OData çevirici .
   // Saf modül: DOM'suz, uygulama ad alanından bağımsız (bağımlılıklar GÖRELİ: ./Sayi, ./Tarih) ⇒ aynen kopyalanabilir.
   //
-  // v1.6 (15.11.2026, AK-7): kutuya elle koşul yazımı KALKTI. Koşullar yalnız Filtre… penceresinden verilir (util/KolonFiltrePenceresi);
+  // v1.6 : kutuya elle koşul yazımı KALKTI. Koşullar yalnız Filtre… penceresinden verilir (util/KolonFiltrePenceresi);
   // kutu düz aramadır. Bu yüzden eski operatör-yazımı ayrıştırıcısı (`parse`: `!=x`, `a..b`, `>5`, `x*` …) kaldırıldı.
   //
-  //   kosulListesi(sTur)                        → koşul kodları (KR-029 sırası; İLK ELEMAN varsayılandır)
+  //   kosulListesi(sTur)                        → koşul kodları (İLK ELEMAN varsayılandır)
   //   kosulDugumu(sOp, sDeger, sDeger2, sTur, bTam)  → { ok:true, dugum, kosul } | { ok:false, neden, alan }   (pencere)
   //                                               neden: "bos" | "sayi" | "tamsayi" | "tarih" | "zaman" | "uygunsuz"; alan: 1 | 2 (hatalı değer alanı)
   //   kutuDugumu(sMetin, sTur, bTam)            → { ok:true, bos:true } | { ok:true, dugum, kosul } | { ok:false, neden }   (kutu)
@@ -44,7 +44,7 @@ sap.ui.define([
   function tamam(oDugum, oKosul) { return { ok: true, dugum: oDugum, kosul: oKosul }; }
   function hata(sNeden, iAlan) { return { ok: false, neden: sNeden, alan: iAlan }; }
 
-  // Koşul kodları — KR-029 sırası (ilk eleman = varsayılan).
+  // Koşul kodları (ilk eleman = varsayılan).
   var KOSUL_METIN = ["CONTAINS", "EQ", "NE", "STARTS", "ENDS", "NOTCONTAINS", "NOTSTARTS", "NOTENDS", "LT", "LE", "GT", "GE", "BT"];
   var KOSUL_SIRALI = ["EQ", "NE", "LT", "LE", "GT", "GE", "BT"];
   var KOSUL_SAAT = ["EQ"];
@@ -146,7 +146,7 @@ sap.ui.define([
   // {i, I, ı} AYNI sınıf, "İ" AYRI sınıf. Veride iki biçim de bulunur ⇒ metin kolonunda terim DÖRT biçimde aranır:
   //   1) orijinal · 2) i-sınıfı tümü "I" · 3) i-sınıfı tümü "İ" · 4) Türkçe büyük harf eşlemesi (yalnız i→İ, ı→I).
   // Tekilleştirilir. toLocale* KULLANILMAZ (makine yerel ayarına bağlı olur).
-  // ⚠ Bu gövde CustomerVH.termVariants'ın kopyasıdır (tek-kaynak sapması riski: TS R-12 / AS-16).
+  // ⚠ Bu gövde CustomerVH.termVariants'ın kopyasıdır (tek-kaynak sapması riski).
   function terimVaryantlari(sTerim) {
     var s = String(sTerim);
     var a = [s];

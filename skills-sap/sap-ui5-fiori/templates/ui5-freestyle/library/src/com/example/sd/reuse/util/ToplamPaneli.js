@@ -12,7 +12,7 @@ sap.ui.define([
   "use strict";
 
   // ============================================================================================
-  // ToplamPaneli — Toplamlar paneli okuma + kolon üretimi (FS FR-021, KR-022; ilk tüketici TS'i B4 "Sorgu sözleşmesi", B4.5 §2.8, B6).
+  // ToplamPaneli — Toplamlar paneli okuma + kolon üretimi .
   //
   // Panel, liste tavanını (Config.TOPLAM_TAVAN) aşan kümede ToplamYoneticisi PANEL modundayken sunucu toplamıyla (analitik V2 servis
   // <toplam servisi>, model `tot`, useBatch) doldurulur. Aile (miktar / tutar / ağırlık) × seviye (genel / 1. / 2.) başına ayrı

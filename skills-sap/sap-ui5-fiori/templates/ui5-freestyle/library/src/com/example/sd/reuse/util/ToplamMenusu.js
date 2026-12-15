@@ -5,7 +5,7 @@ sap.ui.define([
   "use strict";
 
   // ============================================================================================
-  // ToplamMenusu — Toplam / ara toplam menüsü sarmalayıcısı (kütüphane TS'i §5.7). Bugün her tüketicinin BaseController'ında kopya duran
+  // ToplamMenusu — Toplam / ara toplam menüsü sarmalayıcısı . Bugün her tüketicinin BaseController'ında kopya duran
   // `onToplam / onTotGt / onTotSeviye1 / onTotSeviye2 / onTotKaldir / onExitToplam` (+ fragment yükleme) tek modülde toplanır; YENİ MANTIK içermez.
   //
   //   new ToplamMenusu({ view: oView, toplam: oToplamYoneticisi, onek?: "<önek>" })
@@ -18,7 +18,7 @@ sap.ui.define([
   //   destroy()     Popover'ı yok eder (ToplamYoneticisi'ni YOK ETMEZ — tüketici ayrıca destroy eder).
   //
   // Tüketici: Toplam düğmesi / `tm>/ilerleme` / `tm>/asiriMetin` şeridi için `tm` modeli = `yonetici.getModel()` (view ya da tablo düzeyinde
-  // setModel); `ortak` ResourceModel'i manifest'te (K-T11). Popover'ın kendi `tm`'si menüden gelir.
+  // setModel); `ortak` ResourceModel'i manifest'te . Popover'ın kendi `tm`'si menüden gelir.
   // ============================================================================================
 
   return BaseObject.extend("com.example.sd.reuse.util.ToplamMenusu", {

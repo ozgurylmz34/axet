@@ -11,7 +11,7 @@ sap.ui.define([
 
 	/**
 	 * Ortak Ekran Kütüphanesi: varyant penceresi (düzen + seçim ekranı varyantı), kolon filtresi, toplam/ara toplam, Excel dışa aktarma ve ortak yardımcılar
-	 * (kütüphane TS'i). Kontrol tanımlamaz; tüketici uygulamalar `util/*` modüllerini ve fragment'ları kullanır.
+	 * . Kontrol tanımlamaz; tüketici uygulamalar `util/*` modüllerini ve fragment'ları kullanır.
 	 * Bağımlılıklar kodda kullanılan kütüphanelerle birebir: sap.ui.table (ToplamPaneli Column), sap.ui.layout (KolonFiltrePenceresi Form),
 	 * sap.ui.unified (TablePersonalizer MenuItem), sap.ui.export (ExcelAktar Spreadsheet).
 	 * @namespace com.example.sd.reuse
