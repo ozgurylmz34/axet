@@ -33,7 +33,10 @@ description: >
 3. **Aktif paket ve son durum:** özetin `PAKET` bölümü (paketin `SESSION_NOTES.md` son kaydı) ve varsa devir notu
    (`DEVİR NOTLARI`). Devir notunun ayrıntısı gerekiyorsa dosyayı `view` ile oku.
 4. **Açık işleri üç kovaya ayır** — kaynak: `İŞ LİSTESİ` ve `AGENTS.md AÇIK İŞLER` bölümleri + devir notları.
-   Kalemin durum metnini okuyup sen sınıflarsın; emin olmadığını "Bizde" bırak ve öyle yaz.
+   Önce etikete bak: `durum: bekliyor (<kim>…)` taşıyan aktif kalem **Bekleyen** (Durum sütununa `<kim>` yaz),
+   `Ertelenmiş tetikler` kalemi **Tetik**. Etiketsiz aktif kalemi durum metnini okuyup sen sınıflarsın; emin
+   olmadığını "Bizde" bırak ve öyle yaz. Özet `bekliyor` etiketli sayıyı verip 8 maddeden sonra kesiyorsa
+   (`…`) kovaları iş listesi dosyasının tamamından kur.
    | Kova | Anlamı |
    |---|---|
    | Bizde | sırası gelmiş, bizim yapacağımız iş |

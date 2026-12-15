@@ -358,7 +358,8 @@
         "scripts/merge_pr.py",
         "scripts/tarayici_hazirla.py",
         "scripts/testler.py",
-        "scripts/pdf_metin.py"
+        "scripts/pdf_metin.py",
+        "scripts/gecici_temizlik.py"
       ],
       "yukleme": "model ya da kullanıcı/bakımcı çağırır (komut olarak; ör. session_brief.py, pdf_metin.py modelden); aXet bağlamına yüklenmez",
       "etkin": "aninda",
@@ -371,7 +372,8 @@
         "tests/test_merge_pr.py",
         "tests/test_tarayici_hazirla.py",
         "tests/test_testler.py",
-        "tests/test_pdf_metin.py"
+        "tests/test_pdf_metin.py",
+        "tests/test_gecici_temizlik.py"
       ],
       "test": [{"komut": "python tests/run_tests.py", "cwd": ".", "on_kosul": "repo dışı izole TMP önerilir (repo içi TMP'de 28 yanlış FAIL ölçüldü — RAPOR §4)"}],
       "risk": "yuksek",
