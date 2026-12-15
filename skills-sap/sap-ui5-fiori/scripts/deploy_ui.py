@@ -53,8 +53,9 @@ Proje kökü (sap-project.json + .conn_adt): --project-dir, yoksa cwd (sap_adt_c
 
 BSP ADI (2026-11-17): ad = ilk `deploy-to-abap` görevinin `configuration.app.name`'i. Müşteri adı kararı TEK
    kaynaktan: foundation `ad_politikasi.musteri_adi_mi` — Z/Y ya da projede `sap-project.json` →
-   `customer_namespaces` ile bildirilmiş `/<NS>/` (namespace kabulü proje kökünde `.conn_adt` ister; yoksa
-   KAPALI). Bildirilmemiş `/<NS>/`, SAP adı ya da politika yüklenemezse İHLAL (fail-closed). Canlı yol
+   `customer_namespaces` ile bildirilmiş `/<NS>/` (Z257: bağlantısız projede de bildirim yeterli; deploy'un
+   kendisi yine `.conn_adt` tier DEV ister). Bildirilmemiş `/<NS>/`, SAP adı ya da politika yüklenemezse İHLAL
+   (fail-closed). Canlı yol
    `_bspnet.bsp_icf_yolu`: Z/Y → `/sap/bc/ui5_ui5/sap/<bsp>/` · `/NS/APP` → `/sap/bc/ui5_ui5/<ns>/<app>/`
    (namespace'li gerçek BSP aXet'te ÖLÇÜLMEDİ). 15 karakter sınırı TAM ada uygulanır (namespace'li adda SAP'nin
    sınırı ÖLÇÜLMEDİ — muhafazakâr).
@@ -849,7 +850,8 @@ def main() -> int:
     p1.add_argument("apps", nargs="+", help="uygulama klasör(ler)i (ui5-deploy.yaml'ın bulunduğu)")
     p1.add_argument("--no-build", action="store_true", help="build etme; mevcut dist'in tazeliğini kontrol et")
     p1.add_argument("--project-dir", help="proje kökü: sap-project.json (customer_namespaces) + .conn_adt "
-                                          "(varsayılan: cwd)")
+                                          "(deploy için). Verilmezse cwd'nin projesinin bildirimi uygulanır — "
+                                          "başka projeden koşuyorsan ver")
     p2 = alt.add_parser("verify", help="salt-okuma: canlı preload == yerel dist mi")
     p2.add_argument("apps", nargs="+")
     p2.add_argument("--ignore-cert", action="store_true", help="TLS sertifika doğrulamasını kapat (self-signed)")

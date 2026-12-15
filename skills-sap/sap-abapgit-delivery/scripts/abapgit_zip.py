@@ -23,6 +23,7 @@ import datetime as dt
 import fnmatch
 import hashlib
 import json
+import os
 import re
 import sys
 import zipfile
@@ -171,7 +172,8 @@ def object_name(info: dict) -> str:
 
 def customer_object(info: dict, project_dir: str | None = None, policy=None) -> tuple[bool, str]:
     """(müşteri adı mı, red ayrıntısı). Karar `ad_politikasi.musteri_adi_mi` (Z/Y · kilit nesnesi EZ/EY · projede
-    `sap-project.json` → `customer_namespaces` ile bildirilmiş `/<NS>/`, proje kökünde `.conn_adt` şartıyla).
+    `sap-project.json` → `customer_namespaces` ile bildirilmiş `/<NS>/`; Z257: `.conn_adt` gerekmez, proje kökü =
+    `project_dir`).
     Namespace'in İLK HARFİNE bakılmaz: bildirilmemiş `/ZNS/` RED, bildirilmiş `/NSPC/` kabul.
     ASCII dışı ad, büyük harfe ÇEVRİLMEDEN reddedilir: `.upper()` başka bir ASCII ada dönüştürür (`ß`→`SS`, `ﬁ`→`FI`,
     `ſ`→`S`, `ı`→`I`) ve dönüşmüş ad politikadan geçerdi; SAP nesne adı A-Z 0-9 _ (ve `/<NS>/`) taşır."""
@@ -327,6 +329,11 @@ def check(root: Path, a) -> tuple[list[str], list[dict], dict]:
     scanner = None
     scanner_loaded = False
     name_policy = load_name_policy()
+    if name_policy is not None and a.project_dir:
+        # N2b: `--project-dir` ad politikasının proje köküdür (deploy_ui / new_package ile aynı kural). Ortamda kalmış
+        # başka projenin AXET_SAP_PROJECT_DIR'ı ya da çalışma dizini ezilir; ezilmezse verilen kök istemcinin
+        # kökünden ayrışır ve namespace kabulü KAPALI kalırdı (doğru proje verilmiş olsa da).
+        os.environ[name_policy.PROJE_ENV] = str(Path(a.project_dir).resolve())
     ext_scanner = None
     ext_loaded = False
     present = set(workspace_files(root))
@@ -609,7 +616,8 @@ def build_parser() -> argparse.ArgumentParser:
         g = p.add_mutually_exclusive_group(required=True)
         g.add_argument("--files", nargs="+")
         g.add_argument("--all", action="store_true", help="taban çizgisine göre değişen tüm dosyalar")
-        p.add_argument("--project-dir", help="sap-project.json bulunan proje kökü (master_language)")
+        p.add_argument("--project-dir", help="sap-project.json bulunan proje kökü (master_language + "
+                                                "customer_namespaces; verilmezse çalışma dizininin projesi)")
         p.add_argument("--main-language-letter", help="tek harfli SAP dil kodu (ör. E); eşleme bilinmiyorsa")
         p.add_argument("--subpackages-exist", action="store_true", help="yeni klasörlerin alt paketi SAP'de zaten var")
         p.add_argument("--max-baseline-days", type=int, default=7)

@@ -3,10 +3,11 @@
 `ad_politikasi`'ndan.
 
 Sözleşme:
-  · Bildirilmiş `/NSPC/` (`sap-project.json` → `customer_namespaces` + proje kökünde `.conn_adt`, proje = çalışma
-    dizini): `/NSPC/SD001_P_X` → include `/NSPC/SD001_I_X_T01` …; yerel dosya `#nspc#sd001_p_x.prog.abap`;
+  · Bildirilmiş `/NSPC/` (`sap-project.json` → `customer_namespaces`, proje = çalışma dizini; Z257: `.conn_adt`
+    GEREKMEZ — bağlantısız projede de bildirim yeterli): `/NSPC/SD001_P_X` → include `/NSPC/SD001_I_X_T01` …;
+    yerel dosya `#nspc#sd001_p_x.prog.abap`;
     REPORT/INCLUDE satırları namespace'li ad; CLI planında MSYS_NO_PATHCONV notu.
-  · Bildirilmemiş namespace · `.conn_adt` yok · SAP namespace'i → rc 2, dosya YOK, red metninde gerekçe.
+  · Bildirilmemiş namespace · SAP namespace'i · bağlantısız + bildirimsiz → rc 2, dosya YOK, red metninde gerekçe.
   · Z/Y adında hüküm ve çıktı eski desenle aynı (dosya adı harfi korunur, CLI'de namespace notu yok).
 
 Gerçek SAP'ye GİTMEZ; betik yalnız yerel dosya yazar. KAPSAM — bakılmayan: SAP'nin namespace'li program/include
@@ -72,14 +73,27 @@ class ScaffoldNamespaceTest(GeciciTest):
             r = self.calistir(SCAFFOLD, prog, "--title", "Deneme", "--out", str(out), cwd=proje)
             sonuc[ad] = (r.returncode, beklenen_metin in r.stderr, out.exists() and any(out.iterdir()))
             self.assertIn("MSYS_NO_PATHCONV=1", r.stderr, self.cikti(r))
-        # .conn_adt yok: liste hangi bağlantıya ait belirsiz → kapalı
-        d = self.tmp / "connsuz"
-        d.mkdir()
-        (d / "sap-project.json").write_text(json.dumps({"customer_namespaces": ["/NSPC/"]}), encoding="utf-8")
+        # Z257: bağlantısız + bildirim YOK → RED (bildirim yoksa davranış değişmedi)
+        d = self._proje(namespaces=(), conn=False, ad="connsuz")
         out = self.tmp / "out_connsuz"
         r = self.calistir(SCAFFOLD, "/NSPC/SD001_P_X", "--title", "Deneme", "--out", str(out), cwd=d)
-        sonuc["connsuz"] = (r.returncode, ".conn_adt" in r.stderr, out.exists() and any(out.iterdir()))
-        self.assertEqual(sonuc, {k: (2, True, False) for k in ("bildirilmemis", "sap_namespace", "connsuz")})
+        sonuc["connsuz_bildirimsiz"] = (r.returncode, "bildirilmemiş" in r.stderr, out.exists() and any(out.iterdir()))
+        self.assertEqual(sonuc, {k: (2, True, False)
+                                 for k in ("bildirilmemis", "sap_namespace", "connsuz_bildirimsiz")})
+
+    def test_scaffold_baglantisiz_bildirim_yeterli(self):
+        """Z257 (kullanıcı kararı 2026-12-15 "bildirim yeterli"): `.conn_adt` YOKKEN `sap-project.json` bildirimi
+        namespace'li iskeleti açar; bildirilmemiş `/ZNS/` (Z229) yine RED. KONTROL GRUBU: bağlantılı projede aynı."""
+        sonuc = {}
+        for etiket, conn in (("baglantisiz", False), ("baglantili", True)):
+            d = self._proje(conn=conn, ad=f"z257_{etiket}")
+            out = self.tmp / f"out_z257_{etiket}"
+            r = self.calistir(SCAFFOLD, "/NSPC/SD001_P_X", "--title", "Deneme", "--out", str(out), cwd=d)
+            out2 = self.tmp / f"out_z257_zns_{etiket}"
+            r2 = self.calistir(SCAFFOLD, "/ZNS/SD001_P_X", "--title", "Deneme", "--out", str(out2), cwd=d)
+            sonuc[etiket] = (r.returncode, (out / "#nspc#sd001_p_x.prog.abap").is_file(),
+                             r2.returncode, "bildirilmemiş" in r2.stderr, out2.exists() and any(out2.iterdir()))
+        self.assertEqual(sonuc, {k: (0, True, 2, True, False) for k in ("baglantisiz", "baglantili")}, sonuc)
 
     def test_scaffold_namespace_govde_deseni_uygulanir(self):
         d = self._proje()
