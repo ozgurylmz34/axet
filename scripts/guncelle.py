@@ -207,6 +207,8 @@ class Klon:
         self._agaclar: dict[str, dict[str, str]] | None = None
         self._disk: dict[str, str] | None = None
         self._refler: dict[str, str | None] = {}
+        self._ikili_attr: dict[str, bool] | None = None
+        self._catfile: subprocess.Popen | None = None
 
     @contextlib.contextmanager
     def toplu_okuma(self, yollar):
@@ -222,8 +224,20 @@ class Klon:
         eski tek-tek yola düşer (fail-safe: hız kaybı, doğruluk kaybı değil).
         """
         self._agaclar, self._disk, self._refler = {}, {}, {}
+        self._ikili_attr, self._catfile = {}, None
         try:
-            dosyalar = [y for y in sorted(set(yollar)) if (self.kok / y).is_file()]
+            # Z224: `check-attr binary` de tek çağrıda (eskiden V4 dosyası başına bir süreç).
+            hepsi = sorted(set(yollar))
+            if hepsi:
+                r = subprocess.run(["git", "-C", str(self.kok), "check-attr", "-z", "--stdin",
+                                    "binary"], cwd=str(self.kok), input="\0".join(hepsi) + "\0",
+                                   capture_output=True, text=True, encoding="utf-8",
+                                   errors="replace")
+                parca = r.stdout.split("\0")
+                if r.returncode == 0 and len(parca) >= 3 * len(hepsi):
+                    self._ikili_attr = {parca[i]: parca[i + 2] == "set"
+                                        for i in range(0, 3 * len(hepsi), 3)}
+            dosyalar = [y for y in hepsi if (self.kok / y).is_file()]
             if dosyalar:
                 r = subprocess.run(["git", "-C", str(self.kok), "hash-object", "--stdin-paths"],
                                    cwd=str(self.kok), input="\n".join(dosyalar) + "\n",
@@ -236,15 +250,49 @@ class Klon:
                     self._disk = dict(zip(dosyalar, satirlar))
             yield
         finally:
+            self._catfile_kapat()
             self._agaclar, self._disk, self._refler = None, None, {}
+            self._ikili_attr = None
+
+    def _catfile_kapat(self) -> None:
+        p, self._catfile = self._catfile, None
+        if p is None:
+            return
+        try:
+            p.stdin.close()
+            p.wait(timeout=30)
+        except (OSError, subprocess.TimeoutExpired):
+            p.kill()
+
+    def _blob_toplu(self, sha: str) -> bytes | None:
+        """Z224: blok içinde blob'lar TEK `cat-file --batch` sürecinden okunur (eskiden blob
+        başına bir süreç). Her aksaklıkta None ⇒ çağıran eski tek-tek yola düşer (fail-safe)."""
+        if self._agaclar is None or not re.fullmatch(r"[0-9a-f]{40,64}", sha or ""):
+            return None
+        try:
+            if self._catfile is None:
+                self._catfile = subprocess.Popen(
+                    ["git", "-C", str(self.kok), "cat-file", "--batch"], cwd=str(self.kok),
+                    stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+            p = self._catfile
+            p.stdin.write(sha.encode("ascii") + b"\n")
+            p.stdin.flush()
+            bas = p.stdout.readline().decode("ascii", "replace").split()
+            if len(bas) != 3 or bas[0] != sha or bas[1] != "blob":
+                self._catfile_kapat()   # eşzamanlılık bozuldu sayılır; sonraki soru yeni süreçle
+                return None
+            boy = int(bas[2])
+            veri = p.stdout.read(boy)
+            p.stdout.read(1)            # içerikten sonraki "\n"
+            return veri if len(veri) == boy else None
+        except (OSError, ValueError):
+            self._catfile_kapat()
+            return None
 
     def _agac(self, ref: str) -> dict[str, str] | None:
         """`ref` ağacının yol → nesne sha eşlemi (tree girdileri DAHİL: `rev-parse ref:dizin` de
         tree sha döndürür). Anahtar ÇÖZÜLMÜŞ commit'tir: ad aynı kalıp hedef kayarsa karışmasın."""
-        if ref not in self._refler:   # blok içinde ref'ler kaymaz (plan fetch/commit yapmaz)
-            c = self.git("rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}")
-            self._refler[ref] = c.stdout.strip() if c.returncode == 0 else None
-        sha = self._refler[ref]
+        sha = self._commit_coz(ref)
         if not sha:
             return None
         if sha not in self._agaclar:
@@ -272,8 +320,22 @@ class Klon:
     def g(self, *args: str) -> str:
         return self.git(*args, kontrol=True).stdout.strip()
 
+    def _commit_coz(self, ref: str) -> str | None:
+        """`ref^{commit}` çözümü; `toplu_okuma` bloğunun içinde ref başına TEK git süreci."""
+        if self._agaclar is not None and ref in self._refler:
+            return self._refler[ref]
+        c = self.git("rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}")
+        sha = c.stdout.strip() if c.returncode == 0 else None
+        if self._agaclar is not None:   # blok içinde ref'ler kaymaz (plan fetch/commit yapmaz)
+            self._refler[ref] = sha
+        return sha
+
     def var_mi(self, ref: str) -> bool:
-        return self.git("rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}").returncode == 0
+        """⛔ Z224 (2026-12-15): `Baglam.taban_ref` bunu `uygulanan.json`'daki HER dosya için
+        çağırır. Tüketici güncelledikçe o liste büyür (yüzlerce dosya, hepsi birkaç yayın
+        etiketinden birine bağlı) ⇒ plan turu dosya başına bir `rev-parse` süreci açıyordu.
+        Blok içinde sonuç önbellekten gelir; blok dışında eski tek-tek yol."""
+        return self._commit_coz(ref) is not None
 
     def ls_tree(self, ref: str) -> set[str]:
         r = self.git("ls-tree", "-r", "--name-only", "-z", ref)
@@ -305,6 +367,9 @@ class Klon:
         return {y for y in r.stdout.split("\0") if y}
 
     def blob(self, sha: str) -> bytes:
+        veri = self._blob_toplu(sha)
+        if veri is not None:
+            return veri
         r = self.git("cat-file", "blob", sha, ikili=True)
         if r.returncode != 0:
             raise Dur(f"blob okunamadı: {sha}")
@@ -526,8 +591,11 @@ def ikili_mi(klon: Klon, yol: str, ornekler: list[bytes]) -> bool:
     """`.gitattributes` binary satırları (TASARIM §4 +B) ya da içerikte NUL."""
     if Path(yol).suffix.lower() in IKILI_UZANTI:
         return True
-    r = klon.git("check-attr", "binary", "--", yol)
-    if "binary: set" in (r.stdout or ""):
+    toplu = klon._ikili_attr.get(yol) if klon._ikili_attr else None
+    if toplu is None:
+        r = klon.git("check-attr", "binary", "--", yol)
+        toplu = "binary: set" in (r.stdout or "")
+    if toplu:
         return True
     return any(b"\0" in (o or b"")[:8000] for o in ornekler)
 
@@ -853,9 +921,16 @@ def bekleyen_kalemler(b: Baglam) -> Bekleyen:
     karsilanan_atlandi = s.karsilanan_atlandi
     atlandi_nedenleri = s.atlandi_nedenleri
     yeniden_onerilen = s.yeniden_onerilen
+    # Z224: HEAD'in içerdiği etiketler TEK çağrıyla (eskiden yayın başına `rev-parse` +
+    # `merge-base`; 31 yayında 62 süreç ve bu ölçüm onkontrol/hazirla/plan'da üç kez koşar).
+    # Yalnız "içerildi" cevabı kısaltılır: listede olmayan etiket eski tek-tek ölçüme gider
+    # (çözülemedi/bekliyor ayrımı orada kalır). Komut başarısızsa küme boş ⇒ eski yol.
+    m = k.git("tag", "--merged", "HEAD")
+    icerilen = set(m.stdout.split()) if m.returncode == 0 else set()
     for yayin in b.yayinlar.get("yayinlar", []):
         etiket = yayin["etiket"]
-        durum_y = yayin_durumu(lambda *a: k.git(*a).returncode, etiket)
+        durum_y = ("icerildi" if etiket in icerilen
+                   else yayin_durumu(lambda *a: k.git(*a).returncode, etiket))
         if durum_y == "cozulemedi":
             # Etiket çözülemiyorsa bu yayının İÇERİLİP içerilmediği de ÖLÇÜLEMEZ ⇒ bekleyen say.
             cozulemeyen.append(etiket)
@@ -2325,6 +2400,140 @@ def butunluk_rapor_satiri(adim: dict) -> str:
     return f"- {adim['ad']}: {not_ if not_.startswith(durum) else f'{durum} — {not_}'}"
 
 
+# P8 (K3 kararı, kullanıcı 2026-09-14): bütünlük turunun EK kontrolleri — B1 · B2 · B4. Hepsi WARN ölçümüdür,
+# akışı ve `butunluk`un çıkış kodunu DEĞİŞTİRMEZ (BLOCKER'a yükseltme ayrı onay ister). B3 (diskte olup zincire
+# bağlanmayan validator) burada YOK: K3 onu `sap-code-review` testinin ters yönlü genişletmesi olarak koydu.
+# Ortak sınır (kapsam beyanı her koşumda basılır): kod bloğu ve satır içi kod (`…`) içindeki bağlantılar ÖRNEKTİR,
+# taranmaz · http(s)/mailto ve `#çapa` atlanır · çapanın hedefte VAR olduğu ölçülmez.
+_KOD_BLOGU = re.compile(r"```.*?```", re.S)
+_SATIR_KODU = re.compile(r"`[^`\n]*`")
+_MD_BAG = re.compile(r"\]\(<?([^)\s>]+)>?(?:\s+\"[^\"]*\")?\)")
+_SKILL_REF = re.compile(r"(?<![\w./-])((?:scripts|references|assets|templates)/[\w./-]+"
+                        r"\.(?:py|md|json|ps1|cmd|txt|ya?ml|abap))")
+EK_KONTROL_GOSTER = 5
+
+
+def _kodsuz(metin: str) -> str:
+    return _SATIR_KODU.sub("", _KOD_BLOGU.sub("", metin))
+
+
+def _goreli_baglar(metin: str) -> list[str]:
+    """Markdown bağlantılarının GÖRELİ dosya hedefleri (çapa ve sorgu atılmış, %-kodu çözülmüş)."""
+    from urllib.parse import unquote
+    sonuc = []
+    for m in _MD_BAG.finditer(_kodsuz(metin)):
+        h = m.group(1)
+        if h.startswith("#") or re.match(r"^[A-Za-z][\w+.-]*:", h):
+            continue
+        h = unquote(h.split("#", 1)[0].split("?", 1)[0])
+        if h:
+            sonuc.append(h)
+    return sonuc
+
+
+def _metin(yol: Path) -> str | None:
+    try:
+        return yol.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return None
+
+
+def ek_kontrol_b1(kok: Path) -> dict:
+    """B1: `memory/MEMORY.md` indeksi ↔ `memory/*.md` dosyaları, iki yönde."""
+    kayit = {"kod": "B1", "ad": "memory indeksi ↔ ders dosyaları", "bulgular": [], "olculemedi": None,
+             "kapsam": "memory/MEMORY.md bağlantıları ↔ memory/*.md (MEMORY.md hariç); alt dizinler taranmaz"}
+    mem = kok / "memory"
+    metin = _metin(mem / "MEMORY.md")
+    if metin is None:
+        kayit["olculemedi"] = "memory/MEMORY.md okunamadı"
+        return kayit
+    hedefler = {h for h in _goreli_baglar(metin) if h.endswith(".md")}
+    for h in sorted(hedefler):
+        if not (mem / h).is_file():
+            kayit["bulgular"].append(f"indekste var, dosya yok: memory/{h}")
+    adlar = {Path(h).name for h in hedefler}
+    for d in sorted(mem.glob("*.md")):
+        if d.name != "MEMORY.md" and d.name not in adlar:
+            kayit["bulgular"].append(f"dosya var, indekste yok: memory/{d.name}")
+    return kayit
+
+
+def ek_kontrol_b2(kok: Path) -> dict:
+    """B2: skill metninin (SKILL.md + references/*.md) andığı scripts/references/assets/templates yolu var mı."""
+    kayit = {"kod": "B2", "ad": "skill metninin andığı dosyalar", "bulgular": [], "olculemedi": None,
+             "kapsam": "skills/*/ ve skills-sap/*/ altındaki SKILL.md + references/*.md; yol skill dizinine, "
+                       "metnin dizinine, depo köküne ya da BAŞKA bir skill dizinine göre çözülürse var sayılır "
+                       "(çapraz skill atfı); kod blokları DAHİL taranır (skill komutları orada yazılır)"}
+    skilller = sorted(list(kok.glob("skills/*/SKILL.md")) + list(kok.glob("skills-sap/*/SKILL.md")))
+    if not skilller:
+        kayit["olculemedi"] = "skill bulunamadı"
+        return kayit
+    skill_dizinleri = [s.parent for s in skilller]
+    for skill in skilller:
+        sd = skill.parent
+        for f in [skill] + sorted(sd.glob("references/*.md")):
+            metin = _metin(f)
+            if metin is None:
+                kayit["bulgular"].append(f"okunamadı: {f.relative_to(kok).as_posix()}")
+                continue
+            for y in sorted(set(_SKILL_REF.findall(metin))):
+                adaylar = [sd / y, f.parent / y, kok / y] + [d / y for d in skill_dizinleri]
+                if not any(a.exists() for a in adaylar):
+                    kayit["bulgular"].append(f"{f.relative_to(kok).as_posix()} → {y} yok")
+    return kayit
+
+
+def ek_kontrol_b4(kok: Path, izlenen: list[str]) -> dict:
+    """B4: izlenen markdown dosyalarındaki göreli bağlantıların hedefi var mı."""
+    kayit = {"kod": "B4", "ad": "markdown göreli bağlantıları", "bulgular": [], "olculemedi": None,
+             "kapsam": "git'in izlediği *.md (tests/ dizinleri hariç: örnek girdi); yalnız hedef dosya/dizin "
+                       "varlığı, çapa değil; kod bloğu ve satır içi koddaki örnekler hariç"}
+    mdler = [y for y in izlenen if y.lower().endswith(".md") and "tests" not in y.split("/")[:-1]]
+    if not mdler:
+        kayit["olculemedi"] = "izlenen markdown dosyası bulunamadı (git ls-files)"
+        return kayit
+    for y in mdler:
+        f = kok / y
+        metin = _metin(f) if f.is_file() else None
+        if metin is None:
+            continue
+        for h in _goreli_baglar(metin):
+            if not (f.parent / h).exists():
+                kayit["bulgular"].append(f"{y} → {h} yok")
+    return kayit
+
+
+def ek_kontroller(k: "Klon") -> list[dict]:
+    r = k.git("ls-files", "-z")
+    izlenen = [y for y in r.stdout.split("\0") if y] if r.returncode == 0 else []
+    sonuc = []
+    for islev in (lambda: ek_kontrol_b1(k.kok), lambda: ek_kontrol_b2(k.kok),
+                  lambda: ek_kontrol_b4(k.kok, izlenen)):
+        try:
+            sonuc.append(islev())
+        except Exception as e:  # noqa: BLE001 — ek kontrol çökerse akış durmaz, ÖLÇÜLEMEDİ yazılır
+            sonuc.append({"kod": "?", "ad": "ek kontrol", "bulgular": [],
+                          "olculemedi": f"{type(e).__name__}: {e}"[:300], "kapsam": ""})
+    return sonuc
+
+
+def ek_kontrol_satirlari(ek: list[dict]) -> list[str]:
+    """Hem `butunluk` çıktısı hem RAPOR.md için: kontrol başına özet + ilk birkaç bulgu + KAPSAM."""
+    satirlar = []
+    for x in ek:
+        if x.get("olculemedi"):
+            satirlar.append(f"[ÖLÇÜLEMEDİ] {x['kod']} {x['ad']}: {x['olculemedi']} ('temiz' DEĞİL)")
+        elif x["bulgular"]:
+            satirlar.append(f"[WARN] {x['kod']} {x['ad']}: {len(x['bulgular'])} bulgu (engellemez)")
+            satirlar += [f"    · {b}" for b in x["bulgular"][:EK_KONTROL_GOSTER]]
+            if len(x["bulgular"]) > EK_KONTROL_GOSTER:
+                satirlar.append(f"    · … +{len(x['bulgular']) - EK_KONTROL_GOSTER} (tam liste butunluk.json)")
+        else:
+            satirlar.append(f"[OK] {x['kod']} {x['ad']}: bulgu yok")
+        satirlar.append(f"    KAPSAM — {x.get('kapsam', '')}")
+    return satirlar
+
+
 def komut_butunluk(b: Baglam, args) -> int:
     k = b.k
     plan = _oku(k.durum_dizini / "plan.json", {"kalemler": []})
@@ -2407,15 +2616,19 @@ def komut_butunluk(b: Baglam, args) -> int:
     for g in guvence:
         print(g)
 
+    ek = ek_kontroller(k)
+    for satir in ek_kontrol_satirlari(ek):
+        print(satir)
+
     fail = [a for a in adimlar if a.get("cikis") not in (0, None)]
     olculemedi = [a for a in adimlar if butunluk_durumu(a) == "ÖLÇÜLEMEDİ"]
     atlandi = [a for a in adimlar if butunluk_durumu(a) == "ATLANDI"]
     _yaz_json(k.durum_dizini / "butunluk.json", {
         "zaman": _simdi(), "plan": _plan_muhru(plan), "adimlar": adimlar,
-        "asgari_guvence": guvence,
-        "kapsam_disi": "B1–B4 kontrolleri (memory indeksi, skill referansları, ters yön "
-                       "validator, markdown link) BU TURDA YOK — iş paketi P8. Koşulamayan "
-                       "adımlar 'ÖLÇÜLEMEDİ' yazılır; ölçülemedi ≠ temiz.",
+        "asgari_guvence": guvence, "ek_kontroller": ek,
+        "kapsam_disi": "B3 (diskte olup zincire bağlanmayan validator) bu turda YOK — K3 kararı onu "
+                       "sap-code-review testinin genişletmesi olarak koydu. B1/B2/B4 WARN'dır, "
+                       "engellemez. Koşulamayan adımlar 'ÖLÇÜLEMEDİ' yazılır; ölçülemedi ≠ temiz.",
     })
     print(f"Bütünlük: {len(adimlar) - len(fail) - len(olculemedi) - len(atlandi)} geçti · {len(fail)} FAIL · "
           f"{len(olculemedi)} ÖLÇÜLEMEDİ · {len(atlandi)} ATLANDI (koşul gereği, alarm değil)")
@@ -2733,6 +2946,52 @@ def _kapanis_git(b: Baglam, plan: dict, durum: dict, secili: set,
     return kod
 
 
+KAPANIS_INSTALL_ZAMAN_ASIMI = 300
+
+
+def _uygulanan_yeniden_baslat(plan: dict, durum: dict, secili: set) -> str | None:
+    """Z241: yeniden başlatma gereksinimi YALNIZ bu turda diske inen (seçili + `dogrulandi`)
+    dosyalardan. `plan["yeniden_baslat"]` seçilmeyen kalemleri de sayar; install.py'yi ona göre
+    koşmak gereksiz yazım olurdu. Tanınmayan `etkin` fail-closed: en yüksek gereksinim."""
+    sonuc = None
+    for kalem in plan.get("kalemler", []):
+        if kalem.get("id") not in secili:
+            continue
+        for d in kalem.get("dosyalar", []):
+            if (durum.get("dosyalar", {}).get(d.get("yol"), {}) or {}).get("durum") != "dogrulandi":
+                continue
+            try:
+                gerek = etkin_davranis(d.get("etkin"))["yeniden_baslat"]
+            except BilinmeyenEtkin:
+                gerek = "install-sonra-yeni-oturum"
+            if YENIDEN_BASLAT_SIRA.index(gerek) > YENIDEN_BASLAT_SIRA.index(sonuc):
+                sonuc = gerek
+    return sonuc
+
+
+def _kapanis_install(k: Klon) -> dict:
+    """Klondaki install.py'yi BAYRAKSIZ koşar (SAP durumu config'ten korunur). Tarayıcı ve Python
+    paketi adımları kapatılır: onları akışın 16. ve 17. adımları ayrıca koşar (çift iş olmasın).
+    Döner: {cikis: int|None, ozet: str}. Çıkış None = koşulamadı (betik yok / zaman aşımı)."""
+    betik = k.kok / "scripts" / "install.py"
+    if not betik.is_file():
+        return {"cikis": None, "ozet": "ÖLÇÜLEMEDİ — scripts/install.py yok"}
+    env, tmp = _izole_tmp(k)
+    env.update({"AXET_TARAYICI_HAZIRLA": "0", "AXET_PAKET_KUR": "0"})
+    try:
+        r = _run([sys.executable, str(betik)], k.kok, env=env,
+                 timeout=KAPANIS_INSTALL_ZAMAN_ASIMI)
+    except subprocess.TimeoutExpired:
+        return {"cikis": None, "ozet": f"ÖLÇÜLEMEDİ — {KAPANIS_INSTALL_ZAMAN_ASIMI} sn zaman aşımı"}
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    son = [s.strip() for s in ((r.stdout or "") + (r.stderr or "")).splitlines() if s.strip()]
+    anahtar = [s for s in son if s.startswith(("Değişiklik yok", "Yazıldı", "HATA", "İşlem"))]
+    secilen = (anahtar[:3] or son[-1:])
+    return {"cikis": r.returncode,
+            "ozet": f"çıkış {r.returncode}" + (" · " + " · ".join(secilen)[:400] if secilen else "")}
+
+
 def komut_kapanis(b: Baglam, args) -> int:
     k, plan = b.k, plan_oku(b.k)
     durum = durum_oku(k)
@@ -2859,6 +3118,10 @@ def komut_kapanis(b: Baglam, args) -> int:
     if butunluk:
         rapor += [butunluk_rapor_satiri(a) for a in butunluk["adimlar"]]
         rapor += ["", "## Asgari güvence"] + [f"- {g}" for g in butunluk["asgari_guvence"]]
+        if butunluk.get("ek_kontroller") is not None:
+            rapor += ["", "## Ek kontroller (P8 — WARN, engellemez)"] + [
+                f"- {x.strip()}" if not x.startswith("    ") else f"  {x.strip()}"
+                for x in ek_kontrol_satirlari(butunluk["ek_kontroller"])]
     else:
         rapor += ["- ÖLÇÜLEMEDİ (bütünlük turu koşmadı) — 'temiz' DEĞİL"]
 
@@ -2871,6 +3134,31 @@ def komut_kapanis(b: Baglam, args) -> int:
                                   if d["etkin"] in ("yeni-oturum", "install-sonra-yeni-oturum")}))
         rapor += ["", f"## aXet'i kapat-aç\ngerekli — {plan['yeniden_baslat']} "
                       f"(neden: sınıf {sebep})"]
+    # Z241: `install-sonra-yeni-oturum` adımını ajana bırakmak tutmadı (ölçüldü 2026-11-17: model
+    # yalnız "kapat-aç" dedi). Kapanış install.py'yi KENDİSİ koşar ve sonucu makinece okunur tek
+    # satırla bildirir (`YENİDEN BAŞLAT: …`). Koşma şartı (ölçüldü 2026-12-15, yalıtılmış config):
+    # bayraksız install.py idempotent (aynı config'te ikinci koşum "Değişiklik yok", md5 eşit) ve
+    # SAP paketi / SAP yazma durumunu bayraktan değil config'ten + bayrak dosyasından OKUR ⇒
+    # kullanıcının son kurulum bayraklarını bilmek gerekmez.
+    yb_satiri = None
+    if kod in (0, 3):
+        yb = _uygulanan_yeniden_baslat(plan, durum, secili)
+        if yb == "install-sonra-yeni-oturum":
+            ins = _kapanis_install(k)
+            rapor += [f"install.py (kapanışta motor koşturdu): {ins['ozet']}"]
+            if ins["cikis"] == 0:
+                yb_satiri = ("YENİDEN BAŞLAT: yeni-oturum — install.py kapanışta koştu (çıkış 0); "
+                             "şimdi aXet'i kapat-aç")
+            else:
+                yb_satiri = (f"YENİDEN BAŞLAT: install-sonra-yeni-oturum — install.py kapanışta "
+                             f"BAŞARISIZ ({ins['ozet']}); kullanıcı kendi terminalinde koşsun: "
+                             f"python \"{k.kok / 'scripts' / 'install.py'}\" — sonra aXet'i kapat-aç")
+                rapor += ["⚠ install.py başarısız: yeni izin/config kuralları global config'e "
+                          "YAZILMADI; komutu kullanıcı kendi terminalinde koşmalı."]
+        elif yb == "yeni-oturum":
+            yb_satiri = "YENİDEN BAŞLAT: yeni-oturum — aXet'i kapat-aç"
+        else:
+            yb_satiri = "YENİDEN BAŞLAT: gerekmez"
 
     if eksikler:
         rapor += ["", "## KAPANMADI — eksikler"] + [f"- {e}" for e in eksikler]
@@ -2890,6 +3178,8 @@ def komut_kapanis(b: Baglam, args) -> int:
         print("EKSİK: " + e, file=sys.stderr)
 
     print((k.durum_dizini / "RAPOR.md").read_text(encoding="utf-8"))
+    if yb_satiri:
+        print(yb_satiri)
     if kod == 0 and borc and borc.get("bozuk"):
         print("KAPANDI — test borcu ÖLÇÜLEMEDİ: %testler --hepsi (borç kaydı okunamadı; "
               "ölçülmedi ≠ yeşil)")
@@ -3071,6 +3361,18 @@ def komut_hazirla(b: Baglam | None, args, klon: Klon) -> int:
     klon.durum_dizini.mkdir(parents=True, exist_ok=True)
     # Z69/Z69b: iş yoksa geri dönüş noktası (anlık commit + etiket) ATILMAZ — `onkontrol` atlanmış
     # olsa bile yan etkinin olduğu yerde de ölçülür. Ölçülemezse (None) eski davranış: etiket atılır.
+    # Z225: önce bu turun etiketi var mı — varsa plan hesabı da (Z224) yeniden koşmaz.
+    onceki = _bu_turun_geri_donus_noktasi(klon)
+    if onceki:
+        print(f"Geri dönüş noktası bu turda zaten atılmış: {onceki} — yeni etiket ATILMADI "
+              f"(kesintiden sonra sürme, Z225). Kaldığın adım: `guncelle.py devam`.")
+        f = klon.git("fetch", "--tags", "origin")
+        if f.returncode != 0:
+            print(f"DUR: `git fetch --tags` başarısız: {f.stderr.strip()} "
+                  f"(ağ ya da depo sorunu → şimdi güncellenemez)", file=sys.stderr)
+            return 2
+        print(f"Geri dönüş noktası: {onceki}")
+        return 0
     guncel, satir = _bekleyen_yok_mu(klon, args)
     if guncel:
         print(satir + " Geri dönüş noktası atılmadı; yapılacak iş yok.")
@@ -3107,10 +3409,177 @@ def komut_hazirla(b: Baglam | None, args, klon: Klon) -> int:
     return 0
 
 
+def _an(metin) -> datetime.datetime | None:
+    """ISO damgayı saat dilimli ANA çevirir (Z65 kuralı); okunamazsa None."""
+    if not isinstance(metin, str):
+        return None
+    try:
+        an = datetime.datetime.fromisoformat(metin)
+    except (ValueError, OverflowError):
+        return None
+    return an if an.tzinfo else an.astimezone()
+
+
+def _bu_turun_geri_donus_noktasi(klon: Klon) -> str | None:
+    try:
+        return _bu_turun_geri_donus_noktasi_(klon)
+    except (Dur, OSError, ValueError, KeyError, TypeError):
+        return None      # ölçülemedi ⇒ eski davranış (anlık commit + yeni etiket)
+
+
+def _bu_turun_geri_donus_noktasi_(klon: Klon) -> str | None:
+    """Z225: `hazirla` aynı turda İKİNCİ kez çağrıldıysa bu turun etiketi (yoksa None).
+
+    Ölçülen vaka (2026-10-28): model ağ geçidi 429 verince her "devam et"te akış `hazirla`dan
+    yeniden başladı ⇒ 3 etiket, 3 kez plan hesabı. Daha kötüsü: `uygula` yarıda kesildiyse ikinci
+    `hazirla` motorun YARIM yazdığı dosyaları "yerel anlık" commit'e alır ve yeni etiket o yarım
+    hâli geri dönüş noktası yapardı.
+    Yeniden kullanma şartları (hepsi): `hazirla.json` okunur · etiketi çözülür ve HEAD'i gösterir
+    (arada kapanış commit'i yok) · izlenen her kirli yol motorun BU TURDA yazdığı bir yoldur
+    (`durum.json`'da `hazirla` anından sonraki kayıt; taşımada hedef yol da). Kullanıcının kendi
+    değiştirdiği izlenen dosya varsa eski davranış: anlık commit + yeni etiket (o değişiklik eski
+    etikette YOKTUR, geri alma onu kaybettirirdi).
+    """
+    h = _oku(klon.durum_dizini / "hazirla.json", None)
+    if not isinstance(h, dict) or not isinstance(h.get("etiket"), str):
+        return None
+    etiket, bas = h["etiket"], _an(h.get("zaman"))
+    head = klon.git("rev-parse", "--verify", "--quiet", "HEAD^{commit}").stdout.strip()
+    hedef = klon.git("rev-parse", "--verify", "--quiet", f"refs/tags/{etiket}^{{commit}}").stdout.strip()
+    if not head or bas is None or hedef != head or h.get("commit") != head:
+        return None
+    st = klon.git("status", "--porcelain", "-z", "--untracked-files=no")
+    if st.returncode != 0:
+        return None
+    kirli: set[str] = set()
+    parcalar = [x for x in st.stdout.split("\0") if x]
+    i = 0
+    while i < len(parcalar):
+        girdi = parcalar[i]
+        kirli.add(girdi[3:])
+        if girdi[:1] in ("R", "C") or girdi[1:2] in ("R", "C"):
+            i += 1                       # -z biçiminde yeniden adlandırmanın eski yolu ayrı parça
+            if i < len(parcalar):
+                kirli.add(parcalar[i])
+        i += 1
+    if not kirli:
+        return etiket
+    plan = _oku(klon.durum_dizini / "plan.json", None) or {}
+    hedefler = {d["yol"]: d.get("yeni_yol") for kalem in plan.get("kalemler", [])
+                for d in kalem.get("dosyalar", []) if isinstance(d, dict) and "yol" in d}
+    motorun: set[str] = set()
+    for yol, kayit in (durum_oku(klon).get("dosyalar") or {}).items():
+        an = _an(kayit.get("zaman")) if isinstance(kayit, dict) else None
+        if an is not None and an >= bas:
+            motorun.add(yol)
+            if hedefler.get(yol):
+                motorun.add(hedefler[yol])
+    return etiket if kirli <= motorun else None
+
+
+DEVAM_AZAMI_SAAT = 24   # bundan eski yarım tur "kaldığın yer" sayılmaz: plan bayatlamış olabilir
+
+
+def komut_devam(klon: Klon, args) -> int:
+    """Z225: kesintiden (429, oturum kapanması) sonra akışın KALDIĞI adım — salt okur.
+
+    Kanıt `.axet-guncelleme/` dosyalarının zamanıdır: her adımın dosyası bu turun `hazirla.json`'undan
+    SONRA yazıldıysa o adım bu turda tamamlanmıştır. Dosyalar turlar arasında silinmez; bu yüzden
+    "dosya var" değil "bu turda yazıldı" sorulur. Son satır makinece okunur:
+    `SIRADAKİ: <adım no> — <komut>` (GUNCELLE.md akış tablosunun numaraları).
+    """
+    d = klon.durum_dizini
+    h = _oku(d / "hazirla.json", None)
+    hazirla_dosya = d / "hazirla.json"
+
+    def _bitir(no: str, ne: str, neden: str) -> int:
+        print(f"  {neden}")
+        print(f"SIRADAKİ: {no} — {ne}")
+        return 0
+
+    if not isinstance(h, dict) or not hazirla_dosya.is_file():
+        return _bitir("2", "guncelle.py onkontrol", "bu klonda yarım tur yok (hazirla.json yok)")
+    etiket = h.get("etiket")
+    bas = hazirla_dosya.stat().st_mtime
+    yas_saat = (time.time() - bas) / 3600
+    uygulanan = _oku(d / "uygulanan.json", {}) or {}
+    kapandi = any(isinstance(m, dict) and (_an(m.get("zaman")) or datetime.datetime.min.replace(
+                      tzinfo=datetime.timezone.utc)).timestamp() >= bas
+                  for m in (uygulanan.get("kalemler") or {}).values())
+    rapor = d / "RAPOR.md"
+    if kapandi or (rapor.is_file() and rapor.stat().st_mtime >= bas):
+        return _bitir("2", "guncelle.py onkontrol",
+                      f"son tur ({etiket}) KAPANMIŞ — yeni tur baştan başlar")
+    if not isinstance(etiket, str) or not klon.var_mi(f"refs/tags/{etiket}"):
+        return _bitir("2", "guncelle.py onkontrol",
+                      f"geri dönüş etiketi ({etiket}) klonda yok — tur baştan başlar")
+    if yas_saat > DEVAM_AZAMI_SAAT:
+        return _bitir("2", "guncelle.py onkontrol",
+                      f"yarım tur {yas_saat:.0f} saat önce başlamış (> {DEVAM_AZAMI_SAAT}) — "
+                      f"baştan başla; `hazirla` aynı etiketi yeniden kullanır, yenisini atmaz")
+
+    def _bu_tur(ad: str) -> bool:
+        y = d / ad
+        return y.is_file() and y.stat().st_mtime >= bas
+
+    print(f"  tur: {etiket} ({yas_saat * 60:.0f} dk önce başladı)")
+    print("  adım 3 hazirla: TAMAM — yeniden KOŞMA")
+    if not _bu_tur("plan.json"):
+        return _bitir("4", "guncelle.py plan", "plan bu turda üretilmemiş")
+    print("  adım 4 plan: TAMAM — yeniden koşma; tabloyu `guncelle.py durum` gösterir")
+    if not _bu_tur("secim.json"):
+        return _bitir("5", "plan tablosunu göster → guncelle.py sec …",
+                      "seçim bu turda yapılmamış")
+    print("  adım 5 seçim: TAMAM — kullanıcıya yeniden SORMA")
+    if not _bu_tur("olcum-once.json"):
+        return _bitir("6", "guncelle.py olc --asama once", "önce-ölçüm bu turda yok")
+    print("  adım 6 önce-ölçüm: TAMAM")
+    plan = _oku(d / "plan.json", {}) or {}
+    secim = _oku(d / "secim.json", {}) or {}
+    secili = set(secim.get("kalemler") or [])
+    yollar = [x["yol"] for kalem in plan.get("kalemler", []) if kalem.get("id") in secili
+              for x in kalem.get("dosyalar", []) if isinstance(x, dict) and "yol" in x]
+    dur = durum_oku(klon)
+    kayitlar = dur.get("dosyalar") or {}
+
+    def _bu_turda(kayit, kabul: tuple[str, ...]) -> bool:
+        if not isinstance(kayit, dict) or kayit.get("durum") not in kabul:
+            return False
+        an = _an(kayit.get("zaman"))
+        return an is not None and an.timestamp() >= bas
+
+    # "bekliyor" (uygula yargı vakasını böyle yazar) ve "uygulandi" (yazıldı, doğrulanmadı) BİTMEMİŞTİR.
+    islenen = [y for y in yollar if _bu_turda(kayitlar.get(y), ("dogrulandi", "atlandi", "geri_alindi"))]
+    dokunulan = [y for y in yollar if _bu_turda(kayitlar.get(y), ("bekliyor", "uygulandi", "dogrulandi",
+                                                                   "atlandi", "geri_alindi"))]
+    if len(islenen) < len(yollar):
+        no = "7" if not dokunulan else "7-9"
+        return _bitir(no, "guncelle.py uygula --otomatik, sonra kalan yargı vakaları "
+                          "(guncelle.py durum: 'bekliyor' satırları)",
+                      f"dosyalar: {len(islenen)}/{len(yollar)} bu turda tamamlandı")
+    print(f"  adım 7-8 dosyalar: TAMAM ({len(islenen)}/{len(yollar)})")
+    ozel = sorted({a for kalem in plan.get("kalemler", []) if kalem.get("id") in secili
+                   for a in kalem.get("ozel_adimlar", [])})
+    ozel_kayit = dur.get("ozel_adimlar") or {}
+    kalan = [a for a in ozel if not _bu_turda(ozel_kayit.get(a), ("kostu", "manuel"))]
+    if kalan:
+        return _bitir("9", "guncelle.py ozel-adim " + kalan[0],
+                      f"özel adımlar: {len(ozel) - len(kalan)}/{len(ozel)} bu turda koştu")
+    if ozel:
+        print(f"  adım 9 özel adımlar: TAMAM ({len(ozel)})")
+    if not _bu_tur("olcum-sonra.json"):
+        return _bitir("10", "guncelle.py olc --asama sonra", "sonra-ölçüm bu turda yok")
+    print("  adım 10 sonra-ölçüm: TAMAM")
+    if not _bu_tur("butunluk.json"):
+        return _bitir("12", "guncelle.py butunluk", "bütünlük turu bu turda yok")
+    print("  adım 12 bütünlük: TAMAM (FAIL varsa adım 13 döngüsü)")
+    return _bitir("14", "guncelle.py kapanis", "kapanış bu turda yapılmamış")
+
+
 # =====================================================================================================
 # CLI
 # =====================================================================================================
-BAGLAMSIZ = {"onkontrol", "hazirla"}
+BAGLAMSIZ = {"onkontrol", "hazirla", "devam"}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -3129,6 +3598,8 @@ def main(argv: list[str] | None = None) -> int:
     alt.add_parser("hazirla", help="yerel anlık commit + geri dönüş etiketi + fetch "
                                    "(1 = güncel, hiçbir şey atılmaz)")
     alt.add_parser("plan", help="plan.json üretir (0 plan var · 1 güncel · 2 hata)")
+    alt.add_parser("devam", help="kesintiden sonra kaldığın adım (salt okur; son satır "
+                                 "`SIRADAKİ: <adım> — <komut>`)")
 
     p = alt.add_parser("sec", help="kalem/paket seçimi")
     p.add_argument("--hepsi", action="store_true")
@@ -3178,6 +3649,8 @@ def main(argv: list[str] | None = None) -> int:
             return komut_onkontrol(None, args, klon)
         if args.altkomut == "hazirla":
             return komut_hazirla(None, args, klon)
+        if args.altkomut == "devam":
+            return komut_devam(klon, args)
         b = Baglam(klon, harita_yukle(args.harita))
         return {
             "plan": komut_plan, "sec": komut_sec, "olc": komut_olc, "uygula": komut_uygula,

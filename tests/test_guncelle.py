@@ -24,6 +24,7 @@ import json
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -701,6 +702,188 @@ class V4iTest(GuncelleTemel):
         self.assertNotEqual(r.returncode, 0, self.cikti(r))
         self.assertIn("plan üretildikten sonra değişmiş", self.cikti(r))
         self.assertEqual(self._disk(), b"elle degisti\n")
+
+
+_SAYACLI_KOSUCU = r"""
+import collections, importlib.util, json, subprocess, sys
+motor, *argv = sys.argv[1:]
+sayac = collections.Counter()
+_orj = subprocess.run
+def run(args, *a, **kw):
+    if args and str(args[0]) == "git":
+        i = 1
+        while i < len(args) and args[i] in ("-C", "-c"):
+            i += 2
+        alt = args[i] if i < len(args) else "?"
+        sayac[alt] += 1
+        if alt == "cat-file" and "blob" in args:
+            sayac["cat-file-blob"] += 1
+    return _orj(args, *a, **kw)
+subprocess.run = run
+spec = importlib.util.spec_from_file_location("guncelle_sayacli", motor)
+m = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(m)
+rc = m.main(argv)
+sys.stderr.write("SAYAC " + json.dumps(dict(sayac)) + "\n")
+sys.exit(rc)
+"""
+
+
+class Z224GitSurecButcesiTest(GuncelleTemel):
+    """Z224 (2026-12-15): `plan` hesabındaki git süreç sayısı `uygulanan.json`'un büyüklüğüyle ve
+    V4 dosyası sayısıyla BÜYÜMEZ.
+
+    Ölçülen kusur: tüketici klonunda `plan` ~1 dk sürüyordu. Sayaçlı koşum (546 dosyalık klon,
+    546 kayıtlı `uygulanan.json`): 1076 git süreci, 601'i `rev-parse` (`taban_ref` dosya başına
+    `var_mi`), 218'i `cat-file blob`, 99'u `check-attr`. Bütçe burada sayıyla konur ki süre
+    sessizce yeniden büyümesin (ölçülen ama bütçesiz sayı dersi).
+    """
+
+    def _sayacli_plan(self) -> dict:
+        kosucu = self.tmp / "sayacli.py"
+        kosucu.write_text(_SAYACLI_KOSUCU, encoding="utf-8")
+        r = subprocess.run([sys.executable, str(kosucu), str(GUNCELLE_PY), "--klon",
+                            str(self.f.tuketici), "plan"], cwd=str(self.tmp), env=self.env,
+                           capture_output=True, text=True, encoding="utf-8", errors="replace",
+                           stdin=subprocess.DEVNULL, timeout=300)
+        self.assertEqual(r.returncode, 0, self.cikti(r))
+        satir = [s for s in r.stderr.splitlines() if s.startswith("SAYAC ")]
+        self.assertEqual(len(satir), 1, self.cikti(r))
+        return json.loads(satir[0][6:])
+
+    def _uygulanan(self, dosyalar: dict) -> None:
+        d = self.f.durum_dizini()
+        d.mkdir(exist_ok=True)
+        (d / "uygulanan.json").write_text(json.dumps(
+            {"surum": 1, "dosyalar": dosyalar, "kalemler": {}}, ensure_ascii=False),
+            encoding="utf-8")
+
+    def test_rev_parse_sayisi_uygulanan_kaydi_sayisiyla_buyumez(self):
+        self.senaryolari_uygula()
+        self._uygulanan({})
+        bos = self._sayacli_plan()
+        agac = self.git(self.f.tuketici, "ls-tree", "-r", "--name-only", "HEAD").stdout.split()
+        self.assertGreaterEqual(len(agac), 10, "fixture kurgusu bozulmuş")
+        self._uygulanan({y: "v1" for y in agac})   # hepsi tek etikete bağlı
+        dolu = self._sayacli_plan()
+        # Tek ek etiket ⇒ en fazla birkaç ek süreç (ref çözümü + o etiketin ağacı); dosya başına DEĞİL.
+        self.assertLessEqual(dolu.get("rev-parse", 0) - bos.get("rev-parse", 0), 2,
+                             f"boş={bos} dolu={dolu} ({len(agac)} kayıt)")
+
+    def test_V4_dosyalari_icin_blob_ve_nitelik_toplu_okunur(self):
+        self.senaryolari_uygula()
+        s = self._sayacli_plan()
+        self.assertGreaterEqual(len([v for v in self.f.vakalar().values()
+                                     if v.startswith("V4")]), 3, "fixture kurgusu bozulmuş")
+        self.assertEqual(s.get("cat-file-blob", 0), 0, s)
+        self.assertLessEqual(s.get("check-attr", 0), 1, s)
+
+    def test_toplu_nitelik_okumasi_gitattributes_binaryyi_gorur(self):
+        """Toplu `check-attr` çıktısı yanlış ayrıştırılırsa uzantısız ikili dosya metin sanılır ve
+        3-yollu birleştirilir. Kontrol grubu: `PlanVakaTest.ALTIN` aynı dosyayı V4t bekler."""
+        self.senaryolari_uygula()
+        bilgi = self.f.tuketici / ".git" / "info"
+        bilgi.mkdir(parents=True, exist_ok=True)
+        (bilgi / "attributes").write_text("core/00-temel.md binary\n", encoding="utf-8")
+        s = self._sayacli_plan()
+        self.assertEqual(self.f.vakalar().get("core/00-temel.md"), "V4B")
+        self.assertLessEqual(s.get("check-attr", 0), 1, s)
+
+
+class Z225KesintidenSurmeTest(GuncelleTemel):
+    """Z225 (2026-12-15): 429/kesintiden sonra "devam et" akışı baştan almasın.
+
+    Ölçülen vaka (2026-10-28): her "devam et"te `hazirla` yeniden koştu ⇒ 3 geri dönüş etiketi ve
+    3 kez plan hesabı. Çare iki parça: `guncelle.py devam` kaldığın adımı söyler (dosya zamanları);
+    `hazirla` aynı turda ikinci kez çağrılırsa bu turun etiketini yeniden kullanır.
+    """
+
+    def _etiketler(self) -> list[str]:
+        return [e for e in self.git(self.f.tuketici, "tag", "--list",
+                                    "guncelle-oncesi-*").stdout.split() if e]
+
+    def _head(self) -> str:
+        return self.git(self.f.tuketici, "rev-parse", "HEAD").stdout.strip()
+
+    def _siradaki(self) -> str:
+        r = self.f.calistir("devam")
+        self.assertEqual(r.returncode, 0, self.cikti(r))
+        son = [s for s in r.stdout.splitlines() if s.startswith("SIRADAKİ: ")]
+        self.assertEqual(len(son), 1, self.cikti(r))
+        return son[0][len("SIRADAKİ: "):].split(" — ")[0]
+
+    def _ilk_yarisi(self) -> None:
+        self.senaryolari_uygula()
+        self.assertEqual(self.f.calistir("hazirla").returncode, 0)
+        self.assertEqual(self.f.calistir("plan").returncode, 0)
+        self.assertEqual(self.f.calistir("sec", "--hepsi").returncode, 0)
+
+    def test_ikinci_hazirla_yeni_etiket_atmaz(self):
+        self._ilk_yarisi()
+        etiketler, head = self._etiketler(), self._head()
+        self.assertEqual(len(etiketler), 1)
+        time.sleep(1.1)   # etiket adı saniye çözünürlüklü: yeni etiket atılsaydı adı farklı olurdu
+        r = self.f.calistir("hazirla")
+        self.assertEqual(r.returncode, 0, self.cikti(r))
+        self.assertIn("zaten atılmış", r.stdout)
+        self.assertEqual(self._etiketler(), etiketler)
+        self.assertEqual(self._head(), head)
+
+    def test_yarim_uygula_sonrasi_hazirla_motorun_yazdigini_commitlemez(self):
+        """Motorun bu turda yazdığı dosyalar kirliyken ikinci `hazirla` onları "yerel anlık"
+        commit'e alıp yarım hâli geri dönüş noktası yapmamalı."""
+        self._ilk_yarisi()
+        self.assertEqual(self.f.calistir("olc", "--asama", "once").returncode, 0)
+        r = self.f.calistir("uygula", "--otomatik")
+        self.assertIn(r.returncode, (0, 1), self.cikti(r))
+        kirli = self.git(self.f.tuketici, "status", "--porcelain", "--untracked-files=no").stdout
+        self.assertTrue(kirli.strip(), "fixture kurgusu bozulmuş: uygula hiçbir dosya yazmadı")
+        etiketler, head = self._etiketler(), self._head()
+        time.sleep(1.1)
+        r = self.f.calistir("hazirla")
+        self.assertEqual(r.returncode, 0, self.cikti(r))
+        self.assertEqual(self._etiketler(), etiketler)
+        self.assertEqual(self._head(), head, "yarım uygulanmış hâl commit'lenmemeli")
+
+    def test_kontrol_grubu_kullanici_degisikligi_varsa_yeni_etiket_atilir(self):
+        """Motorun yazmadığı izlenen dosya kirliyse eski etiket o değişikliği içermez ⇒ eski
+        davranış (anlık commit + yeni etiket) korunur."""
+        self._ilk_yarisi()
+        etiketler = self._etiketler()
+        self.f.yerel_degistir("tests/test_ornek.py", "# kullanicinin yeni satiri\n")
+        time.sleep(1.1)
+        r = self.f.calistir("hazirla")
+        self.assertEqual(r.returncode, 0, self.cikti(r))
+        self.assertNotIn("zaten atılmış", r.stdout)
+        self.assertEqual(len(self._etiketler()), len(etiketler) + 1)
+
+    def test_devam_kaldigin_adimi_dosya_zamanlarindan_soyler(self):
+        self.senaryolari_uygula()
+        self.assertEqual(self._siradaki(), "2")
+        self.assertEqual(self.f.calistir("hazirla").returncode, 0)
+        self.assertEqual(self._siradaki(), "4")
+        self.assertEqual(self.f.calistir("plan").returncode, 0)
+        self.assertEqual(self._siradaki(), "5")
+        self.assertEqual(self.f.calistir("sec", "--hepsi").returncode, 0)
+        self.assertEqual(self._siradaki(), "6")
+        self.assertEqual(self.f.calistir("olc", "--asama", "once").returncode, 0)
+        self.assertEqual(self._siradaki(), "7")
+        self.f.calistir("uygula", "--otomatik")
+        self.assertEqual(self._siradaki(), "7-9", "yargı vakaları açıkken dosya adımı sürüyor")
+
+    def test_devam_onceki_turun_dosyalarini_bu_tur_saymaz(self):
+        """Durum dosyaları turlar arasında SİLİNMEZ: önceki turun plan.json'u "plan yapıldı"
+        sanılmamalı (ölçüt varlık değil, `hazirla`dan SONRA yazılmış olmak)."""
+        self.senaryolari_uygula()
+        self.assertEqual(self.f.calistir("plan").returncode, 0)   # eski turun artığı
+        time.sleep(1.1)
+        self.assertEqual(self.f.calistir("hazirla").returncode, 0)
+        self.assertEqual(self._siradaki(), "4")
+
+    def test_devam_kapanmis_turda_bastan_baslatir(self):
+        self._ilk_yarisi()
+        (self.f.durum_dizini() / "RAPOR.md").write_text("# rapor\n", encoding="utf-8")
+        self.assertEqual(self._siradaki(), "2")
 
 
 class PlanKenarTest(GuncelleTemel):
@@ -1964,6 +2147,114 @@ class AkisTemel(GuncelleTemel):
             self.assertEqual(r.returncode, 0, f"{yol}: {self.cikti(r)}")
 
 
+class Z241KapanisInstallTest(AkisTemel):
+    """Z241 (2026-12-15): `install-sonra-yeni-oturum` gerektiren dosya bu turda indiyse kapanış
+    install.py'yi KENDİSİ koşar ve makinece okunur `YENİDEN BAŞLAT:` satırını basar.
+
+    Ölçülen kusur (2026-11-17): akış tablosunun 15. adımı "önce install.py" diyordu, model yalnız
+    "kapat-aç" dedi. Kontrol grubu: fixture'ın varsayılan akışında `config/permissions.json`
+    yerelde yeniyle aynı (V4e, inmez) ⇒ gereksinim `yeni-oturum`, install KOŞMAZ.
+    Gerçek motorun satırı izleyip izlemediği bu testte ÖLÇÜLMEZ (motor ölçümü bekliyor).
+    """
+
+    ISARET = "kapanis-install-bozuk.isaret"
+
+    def setUp(self) -> None:
+        GuncelleTemel.setUp(self)
+        self.senaryolari_uygula()
+        if self._config_inmeli():
+            # permissions.json yerelde DEĞİŞMEMİŞ ⇒ V1 (iner) ⇒ install-sonra-yeni-oturum
+            self.f.yerel_degistir("config/permissions.json", V1_AGAC["config/permissions.json"])
+            # sahte install.py: işaret dosyası varsa çıkış 1 (özel adımda değil kapanışta bozulsun)
+            self.f.yerel_degistir("scripts/install.py",
+                                  "import sys, pathlib\nprint('install v1 calisti')\n"
+                                  f"sys.exit(1 if pathlib.Path(r'{self.tmp / self.ISARET}').exists() else 0)\n")
+        self.assertEqual(self.hazirla_ve_planla().returncode, 0)
+        self.assertEqual(self.f.calistir("sec", "--hepsi").returncode, 0)
+
+    def _config_inmeli(self) -> bool:
+        return not self._testMethodName.startswith("test_kontrol")
+
+    def _kapanis(self) -> subprocess.CompletedProcess:
+        self.assertEqual(self.f.calistir("olc", "--asama", "once").returncode, 0)
+        self.assertEqual(self.f.calistir("uygula", "--otomatik").returncode, 0)
+        self._tum_yargilari_kapat()
+        self.ozel_adimlari_kostur()
+        self.assertEqual(self.f.calistir("olc", "--asama", "sonra").returncode, 0)
+        self.assertEqual(self.f.calistir("butunluk").returncode, 0)
+        return self.f.calistir("kapanis")
+
+    def _yb(self, r) -> str:
+        satir = [s for s in r.stdout.splitlines() if s.startswith("YENİDEN BAŞLAT: ")]
+        self.assertEqual(len(satir), 1, self.cikti(r))
+        return satir[0]
+
+    def test_install_gerektiren_dosya_indiyse_kapanis_install_kosar(self):
+        self.assertEqual(self.f.vakalar().get("config/permissions.json"), "V1", "fixture kurgusu")
+        r = self._kapanis()
+        self.assertEqual(r.returncode, 0, self.cikti(r))
+        self.assertTrue(self._yb(r).startswith("YENİDEN BAŞLAT: yeni-oturum — install.py kapanışta "
+                                               "koştu (çıkış 0)"), self.cikti(r))
+        rapor = (self.f.durum_dizini() / "RAPOR.md").read_text(encoding="utf-8")
+        self.assertIn("install.py (kapanışta motor koşturdu): çıkış 0 · install v1 calisti", rapor)
+
+    def test_install_kapanista_bozulursa_komutla_bildirir(self):
+        # özel adım da install.py'yi koşar ⇒ işaret yalnız kapanıştan hemen önce konur
+        self.assertEqual(self.f.calistir("olc", "--asama", "once").returncode, 0)
+        self.assertEqual(self.f.calistir("uygula", "--otomatik").returncode, 0)
+        self._tum_yargilari_kapat()
+        self.ozel_adimlari_kostur()
+        self.assertEqual(self.f.calistir("olc", "--asama", "sonra").returncode, 0)
+        self.assertEqual(self.f.calistir("butunluk").returncode, 0)
+        (self.tmp / self.ISARET).write_text("x", encoding="utf-8")
+        r = self.f.calistir("kapanis")
+        yb = self._yb(r)
+        self.assertTrue(yb.startswith("YENİDEN BAŞLAT: install-sonra-yeni-oturum — install.py "
+                                      "kapanışta BAŞARISIZ (çıkış 1"), yb)
+        self.assertIn("scripts", yb)
+        self.assertIn("install.py\" — sonra aXet'i kapat-aç", yb)
+
+    def test_kontrol_grubu_install_gerekmeyen_turda_install_kosmaz(self):
+        self.assertNotIn("config/permissions.json", self.f.vakalar(), "fixture kurgusu (V4e)")
+        r = self._kapanis()
+        self.assertEqual(r.returncode, 0, self.cikti(r))
+        self.assertEqual(self._yb(r), "YENİDEN BAŞLAT: yeni-oturum — aXet'i kapat-aç")
+        rapor = (self.f.durum_dizini() / "RAPOR.md").read_text(encoding="utf-8")
+        self.assertNotIn("kapanışta motor koşturdu", rapor)
+
+
+class P8ButunlukEkKontrolTest(AkisTemel):
+    """P8: ek kontroller bütünlük turunda koşar, WARN'ları `butunluk.json` ve RAPOR.md'ye yazar ve çıkış
+    kodunu DEĞİŞTİRMEZ (K3: engellemez). Fixture'da `memory/` yok ⇒ B1 ÖLÇÜLEMEDİ (temiz DEĞİL) görünmeli."""
+
+    def setUp(self) -> None:
+        GuncelleTemel.setUp(self)
+        self.senaryolari_uygula()
+        self.f.yerel_degistir("skills/ornek-skill/SKILL.md", V1_AGAC["skills/ornek-skill/SKILL.md"]
+                              + "bkz. references/eksik.md ve [kirik](yok.md)\n")
+        self.assertEqual(self.hazirla_ve_planla().returncode, 0)
+        self.assertEqual(self.f.calistir("sec", "--hepsi").returncode, 0)
+
+    def test_ek_kontroller_WARN_yazar_engellemez_RAPORa_girer(self):
+        self.assertEqual(self.f.calistir("olc", "--asama", "once").returncode, 0)
+        self.assertEqual(self.f.calistir("uygula", "--otomatik").returncode, 0)
+        self._tum_yargilari_kapat()
+        self.ozel_adimlari_kostur()
+        self.assertEqual(self.f.calistir("olc", "--asama", "sonra").returncode, 0)
+        r = self.f.calistir("butunluk")
+        self.assertEqual(r.returncode, 0, self.cikti(r))
+        self.assertIn("[WARN] B2 skill metninin andığı dosyalar: 1 bulgu (engellemez)", r.stdout)
+        self.assertIn("skills/ornek-skill/SKILL.md → yok.md yok", r.stdout)
+        self.assertIn("[ÖLÇÜLEMEDİ] B1", r.stdout)
+        kayit = json.loads((self.f.durum_dizini() / "butunluk.json").read_text(encoding="utf-8"))
+        self.assertEqual([x["kod"] for x in kayit["ek_kontroller"]], ["B1", "B2", "B4"])
+        r = self.f.calistir("kapanis")
+        self.assertEqual(r.returncode, 0, self.cikti(r))
+        rapor = (self.f.durum_dizini() / "RAPOR.md").read_text(encoding="utf-8")
+        self.assertIn("## Ek kontroller (P8 — WARN, engellemez)", rapor)
+        self.assertIn("references/eksik.md yok", rapor)
+
+
 class VTBTasimaTest(AkisTemel):
     """Z66 ③: tabanı çözülemeyen (VTB) dosya yayında TAŞINIYORSA hedef yol kaybolmamalı.
 
@@ -2889,6 +3180,64 @@ class Z163ButunlukRaporSatiriTest(unittest.TestCase):
         # plan boş ⇒ üst sınıf yok ⇒ koşullu 3 adım ATLANDI; bütçe 0 ⇒ koşulsuz 2 adım ÖLÇÜLEMEDİ
         self.assertEqual(ozet, ["Bütünlük: 0 geçti · 0 FAIL · 2 ÖLÇÜLEMEDİ · 3 ATLANDI (koşul gereği, alarm değil)"],
                          out.getvalue())
+
+
+class P8EkKontrolBirimTest(GeciciTest):
+    """P8 (K3 kararı): bütünlük turunun B1/B2/B4 ek kontrolleri — her biri için bilinen doğru-pozitif
+    (kırık bağ bulunur) + doğru-negatif (sağlam ağaç bulgusuz) + örnek metin (kod içi) bulgu SAYILMAZ."""
+
+    @classmethod
+    def setUpClass(cls):
+        sys.path.insert(0, str(AXET_HOME / "scripts"))
+        import guncelle  # noqa: PLC0415
+        cls.g = guncelle
+
+    def _agac(self, dosyalar: dict) -> Path:
+        kok = self.tmp / "agac"
+        for yol, icerik in dosyalar.items():
+            h = kok / yol
+            h.parent.mkdir(parents=True, exist_ok=True)
+            h.write_text(icerik, encoding="utf-8")
+        return kok
+
+    def test_B1_iki_yonlu_fark_ve_kod_ici_ornek(self):
+        kok = self._agac({
+            "memory/MEMORY.md": "- [a](feedback_a.md)\n- [yok](feedback_yok.md)\n- örnek `[x](dosya.md)`\n",
+            "memory/feedback_a.md": "a\n", "memory/feedback_yetim.md": "y\n"})
+        b = self.g.ek_kontrol_b1(kok)["bulgular"]
+        self.assertEqual(sorted(b), ["dosya var, indekste yok: memory/feedback_yetim.md",
+                                     "indekste var, dosya yok: memory/feedback_yok.md"])
+
+    def test_B1_KONTROL_tutarli_indeks_bulgusuz_ve_indeks_yoksa_OLCULEMEDI(self):
+        kok = self._agac({"memory/MEMORY.md": "- [a](feedback_a.md)\n", "memory/feedback_a.md": "a\n"})
+        self.assertEqual(self.g.ek_kontrol_b1(kok)["bulgular"], [])
+        bos = self.g.ek_kontrol_b1(self.tmp / "yok")
+        self.assertTrue(bos["olculemedi"])
+
+    def test_B2_skill_referansi_eksik_ve_capraz_skill_atfi(self):
+        kok = self._agac({
+            "skills/a/SKILL.md": "bkz. references/var.md ve references/eksik.md ve references/ortak.md\n",
+            "skills/a/references/var.md": "x\n",
+            "skills-sap/b/SKILL.md": "x\n", "skills-sap/b/references/ortak.md": "x\n"})
+        b = self.g.ek_kontrol_b2(kok)["bulgular"]
+        self.assertEqual(b, ["skills/a/SKILL.md → references/eksik.md yok"])
+
+    def test_B4_kirik_bag_bulunur_kontrol_grubu_ve_ornekler_atlanir(self):
+        kok = self._agac({
+            "docs/a.md": "[var](b.md) [kirik](yok.md) [dis](https://example.invalid/x.md) [capa](#baslik)\n"
+                         "`[ornek](dosya.md)`\n```\n[blok](blok.md)\n```\n",
+            "docs/b.md": "x\n", "skills/s/tests/samples/ornek.md": "[resim](ekran.png)\n"})
+        izlenen = ["docs/a.md", "docs/b.md", "skills/s/tests/samples/ornek.md"]
+        b = self.g.ek_kontrol_b4(kok, izlenen)["bulgular"]
+        self.assertEqual(b, ["docs/a.md → yok.md yok"])
+
+    def test_satirlar_WARN_ve_KAPSAM_basar(self):
+        ek = [{"kod": "B4", "ad": "x", "bulgular": ["a", "b"], "olculemedi": None, "kapsam": "K"},
+              {"kod": "B1", "ad": "y", "bulgular": [], "olculemedi": "okunamadı", "kapsam": "K1"}]
+        satirlar = self.g.ek_kontrol_satirlari(ek)
+        self.assertIn("[WARN] B4 x: 2 bulgu (engellemez)", satirlar)
+        self.assertTrue(any(s.startswith("[ÖLÇÜLEMEDİ] B1") for s in satirlar), satirlar)
+        self.assertEqual(sum(1 for s in satirlar if "KAPSAM —" in s), 2)
 
 
 class Z58AtlandiNedeniBirimTest(unittest.TestCase):

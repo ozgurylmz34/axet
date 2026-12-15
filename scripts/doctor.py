@@ -1191,6 +1191,7 @@ def check_stamp(agents_metni: str, sap_proje: bool) -> None:
     st, ayrinti = sap_stamp.denetle(agents_metni)
     if st == "guncel":
         add("PASS" if sap_proje else "INFO", "kesin yasak damgası güncel (AGENTS.md)"
+            + (f" — {ayrinti}" if ayrinti else "")   # Z250: eski biçim kimlik + aynı metin notu
             + ("" if sap_proje else " — SAP projesi değil (sap-project.json yok) ama damga var"))
     elif st == "farkli":
         add("FAIL", f"kesin yasak damgası kanonik metinden FARKLI — {ayrinti} → aXet'te %guncelle-proje ile yenile (ya da new_project.py <proje> --sap), sonra behavior_manifest.py generate")
