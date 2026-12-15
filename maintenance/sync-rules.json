@@ -23,7 +23,7 @@
       ],
       "party": 1,
       "status": "kismi",
-      "note": "Madde bazli karsilik: maintenance/rule-coverage.md (satirlar orada listeli). 2026-09-25 turu: 'Ertelenmiş-iş süpürmesi' PORTLANDI → skills/gun-sonu/SKILL.md adım 4 (:37-39) + rule-coverage.md #19 notu (:38). 'Tohum terfi gözlemi', 'Gelen çekirdek bildirimi gözlemi', 'Spawn brief agent_stall_watch referansı', 'Memory §5 iki-yüzeyli terfi (metadata.seed)' — dördü de ALINMAZ: kaynağın auto-memory/alt-ajan/tohum mimarisine özgü, aXet'te karşılık mekanizma yok. 2026-09-25 tur 2: B özet satırı → core/sap/00-sap.md (G2). §1.1 worktree ⓑ içerik karşılaştırması ALINMAZ: aXet'te worktree denetim aracı yok (harness:statusline/worktrees alinmaz). Dosya indeksindeki standards/10 satiri -> skills-sap/README.md sap-dev satiri + sap-dev router (aXet'te CLAUDE.core dosya indeksinin karsiligi skill indeksi). · 2026-11-17 tur 8 (çekirdek dd9ba0f..c457161): onay penceresi açan komut biçimi → core §3 + brief-template §3; gün sonu 'PR ile main'e girer' → %gun-sonu adım 8 (push ≠ main; birleştirme gün sonunda değil); worktree --wt-taban/entegrasyon dalı, tohum terfi kararı, onay bekleme gözlemi, ajana müdahale ALMA"
+      "note": "Madde bazli karsilik: maintenance/rule-coverage.md (satirlar orada listeli). 2026-09-25 turu: 'Ertelenmiş-iş süpürmesi' PORTLANDI → skills/gun-sonu/SKILL.md adım 4 (:37-39) + rule-coverage.md #19 notu (:38). 'Tohum terfi gözlemi', 'Gelen çekirdek bildirimi gözlemi', 'Spawn brief agent_stall_watch referansı', 'Memory §5 iki-yüzeyli terfi (metadata.seed)' — dördü de ALINMAZ: kaynağın auto-memory/alt-ajan/tohum mimarisine özgü, aXet'te karşılık mekanizma yok. 2026-09-25 tur 2: B özet satırı → core/sap/00-sap.md (G2). §1.1 worktree ⓑ içerik karşılaştırması ALINMAZ: aXet'te worktree denetim aracı yok (harness:statusline/worktrees alinmaz). Dosya indeksindeki standards/10 satiri -> skills-sap/README.md sap-dev satiri + sap-dev router (aXet'te CLAUDE.core dosya indeksinin karsiligi skill indeksi). · 2026-11-17 tur 8 (çekirdek dd9ba0f..c457161): onay penceresi açan komut biçimi → core §3 + brief-template §3; gün sonu 'PR ile main'e girer' → %gun-sonu adım 8 (push ≠ main; birleştirme gün sonunda değil); worktree --wt-taban/entegrasyon dalı, tohum terfi kararı, onay bekleme gözlemi, ajana müdahale ALMA 2026-12-15 v0.5.25 (c457161..a6a3c0f): OTURUM KOMUTLARI → core §0 + `%basla`/`%gun-sonu`; GÜN-SONU DEĞİŞMEZLERİ ③ (önce→sonra) → `%gun-sonu` adım 4, ⑦ geçici dosya → adım 7 (silmesiz); ①②④ zaten var; ⑤⑥ + WORKTREE 5 + L1b `paths:` + AGENTS.md okuma notu + SubagentHandback ALMA; §3 \"3-4 = /basla\" → core §0; §9 indeks satırları telafi. Madde listesi: rule-coverage-notlari.md"
     },
     {
       "source": "DEV_CORE",
@@ -301,7 +301,7 @@
       ],
       "party": 1,
       "status": "tamam",
-      "note": "Takim/dispatch dili tek model + agent aracina indirildi. · 2026-11-17 tur 8 (çekirdek dd9ba0f..c457161): teknik şartlar da önce, şart brifin içinde"
+      "note": "Takim/dispatch dili tek model + agent aracina indirildi. · 2026-11-17 tur 8 (çekirdek dd9ba0f..c457161): teknik şartlar da önce, şart brifin içinde 2026-12-15 v0.5.25: soru biçimi atfı → `memory/feedback_kararlari-once-topla.md` artık çekirdek §3'e atıf verir"
     },
     {
       "source": "DEV_CORE",
@@ -655,10 +655,11 @@
       "targets": [
         "skills-sap/sap-odata-backend/",
         "skills-sap/sap-ui5-fiori/references/list-grid-alv.md",
-        "skills-sap/sap-ui5-fiori/scripts/"
+        "skills-sap/sap-ui5-fiori/scripts/",
+        "skills-sap/sap-ui5-fiori/references/ortak-kutuphane.md"
       ],
       "status": "tamam",
-      "note": "Backend + UI5 (§6, check_filter_search_pattern). · 2026-11-17 tur 8 (çekirdek dd9ba0f..c457161): wildcard yalnız seçim/VH; kolon kutusu düz arama + Filtre… penceresi (list-grid-alv §6.4)"
+      "note": "Backend + UI5 (§6, check_filter_search_pattern). · 2026-11-17 tur 8 (çekirdek dd9ba0f..c457161): wildcard yalnız seçim/VH; kolon kutusu düz arama + Filtre… penceresi (list-grid-alv §6.4) 2026-12-15 v0.5.25: Mevcut hedefler aynı; not: 2026-12-15 kütüphane bağlama + DB varyant şerhi."
     },
     {
       "source": "DEV_CORE",
@@ -706,10 +707,11 @@
       "targets": [
         "core/sap/00-sap.md",
         "skills-sap/sap-classic-abap/",
-        "skills-sap/sap-ui5-fiori/references/list-grid-alv.md"
+        "skills-sap/sap-ui5-fiori/references/list-grid-alv.md",
+        "skills-sap/sap-ui5-fiori/references/ortak-kutuphane.md"
       ],
       "status": "tamam",
-      "note": "Cekirdek ALV paritesi + klasik taraf + UI5 grid mekanigi."
+      "note": "Cekirdek ALV paritesi + klasik taraf + UI5 grid mekanigi. 2026-12-15 v0.5.25: Mevcut hedefler aynı; not: 2026-12-15 kütüphane bağlama + DB varyant şerhi."
     },
     {
       "source": "DEV_CORE",
@@ -764,7 +766,7 @@
       ],
       "party": 3,
       "status": "tamam",
-      "note": "Zaten karsilaniyor (tohum parti kararlari 2026-09-13)."
+      "note": "Zaten karsilaniyor (tohum parti kararlari 2026-09-13). 2026-12-15 v0.5.25: \"tek tek\" ifadesi kaynakta kanonik eve taşındı → aXet çekirdek §3 aynı turda güncellendi"
     },
     {
       "source": "DEV_CORE",
@@ -907,7 +909,7 @@
       ],
       "party": 3,
       "status": "tamam",
-      "note": ""
+      "note": "2026-12-15 v0.5.25: yalnız NOT atfı değişti; `memory/feedback_bagimsiz-tam-dokuman.md` soru disiplini içermiyor (grep \"soru\" → 0) — değişiklik yok"
     },
     {
       "source": "DEV_CORE",
@@ -958,11 +960,12 @@
       "pattern": "claude/memory-seed/feedback_grid-liste-standardi.md",
       "decision": "uyarla",
       "targets": [
-        "skills-sap/sap-ui5-fiori/references/list-grid-alv.md"
+        "skills-sap/sap-ui5-fiori/references/list-grid-alv.md",
+        "skills-sap/sap-ui5-fiori/references/ortak-kutuphane.md"
       ],
       "party": 4,
       "status": "tamam",
-      "note": "2026-11-17 tur 8 (çekirdek dd9ba0f..c457161): kanonik kaynak şablon + sürüme bağlı satır modu"
+      "note": "2026-11-17 tur 8 (çekirdek dd9ba0f..c457161): kanonik kaynak şablon + sürüme bağlı satır modu 2026-12-15 v0.5.25: Mevcut hedefler aynı; not: 2026-12-15 kütüphane bağlama + DB varyant şerhi."
     },
     {
       "source": "DEV_CORE",
@@ -1213,7 +1216,7 @@
       "targets": [],
       "party": null,
       "status": "-",
-      "note": "Tohum indeksi; aXet'in kendi indeksi var. · 2026-11-17 tur 8 (çekirdek dd9ba0f..c457161): [MEMORY.md] içerik değişti, karar aynı (ALINMAZ — kaynağın Claude'a özgü altyapısı/hafıza tohumu; aXet'te karşılık mekanizma yok)"
+      "note": "Tohum indeksi; aXet'in kendi indeksi var. · 2026-11-17 tur 8 (çekirdek dd9ba0f..c457161): [MEMORY.md] içerik değişti, karar aynı (ALINMAZ — kaynağın Claude'a özgü altyapısı/hafıza tohumu; aXet'te karşılık mekanizma yok) 2026-12-15 v0.5.25: Claude auto-memory dizin dosyaları; aXet `memory/MEMORY.md` kendi indeksi (memory-index-satirlari.md)."
     },
     {
       "source": "DEV_CORE",
@@ -2417,7 +2420,7 @@
       ],
       "party": 9,
       "status": "tamam",
-      "note": "ZATEN VAR: core/00-temel.md:43 'Onay isterken 5 unsur'; ayrı ders yazılmadı."
+      "note": "ZATEN VAR: core/00-temel.md:43 'Onay isterken 5 unsur'; ayrı ders yazılmadı. 2026-12-15 v0.5.25: yalnız atıf metni değişti; aXet karşılığı (core §3 5 unsur) değişmedi"
     },
     {
       "source": "DEV_CORE",
@@ -2433,11 +2436,13 @@
     {
       "source": "DEV_CORE",
       "pattern": "claude/memory-seed/feedback_sorulari-tek-tek-sor-oneriyle.md",
-      "decision": "alinmaz",
-      "targets": [],
+      "decision": "uyarla",
+      "targets": [
+        "core/00-temel.md"
+      ],
       "party": 9,
-      "status": "-",
-      "note": "aXet'in 'kararları önce topla' dersiyle (memory/feedback_kararlari-once-topla.md) çelişir: işten önce kullanıcıya ait kararlar tek seferde toplanır, iş ortasında soru trafiği açılmaz. · 2026-11-17 tur 8 (çekirdek dd9ba0f..c457161): [feedback_sorulari-tek-tek-sor-oneriyle.md] içerik değişti, karar aynı (ALINMAZ — kaynağın Claude'a özgü altyapısı/hafıza tohumu; aXet'te karşılık mekanizma yok)"
+      "status": "tamam",
+      "note": "aXet'in 'kararları önce topla' dersiyle (memory/feedback_kararlari-once-topla.md) çelişir: işten önce kullanıcıya ait kararlar tek seferde toplanır, iş ortasında soru trafiği açılmaz. · 2026-11-17 tur 8 (çekirdek dd9ba0f..c457161): [feedback_sorulari-tek-tek-sor-oneriyle.md] içerik değişti, karar aynı (ALINMAZ — kaynağın Claude'a özgü altyapısı/hafıza tohumu; aXet'te karşılık mekanizma yok) 2026-12-15 v0.5.25: Eski alinmaz gerekçesi (\"kararları önce topla ile çelişir\") birleşik hükümle (bağımlı tek tek, bağımsız bir arada) büyük ölçüde düştü: iki ders artık \"kararları işten önce topla, ama bağımlı soruları sırayla sor\" diye birleşiyor. Öneri: decision `uyarla`, targets `core/00-temel.md` (§3 soru biçimi), status `tamam`; note: \"2026-12-15 v0.5.25: soru biçiminin tek evi aXet'te çekirdek §3 (her soru ayrı karar, önerilen ilk, bağımsızlar bir arada, bağımlılar tek tek, düz liste yok). 'En çok 4' sayısı ALINMADI: `ask_user`'ın tek çağrıda kaç soru taşıdığı aXet'te ÖLÇÜLMEDİ (lider kararı)\". Değişikliği lider yapar"
     },
     {
       "source": "DEV_CORE",
@@ -3547,6 +3552,188 @@
     },
     {
       "source": "DEV_CORE",
+      "pattern": "claude/memory-seed/feedback_ui5-deploy-e071-png-r3tr-smim.md",
+      "decision": "uyarla",
+      "targets": [
+        "skills-sap/sap-ui5-fiori/references/deploy-and-local-run.md"
+      ],
+      "party": null,
+      "status": "tamam",
+      "note": "2026-12-15 v0.5.25: E071 `R3TR SMIM` satırı; ham SQL yerine genel anlatım."
+    },
+    {
+      "source": "DEV_CORE",
+      "pattern": "claude/memory-seed/feedback_ui5-deploy-yaml-transport-release-edilmis-olabilir.md",
+      "decision": "uyarla",
+      "targets": [
+        "skills-sap/sap-ui5-fiori/references/deploy-and-local-run.md"
+      ],
+      "party": null,
+      "status": "tamam",
+      "note": "2026-12-15 v0.5.25: transport'u model yaratmaz notu korundu."
+    },
+    {
+      "source": "DEV_CORE",
+      "pattern": "claude/memory-seed/feedback_canli-fiori-kontrolu-http-probu-ile-yapilir.md",
+      "decision": "uyarla",
+      "targets": [
+        "skills-sap/sap-ui5-fiori/references/runtime-verification.md"
+      ],
+      "party": null,
+      "status": "tamam",
+      "note": "2026-12-15 v0.5.25: PRD'ye özgü araç ayrıntıları (`set_explicit_working_dir`) alınmadı."
+    },
+    {
+      "source": "DEV_CORE",
+      "pattern": "claude/memory-seed/feedback_fe-build-brifi-uygulama-ici-kilavuzu-kapsar.md",
+      "decision": "uyarla",
+      "targets": [
+        "skills-sap/sap-ui5-fiori/references/deploy-and-local-run.md"
+      ],
+      "party": null,
+      "status": "tamam",
+      "note": "2026-12-15 v0.5.25: \"brif\" → build planı; aXet'te alt ajan brifi değil plan."
+    },
+    {
+      "source": "DEV_CORE",
+      "pattern": "claude/memory-seed/feedback_get-as-ranges-tek-dahil-bt-haricle-e-nb-olur.md",
+      "decision": "uyarla",
+      "targets": [
+        "skills-sap/sap-code-review/references/checklist-rap.md"
+      ],
+      "party": null,
+      "status": "tamam",
+      "note": "2026-12-15 v0.5.25: "
+    },
+    {
+      "source": "DEV_CORE",
+      "pattern": "claude/memory-seed/feedback_cds-unit-cast-yok-ve-v2-parametre-veri-elemani.md",
+      "decision": "uyarla",
+      "targets": [
+        "skills-sap/sap-cds-ddic/references/cds.md",
+        "skills-sap/sap-rap/references/service-publish.md"
+      ],
+      "party": null,
+      "status": "tamam",
+      "note": "2026-12-15 v0.5.25: "
+    },
+    {
+      "source": "DEV_CORE",
+      "pattern": "claude/memory-seed/feedback_gorunum-kumesi-kok-bos-alan-bagimliligi-ve-mandt.md",
+      "decision": "uyarla",
+      "targets": [
+        "skills-sap/sap-classic-abap/references/known-errors-classic.md"
+      ],
+      "party": null,
+      "status": "tamam",
+      "note": "2026-12-15 v0.5.25: aXet araç tip tablosunda VIEW/VCLS yok (object_types.py grep)"
+    },
+    {
+      "source": "DEV_CORE",
+      "pattern": "claude/memory-seed/feedback_turkce-oturumda-muhatap-rolu-sv-ag-yazma.md",
+      "decision": "uyarla",
+      "targets": [
+        "skills-sap/sap-intake-triage/references/modules/sd.md"
+      ],
+      "party": null,
+      "status": "tamam",
+      "note": "2026-12-15 v0.5.25: SD-D kimliği VERİLMEDİ (sd-dersler kimlikleri çekirdekle aynı; çekirdekte bu ders SD-D değil)"
+    },
+    {
+      "source": "DEV_CORE",
+      "pattern": "claude/memory-seed/feedback_atil-obje-kod-birakma.md",
+      "decision": "uyarla",
+      "targets": [
+        "skills-sap/sap-intake-triage/references/protocol.md"
+      ],
+      "party": null,
+      "status": "tamam",
+      "note": "2026-12-15 v0.5.25: "
+    },
+    {
+      "source": "DEV_CORE",
+      "pattern": "claude/memory-seed/feedback_kod-yorumu-kanit-degil-yurutme-yolunu-oku.md",
+      "decision": "uyarla",
+      "targets": [
+        "memory/feedback_kod-yorumu-kanit-degil.md"
+      ],
+      "party": null,
+      "status": "tamam",
+      "note": "2026-12-15 v0.5.25: oturum kulvarı ders aktarımı"
+    },
+    {
+      "source": "DEV_CORE",
+      "pattern": "claude/memory-seed/feedback_fikir-sorulunca-kullanici-tercihinden-bagimsiz-kanitli-oneri.md",
+      "decision": "uyarla",
+      "targets": [
+        "memory/feedback_fikir-sorulunca-kanitli-oneri.md"
+      ],
+      "party": null,
+      "status": "tamam",
+      "note": "2026-12-15 v0.5.25: oturum kulvarı ders aktarımı"
+    },
+    {
+      "source": "DEV_CORE",
+      "pattern": "claude/memory-seed/feedback_durum-satiri-turunda-tum-statu-ifadelerini-tara.md",
+      "decision": "uyarla",
+      "targets": [
+        "memory/feedback_belge-durum-turunda-tum-statu-ifadeleri.md"
+      ],
+      "party": null,
+      "status": "tamam",
+      "note": "2026-12-15 v0.5.25: oturum kulvarı ders aktarımı"
+    },
+    {
+      "source": "DEV_CORE",
+      "pattern": "claude/memory-seed/feedback_adiyla-add-oncesi-index-bos-mu-bak.md",
+      "decision": "uyarla",
+      "targets": [
+        "memory/feedback_commit-oncesi-index-bos-mu.md"
+      ],
+      "party": null,
+      "status": "tamam",
+      "note": "2026-12-15 v0.5.25: oturum kulvarı ders aktarımı"
+    },
+    {
+      "source": "DEV_CORE",
+      "pattern": "claude/memory-seed/feedback_brif-dogrulama-kadansini-ezme-sure-patlar.md",
+      "decision": "uyarla",
+      "targets": [
+        "memory/feedback_alt-gorev-dogrulamasi-ise-orantili.md"
+      ],
+      "party": null,
+      "status": "tamam",
+      "note": "2026-12-15 v0.5.25: oturum kulvarı ders aktarımı · FE ajan tanımı kadansı → aXet skills/explore/references/brief-template.md DOĞRULAMA KADANSI satırı"
+    },
+    {
+      "source": "DEV_CORE",
+      "pattern": "claude/memory-seed/feedback_paralel-pr-guncel-main-gh-pr-update-branch.md",
+      "decision": "alinmaz",
+      "targets": [],
+      "party": null,
+      "status": "-",
+      "note": "2026-12-15 v0.5.25: ALMA: gerekçe Claude auto-mode force-push reddi + kaynak deponun paralel PR işletimi; aXet çekirdek §6 --force yasağı, tüketicide paralel PR + zorunlu CI varsayılmıyor"
+    },
+    {
+      "source": "DEV_CORE",
+      "pattern": "claude/memory-seed/feedback_referans-repo-listesi-tooling-plugins.md",
+      "decision": "alinmaz",
+      "targets": [],
+      "party": null,
+      "status": "-",
+      "note": "2026-12-15 v0.5.25: ALMA: kaynağın iç referans repo envanteri; aXet karşılığı UPDATE-PROCEDURE §7 radar"
+    },
+    {
+      "source": "DEV_CORE",
+      "pattern": "claude/memory-seed/_indeks-*",
+      "decision": "alinmaz",
+      "targets": [],
+      "party": 9,
+      "status": "-",
+      "note": "2026-12-15 v0.5.25: Claude auto-memory dizin dosyaları; aXet `memory/MEMORY.md` kendi indeksi (memory-index-satirlari.md)."
+    },
+    {
+      "source": "DEV_CORE",
       "pattern": "claude/memory-seed/*",
       "decision": "bekliyor",
       "targets": [
@@ -3571,7 +3758,7 @@
       ],
       "party": null,
       "status": "kismi",
-      "note": "Yakalama kurali: yeni eklenen tohum dosyalari buraya duser; dosya bazinda karar ver, ozel satir ekle. · 2026-11-17 tur 8 (çekirdek dd9ba0f..c457161): D kulvarı 19 yeni ders — 10 AL/UYARLA (memory/feedback_engellenen-silmeyi-komut-olarak-verme, is-parametresini-koda-gomme, kayit-tarihini-olc, kurulumdan-sonra-yeni-parti-sorulur, python-yerinde-duzenleme-bayt-kipi, uygulama-testi-onayla-yazilir, yeniden-inceleme-dar-kapsam, aralikli-hata-avina-butce, isaret-onermeden-once-prior-art, belge-incelemesi-iki-tur); gun-sonu-dal-pr → %gun-sonu; kapi-raporu → reviewer-brief tek satır; her-mesaj-turkce VAR (core §12); ts-builddan-once B kulvarı; 5 Claude'a özgü + _indeks-* ALMA · [claude/memory-seed/feedback_cdn-surum-varligi-surum-dosyasiyla-kanitlanmaz.md] 2026-11-17 tur 8 (çekirdek dd9ba0f..c457161): YENİ DESEN: maket/yerel CDN sürümü kütüphane dosyasıyla ölçülür → known-errors · [claude/memory-seed/feedback_deploy-ui-yarida-kesilince-bsp-yine-yaratilmis-olabilir.md] 2026-11-17 tur 8 (çekirdek dd9ba0f..c457161): YENİ DESEN: kesilen deploy → deploy-and-local-run §4 + known-errors · [claude/memory-seed/feedback_onay-diyalogu-afterclose-once-sozu-sonuclandir-sonra-destroy.md] 2026-11-17 tur 8 (çekirdek dd9ba0f..c457161): YENİ DESEN: known-errors Render satırı · [claude/memory-seed/feedback_ui-testi-dom-varligi-gorunurluk-ve-olay-parametresi.md] 2026-11-17 tur 8 (çekirdek dd9ba0f..c457161): YENİ DESEN: runtime-verification §4.3 · [claude/memory-seed/feedback_ui-testinin-son-kontrolu-sunucu-durumunu-olcmeli.md] 2026-11-17 tur 8 (çekirdek dd9ba0f..c457161): YENİ DESEN: runtime-verification §4.3 · [claude/memory-seed/feedback_ui5-analyticaltable-v2-toplam-tuzaklari.md] 2026-11-17 tur 8 (çekirdek dd9ba0f..c457161): YENİ DESEN: list-grid-alv §4.1 · [claude/memory-seed/feedback_ui5-mockserver-batch-etag-iki-nokta-keser.md] 2026-11-17 tur 8 (çekirdek dd9ba0f..c457161): YENİ DESEN: known-errors (Git Bash kill/rg yan notları ALMA) · [claude/memory-seed/feedback_ui5-yapici-ayarinda-suslu-parantez-baglamadir.md] 2026-11-17 tur 8 (çekirdek dd9ba0f..c457161): YENİ DESEN: known-errors Render satırı · [claude/memory-seed/feedback_canli-test-oracle-sistem-kaydi-uygulama-durumu-degil.md] 2026-11-17 tur 8 (çekirdek dd9ba0f..c457161): SAP yarısı → sd-dersler SD-D10 (standart tablo öncesi/sonrası farkı); genel yarısı D kulvarı · [claude/memory-seed/feedback_exit-include-e-az-yorum.md] 2026-11-17 tur 8 (çekirdek dd9ba0f..c457161): exit include kısa yorum kuralı → programs-includes §1 · [claude/memory-seed/feedback_rap-isleyicide-submit-yasak-destination-none-izinli.md] 2026-11-17 tur 8 (çekirdek dd9ba0f..c457161): → behavior-impl §10 + BE-26 · [claude/memory-seed/feedback_read-entities-bo-disi-tamponu-gormez.md] 2026-11-17 tur 8 (çekirdek dd9ba0f..c457161): additional save BO dışı tampon → behavior-impl §11 önü · [claude/memory-seed/feedback_sessiz-yanlis-fiyat-gorunur-eksikten-agir.md] 2026-11-17 tur 8 (çekirdek dd9ba0f..c457161): → sd-dersler SD-D10 · [claude/memory-seed/feedback_yeni-surum-api-yoklugu-denetim-yoklugu-degildir.md] 2026-11-17 tur 8 (çekirdek dd9ba0f..c457161): SAP yarısı (eski sürüm SNAPT) → behavior-impl; genel yarısı D kulvarı"
+      "note": "Yakalama kurali: yeni eklenen tohum dosyalari buraya duser; dosya bazinda karar ver, ozel satir ekle. · 2026-11-17 tur 8 (çekirdek dd9ba0f..c457161): D kulvarı 19 yeni ders — 10 AL/UYARLA (memory/feedback_engellenen-silmeyi-komut-olarak-verme, is-parametresini-koda-gomme, kayit-tarihini-olc, kurulumdan-sonra-yeni-parti-sorulur, python-yerinde-duzenleme-bayt-kipi, uygulama-testi-onayla-yazilir, yeniden-inceleme-dar-kapsam, aralikli-hata-avina-butce, isaret-onermeden-once-prior-art, belge-incelemesi-iki-tur); gun-sonu-dal-pr → %gun-sonu; kapi-raporu → reviewer-brief tek satır; her-mesaj-turkce VAR (core §12); ts-builddan-once B kulvarı; 5 Claude'a özgü + _indeks-* ALMA · [claude/memory-seed/feedback_cdn-surum-varligi-surum-dosyasiyla-kanitlanmaz.md] 2026-11-17 tur 8 (çekirdek dd9ba0f..c457161): YENİ DESEN: maket/yerel CDN sürümü kütüphane dosyasıyla ölçülür → known-errors · [claude/memory-seed/feedback_deploy-ui-yarida-kesilince-bsp-yine-yaratilmis-olabilir.md] 2026-11-17 tur 8 (çekirdek dd9ba0f..c457161): YENİ DESEN: kesilen deploy → deploy-and-local-run §4 + known-errors · [claude/memory-seed/feedback_onay-diyalogu-afterclose-once-sozu-sonuclandir-sonra-destroy.md] 2026-11-17 tur 8 (çekirdek dd9ba0f..c457161): YENİ DESEN: known-errors Render satırı · [claude/memory-seed/feedback_ui-testi-dom-varligi-gorunurluk-ve-olay-parametresi.md] 2026-11-17 tur 8 (çekirdek dd9ba0f..c457161): YENİ DESEN: runtime-verification §4.3 · [claude/memory-seed/feedback_ui-testinin-son-kontrolu-sunucu-durumunu-olcmeli.md] 2026-11-17 tur 8 (çekirdek dd9ba0f..c457161): YENİ DESEN: runtime-verification §4.3 · [claude/memory-seed/feedback_ui5-analyticaltable-v2-toplam-tuzaklari.md] 2026-11-17 tur 8 (çekirdek dd9ba0f..c457161): YENİ DESEN: list-grid-alv §4.1 · [claude/memory-seed/feedback_ui5-mockserver-batch-etag-iki-nokta-keser.md] 2026-11-17 tur 8 (çekirdek dd9ba0f..c457161): YENİ DESEN: known-errors (Git Bash kill/rg yan notları ALMA) · [claude/memory-seed/feedback_ui5-yapici-ayarinda-suslu-parantez-baglamadir.md] 2026-11-17 tur 8 (çekirdek dd9ba0f..c457161): YENİ DESEN: known-errors Render satırı · [claude/memory-seed/feedback_canli-test-oracle-sistem-kaydi-uygulama-durumu-degil.md] 2026-11-17 tur 8 (çekirdek dd9ba0f..c457161): SAP yarısı → sd-dersler SD-D10 (standart tablo öncesi/sonrası farkı); genel yarısı D kulvarı · [claude/memory-seed/feedback_exit-include-e-az-yorum.md] 2026-11-17 tur 8 (çekirdek dd9ba0f..c457161): exit include kısa yorum kuralı → programs-includes §1 · [claude/memory-seed/feedback_rap-isleyicide-submit-yasak-destination-none-izinli.md] 2026-11-17 tur 8 (çekirdek dd9ba0f..c457161): → behavior-impl §10 + BE-26 · [claude/memory-seed/feedback_read-entities-bo-disi-tamponu-gormez.md] 2026-11-17 tur 8 (çekirdek dd9ba0f..c457161): additional save BO dışı tampon → behavior-impl §11 önü · [claude/memory-seed/feedback_sessiz-yanlis-fiyat-gorunur-eksikten-agir.md] 2026-11-17 tur 8 (çekirdek dd9ba0f..c457161): → sd-dersler SD-D10 · [claude/memory-seed/feedback_yeni-surum-api-yoklugu-denetim-yoklugu-degildir.md] 2026-11-17 tur 8 (çekirdek dd9ba0f..c457161): SAP yarısı (eski sürüm SNAPT) → behavior-impl; genel yarısı D kulvarı 2026-12-15 v0.5.25 oturum kulvarı: 5 ders AL/UYARLA → `memory/feedback_kod-yorumu-kanit-degil.md`, `feedback_fikir-sorulunca-kanitli-oneri.md`, `feedback_belge-durum-turunda-tum-statu-ifadeleri.md`, `feedback_commit-oncesi-index-bos-mu.md`, `feedback_alt-gorev-dogrulamasi-ise-orantili.md`. ALMA: `feedback_paralel-pr-guncel-main-gh-pr-update-branch.md` (gerekçesi Claude auto-mode sınıflandırıcısının force-push reddi + kaynak deponun aynı dosyaya dokunan paralel PR işletimi; aXet'te `--force` zaten çekirdek §6'da yasak ve tüketici projede paralel PR + zorunlu CI düzeni varsayılmıyor; aXet bakım deposunun PR işletimi `maintenance/`'ta) · `feedback_referans-repo-listesi-tooling-plugins.md` (kaynağın iç `governance/tooling-plugins.md` referans repo envanteri; aXet'te karşılığı UPDATE-PROCEDURE §7 radar, tüketiciye anlamı yok)"
     },
     {
       "source": "DEV_CORE",
@@ -3606,7 +3793,7 @@
       ],
       "party": 4,
       "status": "tamam",
-      "note": "Rules + referanslar; §4 popup cumlesi memory/playbook ile ters -> alinmadi. · 2026-11-17 tur 8 (çekirdek dd9ba0f..c457161): şablondan başla + sürüm/tema backend'den ölçülür → SKILL §1/§4"
+      "note": "Rules + referanslar; §4 popup cumlesi memory/playbook ile ters -> alinmadi. · 2026-11-17 tur 8 (çekirdek dd9ba0f..c457161): şablondan başla + sürüm/tema backend'den ölçülür → SKILL §1/§4 2026-12-15 v0.5.25: `paths:` genişlemesi (fragment/.library/library.js/messagebundle) alınmaz — Claude'a özgü mekanizma."
     },
     {
       "source": "DEV_CORE",
@@ -3819,7 +4006,7 @@
       ],
       "party": 4,
       "status": "tamam",
-      "note": "m.Table govdesi §7 istisnasina indirildi. · 2026-11-17 tur 8 (çekirdek dd9ba0f..c457161): şerh: kopya kaynağı şablon, proje kopyaları ayrışık → list-grid-alv başlık + §3 (core/sap/00-sap.md D kulvarında)"
+      "note": "m.Table govdesi §7 istisnasina indirildi. · 2026-11-17 tur 8 (çekirdek dd9ba0f..c457161): şerh: kopya kaynağı şablon, proje kopyaları ayrışık → list-grid-alv başlık + §3 (core/sap/00-sap.md D kulvarında) 2026-12-15 v0.5.25: 2026-12-10 şerhi."
     },
     {
       "source": "DEV_CORE",
@@ -4033,6 +4220,17 @@
     },
     {
       "source": "DEV_CORE",
+      "pattern": "mcp_servers/sap_adt/tools/atom.py",
+      "decision": "uyarla",
+      "targets": [
+        "skills-sap/sap-adt-foundation/scripts/sapadt/tools/atom.py"
+      ],
+      "party": 2,
+      "status": "kismi",
+      "note": "2026-12-15 v0.5.25: MCP yerine CLI JSON; stdout yakalama korunur"
+    },
+    {
+      "source": "DEV_CORE",
       "pattern": "mcp_servers/*",
       "decision": "uyarla",
       "targets": [
@@ -4120,7 +4318,7 @@
       ],
       "party": 2,
       "status": "tamam",
-      "note": "2026-09-27 uyum turu 3: aXet karşılığı v0.5.13 Z144 (indir/eslik/drift/salt-okur proxy) + v0.5.14 Z160 (anlik-kur). Kaynak kural 'localService dışlaması etkisiz' deploy-and-local-run.md'de aynı. · 2026-11-17 tur 8 (çekirdek dd9ba0f..c457161): BSP adı politikası + ns ICF yolu → deploy-and-local-run §2; tazelik damgası store'ları ALMA"
+      "note": "2026-09-27 uyum turu 3: aXet karşılığı v0.5.13 Z144 (indir/eslik/drift/salt-okur proxy) + v0.5.14 Z160 (anlik-kur). Kaynak kural 'localService dışlaması etkisiz' deploy-and-local-run.md'de aynı. · 2026-11-17 tur 8 (çekirdek dd9ba0f..c457161): BSP adı politikası + ns ICF yolu → deploy-and-local-run §2; tazelik damgası store'ları ALMA 2026-12-15 v0.5.25: Library geri kurma / eşlik / PBE kısmı alınmadı (fetch_ui_source library'ye adapte değil; §7.6'ya \"ADAPTE EDİLMEDİ/ÖLÇÜLMEDİ\" notu)."
     },
     {
       "source": "DEV_CORE",
@@ -4154,7 +4352,7 @@
       ],
       "party": 4,
       "status": "tamam",
-      "note": "DOC-KD/FS/TS/CR + mekanik yardimci kolonu + bagimsiz inceleme brifingi. 2026-09-25: DOC-TS-02'ye §6.4 API secimi."
+      "note": "DOC-KD/FS/TS/CR + mekanik yardimci kolonu + bagimsiz inceleme brifingi. 2026-09-25: DOC-TS-02'ye §6.4 API secimi. 2026-12-15 v0.5.25: DOC-FS-09 eklendi (çekirdek numarasıyla, `AX-DOC-FS-01`'den önce)."
     },
     {
       "source": "DEV_CORE",
@@ -4291,7 +4489,7 @@
       ],
       "party": 4,
       "status": "tamam",
-      "note": "Oluşturma 6 faz + FE-01..49; Otomatik sütunu script adı ya da yok. 2026-09-25: kaynak FE-45/46/47 aXet'te farklı numarayla zaten vardı (o tarihte aXet FE-44/FE-43/FE-45). Kaynak FE-42 (büyük yük → HTTP 414) ve FE-43 (ikinci modelde metadataUrlParams) o tarihte aXet FE-46/FE-47 olarak eklendi + freestyle-odata-v2.md §7.3 (:287). Tur 2: kaynak FE-48/FE-49 aXet'te aynı numarayla (çakışma yok) → checklists.md + freestyle §7.4/§7.5; FE-15 FE-49'a atıf. Z206 (2026-10-19): FE-42..47 kaynak numaralarına hizalandı (checklists.md :118-122), eski aXet FE-42 (sıfır dolgusu) → AX-FE-01 (:125); kaynak FE-44 (istemci boyut kapısı) aXet'te yok — eski → yeni maintenance/kimlik-eslemesi.md. 2026-10-28 tur 7 (çekirdek 254134f..dd9ba0f): FE-44 1024² düzeltmesi — aXet'te zaten 1024² (değişiklik gerekmedi). · 2026-11-17 tur 8 (çekirdek dd9ba0f..c457161): FE-53..FE-57 kaynak numarasıyla; FE-32 (c)/(e) kolon filtresi penceresi; FE-46 core sürümü notu"
+      "note": "Oluşturma 6 faz + FE-01..49; Otomatik sütunu script adı ya da yok. 2026-09-25: kaynak FE-45/46/47 aXet'te farklı numarayla zaten vardı (o tarihte aXet FE-44/FE-43/FE-45). Kaynak FE-42 (büyük yük → HTTP 414) ve FE-43 (ikinci modelde metadataUrlParams) o tarihte aXet FE-46/FE-47 olarak eklendi + freestyle-odata-v2.md §7.3 (:287). Tur 2: kaynak FE-48/FE-49 aXet'te aynı numarayla (çakışma yok) → checklists.md + freestyle §7.4/§7.5; FE-15 FE-49'a atıf. Z206 (2026-10-19): FE-42..47 kaynak numaralarına hizalandı (checklists.md :118-122), eski aXet FE-42 (sıfır dolgusu) → AX-FE-01 (:125); kaynak FE-44 (istemci boyut kapısı) aXet'te yok — eski → yeni maintenance/kimlik-eslemesi.md. 2026-10-28 tur 7 (çekirdek 254134f..dd9ba0f): FE-44 1024² düzeltmesi — aXet'te zaten 1024² (değişiklik gerekmedi). · 2026-11-17 tur 8 (çekirdek dd9ba0f..c457161): FE-53..FE-57 kaynak numarasıyla; FE-32 (c)/(e) kolon filtresi penceresi; FE-46 core sürümü notu 2026-12-15 v0.5.25: FE-58 eklendi (çekirdek numarasıyla); Ağırlıklar satırı 42–58."
     },
     {
       "source": "DEV_CORE",
@@ -4302,7 +4500,7 @@
       ],
       "party": 4,
       "status": "tamam",
-      "note": "Olusturma 6 faz + FE-01..49; Otomatik sutunu script adi ya da yok. Tur 2 (2026-09-25): UI-BOOT-04 devDeps adlari zaten vardi (:19); kaynak UI-BOOT-05 / UI-SAVE-05 aXet'te baska maddelerde dolu oldugu icin o tarihte UI-BOOT-06 / UI-SAVE-06 olarak eklendi. Z206 (2026-10-19): kaynak numaralarina hizalandi — UI-BOOT-05 (:20) / UI-SAVE-05 (:39); eski aXet UI-BOOT-05 / UI-SAVE-05 → AX-UI-BOOT-01 / AX-UI-SAVE-01; eski → yeni maintenance/kimlik-eslemesi.md. · 2026-11-17 tur 8 (çekirdek dd9ba0f..c457161): UI-BOOT-01 ölçülen sürüm/tema/@since; UI-PERSO-01 util şablondan"
+      "note": "Olusturma 6 faz + FE-01..49; Otomatik sutunu script adi ya da yok. Tur 2 (2026-09-25): UI-BOOT-04 devDeps adlari zaten vardi (:19); kaynak UI-BOOT-05 / UI-SAVE-05 aXet'te baska maddelerde dolu oldugu icin o tarihte UI-BOOT-06 / UI-SAVE-06 olarak eklendi. Z206 (2026-10-19): kaynak numaralarina hizalandi — UI-BOOT-05 (:20) / UI-SAVE-05 (:39); eski aXet UI-BOOT-05 / UI-SAVE-05 → AX-UI-BOOT-01 / AX-UI-SAVE-01; eski → yeni maintenance/kimlik-eslemesi.md. · 2026-11-17 tur 8 (çekirdek dd9ba0f..c457161): UI-BOOT-01 ölçülen sürüm/tema/@since; UI-PERSO-01 util şablondan 2026-12-15 v0.5.25: UI-PERSO-01 rapor ekranında kütüphane bağlamaya, kütüphanesiz gövdede `app-bagimsiz/` kopyasına göre güncellendi."
     },
     {
       "source": "DEV_CORE",
@@ -4311,11 +4509,12 @@
       "targets": [
         "skills-sap/sap-code-review/references/checklist-abap.md",
         "skills-sap/sap-code-review/references/checklist-rap.md",
-        "skills-sap/sap-cds-ddic/references/table-types.md"
+        "skills-sap/sap-cds-ddic/references/table-types.md",
+        "skills-sap/sap-rap/references/layering-and-bdef.md"
       ],
       "party": 9,
       "status": "tamam",
-      "note": "Genel playbook/checklists/* kuralından ayrıldı (2026-09-25). BE-69/BE-72 table-types.md §5.1/§5.2'de zaten vardı. BE-71..78 checklist-abap.md'ye eklendi (:42-45, :63-66); BE-71 ayrıntısı table-types.md §5.4 (:164). Tur 2 (2026-09-25): BE-79 (WARNING, kaynak MEDIUM) checklist-abap §E; BE-24 sirasi (released BAPI -> OData) + BE-08 savemode_direct checklist-rap; SKILL §6 siradaki BE-80; validator-map 73. Tur 5 (2026-10-04): BE-80 (NUMC karakter literali) -> checklist-abap §B BLOCKER, BE-81 (ABAP PCRE ciplak bosluk) -> §C WARNING; SKILL siradaki BE-82; validator-map dosyadan yeniden sayildi 92/elle 75 (eski 89 bayatti). · 2026-11-17 tur 8 (çekirdek dd9ba0f..c457161): BE-55 · BE-12 (clean-core muafiyeti) · BE-26 (SUBMIT) · BE-20 (niteleyici) · BE-13 (yapı) · YENİ BE-89 (get_as_ranges or → 500); taşınan abaplint blokları VAR"
+      "note": "Genel playbook/checklists/* kuralından ayrıldı (2026-09-25). BE-69/BE-72 table-types.md §5.1/§5.2'de zaten vardı. BE-71..78 checklist-abap.md'ye eklendi (:42-45, :63-66); BE-71 ayrıntısı table-types.md §5.4 (:164). Tur 2 (2026-09-25): BE-79 (WARNING, kaynak MEDIUM) checklist-abap §E; BE-24 sirasi (released BAPI -> OData) + BE-08 savemode_direct checklist-rap; SKILL §6 siradaki BE-80; validator-map 73. Tur 5 (2026-10-04): BE-80 (NUMC karakter literali) -> checklist-abap §B BLOCKER, BE-81 (ABAP PCRE ciplak bosluk) -> §C WARNING; SKILL siradaki BE-82; validator-map dosyadan yeniden sayildi 92/elle 75 (eski 89 bayatti). · 2026-11-17 tur 8 (çekirdek dd9ba0f..c457161): BE-55 · BE-12 (clean-core muafiyeti) · BE-26 (SUBMIT) · BE-20 (niteleyici) · BE-13 (yapı) · YENİ BE-89 (get_as_ranges or → 500); taşınan abaplint blokları VAR 2026-12-15 v0.5.25: NB kardeş ekseni"
     },
     {
       "source": "DEV_CORE",
@@ -4404,11 +4603,12 @@
         "skills-sap/sap-rap/references/behavior-impl.md",
         "skills-sap/sap-rap/references/service-publish.md",
         "skills-sap/sap-rap/references/eml.md",
-        "skills-sap/sap-rap/references/troubleshoot.md"
+        "skills-sap/sap-rap/references/troubleshoot.md",
+        "skills-sap/sap-adt-foundation/references/tool-catalog.md"
       ],
       "party": 3,
       "status": "tamam",
-      "note": "§32-35 dagitildi. BDEF/CCIMP push ve DDLS/SRVD/BDEF kabugu CLI'de yok. · 2026-11-17 tur 8 (çekirdek dd9ba0f..c457161): etag üç save biçimi + namespace BDEF; iki managed kök aynı tablo; custom entity + query sınıfı §5a (araç desteği A2); BY \\_assoc FIELDS(…) WITH varsayılan (HANA -305); SUBMIT yasak/DESTINATION NONE serbest; eski sürüm SNAPT; additional save BO dışı tampon"
+      "note": "§32-35 dagitildi. BDEF/CCIMP push ve DDLS/SRVD/BDEF kabugu CLI'de yok. · 2026-11-17 tur 8 (çekirdek dd9ba0f..c457161): etag üç save biçimi + namespace BDEF; iki managed kök aynı tablo; custom entity + query sınıfı §5a (araç desteği A2); BY \\_assoc FIELDS(…) WITH varsayılan (HANA -305); SUBMIT yasak/DESTINATION NONE serbest; eski sürüm SNAPT; additional save BO dışı tampon 2026-12-15 v0.5.25: iç araç listesi (tooling-plugins) ve tüketici landscape ayrıntısı nötrleştirildi"
     },
     {
       "source": "DEV_CORE",
@@ -4545,11 +4745,12 @@
       "decision": "uyarla",
       "targets": [
         "skills-sap/sap-ui5-fiori/templates/ui5-freestyle/",
-        "skills-sap/sap-ui5-fiori/tests/test_ui5_sablon.py"
+        "skills-sap/sap-ui5-fiori/tests/test_ui5_sablon.py",
+        "skills-sap/sap-ui5-fiori/tests/test_ui5_kutuphane_sablonu.py"
       ],
       "party": 1,
       "status": "tamam",
-      "note": "2026-11-17 tur 8 (çekirdek dd9ba0f..c457161): YENİ ÖZEL DESEN (playbook/templates/* classic deseninden ÖNCE): kanonik freestyle şablon → templates/ui5-freestyle/ (atıflar aXet yollarına, iç numaralar nötr, README aXet için); test tests/test_ui5_sablon.py"
+      "note": "2026-11-17 tur 8 (çekirdek dd9ba0f..c457161): YENİ ÖZEL DESEN (playbook/templates/* classic deseninden ÖNCE): kanonik freestyle şablon → templates/ui5-freestyle/ (atıflar aXet yollarına, iç numaralar nötr, README aXet için); test tests/test_ui5_sablon.py 2026-12-15 uyum turu 9 (çekirdek c457161..a6a3c0f): app→app-bagimsiz (3-yollu birleştirme), yeni `app/` (kütüphane tüketicisi) + `library/` (36 dosya, atıflar aXet yollarına), README §7/§8, backend-referans (seçim varyantı + genel varyant), surum parçaları. Kopya hedefi dizin bazlı olduğundan hedef listesi değişmez; yalnız test hedefi eklenir."
     },
     {
       "source": "DEV_CORE",
@@ -4591,11 +4792,12 @@
       "targets": [
         "skills-sap/sap-ui5-fiori/references/",
         "skills-sap/sap-ui5-fiori/references/app-skeleton.md",
-        "skills-sap/sap-ui5-fiori/references/list-grid-alv.md"
+        "skills-sap/sap-ui5-fiori/references/list-grid-alv.md",
+        "skills-sap/sap-ui5-fiori/references/freestyle-odata-v2.md"
       ],
       "party": 4,
       "status": "tamam",
-      "note": "freestyle-odata-v2, list-grid-alv, app-skeleton, deploy-and-local-run. Tur 2: §E TablePersonalizer 'kopyalamadan önce' notu → list-grid-alv.md §3 (:93). · 2026-11-17 tur 8 (çekirdek dd9ba0f..c457161): minUI5/tema ölçümü, flexibilityservices 1.71 adı, util kopyaları ayrışık (278–844), satır modu/rowsUpdated sürüme bağlı"
+      "note": "freestyle-odata-v2, list-grid-alv, app-skeleton, deploy-and-local-run. Tur 2: §E TablePersonalizer 'kopyalamadan önce' notu → list-grid-alv.md §3 (:93). · 2026-11-17 tur 8 (çekirdek dd9ba0f..c457161): minUI5/tema ölçümü, flexibilityservices 1.71 adı, util kopyaları ayrışık (278–844), satır modu/rowsUpdated sürüme bağlı 2026-12-15 v0.5.25: Kütüphane bağlama + varyant model sahibi değişikliği."
     },
     {
       "source": "DEV_CORE",
@@ -4749,6 +4951,52 @@
     },
     {
       "source": "DEV_CORE",
+      "pattern": "playbook/howto-ui5-ortak-kutuphane.md",
+      "decision": "uyarla",
+      "targets": [
+        "skills-sap/sap-ui5-fiori/references/ortak-kutuphane.md"
+      ],
+      "party": null,
+      "status": "tamam",
+      "note": "2026-12-15 v0.5.25: Kaynakta std/03 §10.0.2 ve reçete ayrı dosyaydı; aXet'te tek referans (§0 kural, §1–§8 reçete). deploy_ui komutları aXet akışına (prepare/verify/deploy + kullanıcı OK'u) çevrildi; kütüphane tam-liste/anlık-görüntü sınırı ve `--anliksiz` notu aXet'e özgü eklendi (§2)."
+    },
+    {
+      "source": "DEV_CORE",
+      "pattern": "playbook/howto-oturum-baslangici.md",
+      "decision": "uyarla",
+      "targets": [
+        "skills/basla/SKILL.md",
+        "scripts/session_brief.py",
+        "tests/test_session_brief.py",
+        "core/00-temel.md"
+      ],
+      "party": null,
+      "status": "kismi",
+      "note": "2026-12-15 v0.5.25: önceki gün sonu (session_brief ÖNCEKİ GÜN SONU bölümü: remote yok → `--no-merged`, remote var → push'suz dal/commit + uzak dalı silinmiş dal + push'lu dal \"main'e girdiği ÖLÇÜLMEDİ\"; iş listesi son commit günü), üç kova, önerim, kısa kapanış tablosu, kullanıcı seçmeden iş yok, salt okur. ALINMAYAN: §1 validator `--quick` (aXet karşılığı SAĞLIK=doctor statik, zaten var) · §3 kapanmamış otonom defteri (aXet'te otonom mod yok) · §4 aktif paketin üç kaynakta eşliği + §6 `/basla <PAKET>` paket değişimi (aXet'te tek kaynak `AGENTS.md` aktif paket satırı; değişim davranış yüzeyi onayı ister → skill'e \"bu skill'in işi değil\" yazıldı) · §5 çekirdek Issue listesi (çekirdek sahibi makineye özgü) · RESUME çapası (aXet'te iş listesi + devir notu). kismi: modelin prosedürü fiilen uyguladığı canlı ÖLÇÜLMEDİ"
+    },
+    {
+      "source": "DEV_CORE",
+      "pattern": "playbook/howto-gun-sonu.md",
+      "decision": "uyarla",
+      "targets": [
+        "skills/gun-sonu/SKILL.md",
+        "core/00-temel.md"
+      ],
+      "party": null,
+      "status": "kismi",
+      "note": "2026-12-15 v0.5.25: §0 ilkeler (sıra sabit, `gerekmedi — <neden>`, her adım kanıt) · §4 kalem başına karar + önce→sonra tablosu · §8 geçici dosya: commit'e alınmaz, `.tmp/`'ye taşıma önerisi, SİLME YOK · §9 kapanış tablosu (`✗` varken \"gün kapandı\" yok). ALINMAYAN: §1 çalışan ajan/bekçi (aXet alt görevi tek yanıtla döner) · §5 tohum terfi gözlemi, §6 recall/Issue/izin bekleme/`--wt-denetim` (Claude'a özgü, rule-coverage #17/#18c) · §7 PR→CI→merge gün sonunda (aXet kararı: birleştirme `%commit-pr`'de, ayrı onay — rule-coverage #18) · §8 `gecici_temizlik.py` + `permissions.ask` tek onaylı silme (araç alınmadı → aşağıda C3 öneri). Adım numaraları 1-10 korundu (maintenance belgeleri adım 4/7/8'e atıf veriyor) · 2026-12-15 v0.5.25 (Z259 C3): §8 geçici dosya SİLME artık alındı — `scripts/gecici_temizlik.py` + `%gun-sonu` adım 7 `ask_user` onayı (Sil · Bırak)."
+    },
+    {
+      "source": "DEV_CORE",
+      "pattern": "playbook/howto-otonom-mod.md",
+      "decision": "bekliyor",
+      "targets": [],
+      "party": null,
+      "status": "bekliyor",
+      "note": "2026-12-15 v0.5.25: aXet'te karşılık YOK. `docs/axet-davranis-olcumleri.md`'de kullanıcı ekrandayken/değilken çalışma ölçülmedi; tek ilgili ölçüm: `run` kipinde `ask_user` cevapsız → 300 sn zaman aşımı (satır \"Varsayılan `coder` + şablon kuralıyla intake\") ve çekirdek §3 \"cevapsız onay = HAYIR\". Öneri C1 (kalem açılsın mı)"
+    },
+    {
+      "source": "DEV_CORE",
       "pattern": "playbook/*",
       "decision": "bekliyor",
       "targets": [],
@@ -4772,22 +5020,24 @@
       "pattern": "scripts/sap_adt_lib.py",
       "decision": "uyarla",
       "targets": [
-        "skills-sap/sap-adt-foundation/scripts/sapadt/"
+        "skills-sap/sap-adt-foundation/scripts/sapadt/",
+        "skills-sap/sap-adt-foundation/scripts/sapadt/lib/sap_adt_lib.py"
       ],
       "party": 2,
       "status": "kismi",
-      "note": "Kod + cevrimdisi test tamam (2026-09-14 yeniden kosuldu: 575/575 senaryo + 244 unittest); canli SAP dogrulamasi bekliyor (maintenance/canli-test-plani.md). 2026-09-14: aktivasyon govde hukmu True/False/None + ayirt edici worklist sondasi (olcemeyen sonda basari degil), syntax_check valid uc degerli (IMPLEMENTATION.md §17). 2026-10-03 tur 4 (çekirdek bfb3f60..fadf091): #312/#317 freestyle 255 karakter SATIR siniri -> Z165: sql_satirlarini_kir + SQLSatirKirilamadi, freestyle'a POST eden 3 nokta (hayalet transport sondasi, list_transports, run_query) kirar; run_query 400 govdesini kirpmadan tasir. Test: tests/test_sql_satir_kirma.py (K1-K13, R1-R3, S1, D1). Canli dogrulama bekliyor. 2026-10-28 tur 7 (çekirdek 254134f..dd9ba0f): #363 alındı -> sapadt/lib/sap_adt_lib.py _should_retry: son denemede uyumadan son yanıt döner, 500 yeniden denenmez (Z211, IMPLEMENTATION §26.2). · 2026-11-17 tur 8 (çekirdek dd9ba0f..c457161): validate_object_name/validate_package_name/_validate_object_name(referans=) ad_politikasi'ne bağlandı (A1, Edit); URL kodlaması A2 · 2026-11-17 tur 8 (çekirdek dd9ba0f..c457161): A2: ENHS lib (get/create/write/activate_enhancement_spot + enhs_*), CSRF ortak yüklem _csrf_reddi_mi, custom entity kaynak kapısı, find_ghost_transports okunamadı≠yok, oturum best-effort kapatma (_oturumu_kapat), set_object_source biçim döngüsü içerik reddinde durur, kilit hatası SAP sebebi; 35 kodsuz yol parçası url_segmenti (ad doğrulaması A1)"
+      "note": "Kod + cevrimdisi test tamam (2026-09-14 yeniden kosuldu: 575/575 senaryo + 244 unittest); canli SAP dogrulamasi bekliyor (maintenance/canli-test-plani.md). 2026-09-14: aktivasyon govde hukmu True/False/None + ayirt edici worklist sondasi (olcemeyen sonda basari degil), syntax_check valid uc degerli (IMPLEMENTATION.md §17). 2026-10-03 tur 4 (çekirdek bfb3f60..fadf091): #312/#317 freestyle 255 karakter SATIR siniri -> Z165: sql_satirlarini_kir + SQLSatirKirilamadi, freestyle'a POST eden 3 nokta (hayalet transport sondasi, list_transports, run_query) kirar; run_query 400 govdesini kirpmadan tasir. Test: tests/test_sql_satir_kirma.py (K1-K13, R1-R3, S1, D1). Canli dogrulama bekliyor. 2026-10-28 tur 7 (çekirdek 254134f..dd9ba0f): #363 alındı -> sapadt/lib/sap_adt_lib.py _should_retry: son denemede uyumadan son yanıt döner, 500 yeniden denenmez (Z211, IMPLEMENTATION §26.2). · 2026-11-17 tur 8 (çekirdek dd9ba0f..c457161): validate_object_name/validate_package_name/_validate_object_name(referans=) ad_politikasi'ne bağlandı (A1, Edit); URL kodlaması A2 · 2026-11-17 tur 8 (çekirdek dd9ba0f..c457161): A2: ENHS lib (get/create/write/activate_enhancement_spot + enhs_*), CSRF ortak yüklem _csrf_reddi_mi, custom entity kaynak kapısı, find_ghost_transports okunamadı≠yok, oturum best-effort kapatma (_oturumu_kapat), set_object_source biçim döngüsü içerik reddinde durur, kilit hatası SAP sebebi; 35 kodsuz yol parçası url_segmenti (ad doğrulaması A1) 2026-12-15 v0.5.25: yalnız iki yorum; lib ad kapısı ALINMADI (alinmaz: aXet'te tek yazma kapısı gate.py, AR-1 ölçümü: kapıdan geçmeyen yol yok + test_static gate-atlatma taraması)"
     },
     {
       "source": "DEV_CORE",
       "pattern": "scripts/sap_client.py",
       "decision": "uyarla",
       "targets": [
-        "skills-sap/sap-adt-foundation/scripts/sapadt/"
+        "skills-sap/sap-adt-foundation/scripts/sapadt/",
+        "skills-sap/sap-adt-foundation/scripts/sapadt/lib/sap_client.py"
       ],
       "party": 2,
       "status": "kismi",
-      "note": "Kod + cevrimdisi test tamam (2026-09-14 yeniden kosuldu: 575/575 senaryo + 244 unittest); canli SAP dogrulamasi bekliyor (maintenance/canli-test-plani.md). 2026-09-14: SAP hata govdesi (last_sql_error), arama tip suzgeci elemesi gorunur, push on-kontrol olculemedi isareti, kanonik worklist + where-used paket ayrimi yardimcilari (IMPLEMENTATION.md §17). 2026-10-28 tur 7 (çekirdek 254134f..dd9ba0f): #362 alındı -> _push_method_includes ortak lib/utils/abap_metot_blok.py ile (belirsiz/kapanmamış/AMDP blokta kilit ve PUT yok, Z213). aXet'e özgü ek: yaratma hatasında SAP gövdesi redact + 500 karakter kesmeyle log'a (_sap_govdesi_eki). · 2026-11-17 tur 8 (çekirdek dd9ba0f..c457161): A2: FUGR/I push_fugr_include + grup kanıtı + activate_object(group=); islem-izinli get_object_url (silme/metadata/atc); hayalet transport okunamadı uyarısı; run_sql_query execution_time_ms; _hata_ayrintisi_ekle (redact ile); 11 kodsuz yol parçası url_segmenti; ce8a124 G1 yerel dosya adı: download_object/push_object/delete_object `yerel_ad` (/NS/X → #ns#x; eski ad delete_object'te sürücü kökündeki dosyayı unlink ederdi)"
+      "note": "Kod + cevrimdisi test tamam (2026-09-14 yeniden kosuldu: 575/575 senaryo + 244 unittest); canli SAP dogrulamasi bekliyor (maintenance/canli-test-plani.md). 2026-09-14: SAP hata govdesi (last_sql_error), arama tip suzgeci elemesi gorunur, push on-kontrol olculemedi isareti, kanonik worklist + where-used paket ayrimi yardimcilari (IMPLEMENTATION.md §17). 2026-10-28 tur 7 (çekirdek 254134f..dd9ba0f): #362 alındı -> _push_method_includes ortak lib/utils/abap_metot_blok.py ile (belirsiz/kapanmamış/AMDP blokta kilit ve PUT yok, Z213). aXet'e özgü ek: yaratma hatasında SAP gövdesi redact + 500 karakter kesmeyle log'a (_sap_govdesi_eki). · 2026-11-17 tur 8 (çekirdek dd9ba0f..c457161): A2: FUGR/I push_fugr_include + grup kanıtı + activate_object(group=); islem-izinli get_object_url (silme/metadata/atc); hayalet transport okunamadı uyarısı; run_sql_query execution_time_ms; _hata_ayrintisi_ekle (redact ile); 11 kodsuz yol parçası url_segmenti; ce8a124 G1 yerel dosya adı: download_object/push_object/delete_object `yerel_ad` (/NS/X → #ns#x; eski ad delete_object'te sürücü kökündeki dosyayı unlink ederdi) 2026-12-15 v0.5.25: yalnız metin; push_object/push_class_include ad kapısı ALINMADI (gate.py telafi)"
     },
     {
       "source": "DEV_CORE",
@@ -4798,7 +5048,7 @@
       ],
       "party": 2,
       "status": "kismi",
-      "note": "Kod + cevrimdisi test tamam (2026-09-14 yeniden kosuldu: 401/401 senaryo + 135 unittest); canli SAP dogrulamasi bekliyor (maintenance/canli-test-plani.md). · 2026-11-17 tur 8 (çekirdek dd9ba0f..c457161): A2: FUGR/I (FUGR_INCLUDE_TYPES, grup kanıtı, ad kuralı) + ENHS enhancementspot işlem-izinli girdi (islem_reddi, get_object_url(islem=))"
+      "note": "Kod + cevrimdisi test tamam (2026-09-14 yeniden kosuldu: 401/401 senaryo + 135 unittest); canli SAP dogrulamasi bekliyor (maintenance/canli-test-plani.md). · 2026-11-17 tur 8 (çekirdek dd9ba0f..c457161): A2: FUGR/I (FUGR_INCLUDE_TYPES, grup kanıtı, ad kuralı) + ENHS enhancementspot işlem-izinli girdi (islem_reddi, get_object_url(islem=)) 2026-12-15 v0.5.25: aynı gerekçe"
     },
     {
       "source": "DEV_CORE",
@@ -4942,6 +5192,17 @@
     },
     {
       "source": "DEV_CORE",
+      "pattern": "scripts/utils/ui5_kutuphane.py",
+      "decision": "uyarla",
+      "targets": [
+        "skills-sap/sap-ui5-fiori/scripts/_ui5scan.py"
+      ],
+      "party": 2,
+      "status": "tamam",
+      "note": "2026-12-15 v0.5.25: Çekirdek: tek tanım, üç denetim. aXet: iki tarayıcı. Bilinen sınır: `ui5.yaml paths.src` ile taşınmış kaynak kökü tanınmaz."
+    },
+    {
+      "source": "DEV_CORE",
       "pattern": "scripts/utils/*",
       "decision": "alinmaz",
       "targets": [
@@ -4951,7 +5212,7 @@
       ],
       "party": 2,
       "status": "-",
-      "note": "Kalanlar: console (CLI basinda UTF-8 ile telafi), ddic_aktivasyon (populate 2026-09-14 tasindi ama modul yine alinmadi: satir basina adt_activate/composite; tetik: cok-objeli tek istek DDIC aktivasyonu ihtiyaci), drift_imzasi (aXet karsiligi yok), send_mail (konu disi). Yeni dosya gelirse dosya bazinda satir ac. · 2026-11-17 tur 8 (çekirdek dd9ba0f..c457161): YENİ ad_politikasi.py → lib/utils/ad_politikasi.py (tek ad politikası, customer_namespaces sap-project.json, fail-closed, url_segmenti, iki katmanlı gramer, #ns# dosya adı, OData/FUGR yardımcıları); project_config 27ae65e yaml '#' ALMA (JSON) · 2026-11-17 tur 8 (çekirdek dd9ba0f..c457161): A2: YENİ cds_metin.py → lib/utils/cds_metin.py (cds_kod_metni tek kaynak; sap_adt_lib yeniden dışa açar)"
+      "note": "Kalanlar: console (CLI basinda UTF-8 ile telafi), ddic_aktivasyon (populate 2026-09-14 tasindi ama modul yine alinmadi: satir basina adt_activate/composite; tetik: cok-objeli tek istek DDIC aktivasyonu ihtiyaci), drift_imzasi (aXet karsiligi yok), send_mail (konu disi). Yeni dosya gelirse dosya bazinda satir ac. · 2026-11-17 tur 8 (çekirdek dd9ba0f..c457161): YENİ ad_politikasi.py → lib/utils/ad_politikasi.py (tek ad politikası, customer_namespaces sap-project.json, fail-closed, url_segmenti, iki katmanlı gramer, #ns# dosya adı, OData/FUGR yardımcıları); project_config 27ae65e yaml '#' ALMA (JSON) · 2026-11-17 tur 8 (çekirdek dd9ba0f..c457161): A2: YENİ cds_metin.py → lib/utils/cds_metin.py (cds_kod_metni tek kaynak; sap_adt_lib yeniden dışa açar) · 2026-12-15 v0.5.25 (Z257, kullanıcı kararı): aXet sapması — çekirdekte namespace kabulü `.conn_adt` varlığını şart koşar, aXet'te `sap-project.json` `customer_namespaces` bildirimi yeterli (bağlantısız proje); SAP yazma kapısı .conn_adt'siz tier_not_writable kalır."
     },
     {
       "source": "DEV_CORE",
@@ -5068,11 +5329,13 @@
       "pattern": "scripts/validators/check_abaplint.py",
       "decision": "uyarla",
       "targets": [
-        "skills-sap/sap-adt-foundation/scripts/sapadt/lib/validators/check_abaplint.py"
+        "skills-sap/sap-adt-foundation/scripts/sapadt/lib/validators/check_abaplint.py",
+        "skills-sap/sap-code-review/scripts/abaplint_run.py",
+        "skills-sap/sap-code-review/references/abaplint.md"
       ],
       "party": 2,
       "status": "kismi",
-      "note": "run_review yazma oncesi zincirinde; proje pre-commit'i parti 7. 2026-10-03 tur 4 (çekirdek bfb3f60..fadf091): abaplint pin 2.120.38 -> 2.120.64 (cekirdek 160 dosyalik korpusla olctu) — isteğe bağlı, karar kullanicida; aXet pini degismedi. 2026-10-28 tur 7 (çekirdek 254134f..dd9ba0f): pin 2.120.64 -> 2.120.89 (gate + sap-code-review abaplint_run + belge); aXet'te 13 dosya yan yana ölçüldü, çıktı birebir aynı, 2.120.9999 negatif kontrolü FAIL. (Not düzeltmesi: tur 6'da pin zaten 2.120.64'e taşınmıştı; yukarıdaki 'aXet pini degismedi' ifadesi tur 4 itibarıyla geçerliydi.) · 2026-11-17 tur 8 (çekirdek dd9ba0f..c457161): ad yakalaması AD_ADAYI (#402 K1)"
+      "note": "run_review yazma oncesi zincirinde; proje pre-commit'i parti 7. 2026-10-03 tur 4 (çekirdek bfb3f60..fadf091): abaplint pin 2.120.38 -> 2.120.64 (cekirdek 160 dosyalik korpusla olctu) — isteğe bağlı, karar kullanicida; aXet pini degismedi. 2026-10-28 tur 7 (çekirdek 254134f..dd9ba0f): pin 2.120.64 -> 2.120.89 (gate + sap-code-review abaplint_run + belge); aXet'te 13 dosya yan yana ölçüldü, çıktı birebir aynı, 2.120.9999 negatif kontrolü FAIL. (Not düzeltmesi: tur 6'da pin zaten 2.120.64'e taşınmıştı; yukarıdaki 'aXet pini degismedi' ifadesi tur 4 itibarıyla geçerliydi.) · 2026-11-17 tur 8 (çekirdek dd9ba0f..c457161): ad yakalaması AD_ADAYI (#402 K1) 2026-12-15 v0.5.25: aXet'te yan yana yeniden ölçüldü (14 dosya, 11 = 11)"
     },
     {
       "source": "DEV_CORE",
@@ -5367,11 +5630,13 @@
       "pattern": "scripts/validators/check_filter_search_pattern.py",
       "decision": "uyarla",
       "targets": [
-        "skills-sap/sap-ui5-fiori/scripts/"
+        "skills-sap/sap-ui5-fiori/scripts/",
+        "skills-sap/sap-ui5-fiori/scripts/_ui5scan.py",
+        "skills-sap/sap-ui5-fiori/tests/test_ui5_kutuphane_sablonu.py"
       ],
       "party": 4,
       "status": "tamam",
-      "note": "Proje klasorune calisan bagimsiz script + KAPSAM; tests 38/38."
+      "note": "Proje klasorune calisan bagimsiz script + KAPSAM; tests 38/38. 2026-12-15 v0.5.25: Kütüphane kaynağı (`src/` altında `.library` kökü) taranır; KAPSAM satırı kütüphane dosya sayısını yazar."
     },
     {
       "source": "DEV_CORE",
@@ -5390,11 +5655,22 @@
       "decision": "uyarla",
       "targets": [
         "skills-sap/sap-ui5-fiori/scripts/",
-        "skills-sap/sap-ui5-fiori/tests/test_ui5_xml_yorumu.py"
+        "skills-sap/sap-ui5-fiori/tests/test_ui5_xml_yorumu.py",
+        "skills-sap/sap-ui5-fiori/scripts/_ui5scan.py",
+        "skills-sap/sap-ui5-fiori/tests/test_ui5_kutuphane_sablonu.py"
       ],
       "party": 4,
       "status": "tamam",
-      "note": "Proje klasorune calisan bagimsiz script + KAPSAM; tests 38/38. · 2026-11-17 tur 8 (çekirdek dd9ba0f..c457161): XML yorum maskesi aXet'te VAR (_ui5scan.xml_yorumsuz); kaynak senaryoları test olarak"
+      "note": "Proje klasorune calisan bagimsiz script + KAPSAM; tests 38/38. · 2026-11-17 tur 8 (çekirdek dd9ba0f..c457161): XML yorum maskesi aXet'te VAR (_ui5scan.xml_yorumsuz); kaynak senaryoları test olarak 2026-12-15 v0.5.25: Kütüphane kaynağı (`src/` altında `.library` kökü) taranır; KAPSAM satırı kütüphane dosya sayısını yazar."
+    },
+    {
+      "source": "DEV_CORE",
+      "pattern": "scripts/validators/checklist_check.py",
+      "decision": "alinmaz",
+      "targets": [],
+      "party": 7,
+      "status": "-",
+      "note": "2026-12-15 v0.5.25: Claude'a özgü checklist tarayıcısı; aXet karşılığı yok (FE-58 yargı maddesi `checklists.md`'de)."
     },
     {
       "source": "DEV_CORE",
@@ -5661,6 +5937,17 @@
     },
     {
       "source": "DEV_CORE",
+      "pattern": "scripts/create_rap_service.py",
+      "decision": "uyarla",
+      "targets": [
+        "skills-sap/sap-adt-foundation/scripts/sapadt/lib/rap_service.py"
+      ],
+      "party": 3,
+      "status": "kismi",
+      "note": "2026-12-15 v0.5.25: yalnız ölçüm fonksiyonları; `step_publish` CLI satır basımı (`hub_kaydi_satirlari`) ve B119 `activate`/`activate_and_verify` ad kapısı ALINMADI (aXet'te tek kapı gate.py; bypass yok, AR-1). Issue/B-kimlikleri metinden çıkarıldı."
+    },
+    {
+      "source": "DEV_CORE",
       "pattern": "scripts/create_*.py",
       "decision": "uyarla",
       "targets": [
@@ -5702,11 +5989,12 @@
       "targets": [
         "skills-sap/sap-ui5-fiori/scripts/deploy_ui.py",
         "skills-sap/sap-ui5-fiori/scripts/_bspnet.py",
-        "skills-sap/sap-ui5-fiori/tests/test_bsp_adi_namespace.py"
+        "skills-sap/sap-ui5-fiori/tests/test_bsp_adi_namespace.py",
+        "skills-sap/sap-ui5-fiori/tests/test_deploy_ui_kutuphane.py"
       ],
       "party": 4,
       "status": "kismi",
-      "note": "prepare/verify/deploy; deploy kullanici OK sonrasi, izin 'ask' + fiori/npm deploy deny. Gercek deploy DOGRULANMADI. · 2026-11-17 tur 8 (çekirdek dd9ba0f..c457161): prepare BSP adı ad_politikasi'na bağlı (Z/Y + bildirilmiş /NS/, --project-dir, fail-closed), bsp_icf_yolu ns dalı, yinelenen anahtar ihlal; --all ALMA"
+      "note": "prepare/verify/deploy; deploy kullanici OK sonrasi, izin 'ask' + fiori/npm deploy deny. Gercek deploy DOGRULANMADI. · 2026-11-17 tur 8 (çekirdek dd9ba0f..c457161): prepare BSP adı ad_politikasi'na bağlı (Z/Y + bildirilmiş /NS/, --project-dir, fail-closed), bsp_icf_yolu ns dalı, yinelenen anahtar ihlal; --all ALMA 2026-12-15 v0.5.25: Library kipi: `proje_tipi` / Flat gate / `library-preload.js` / `.library` stray muafiyeti. Tip okuma yalnız stdlib (`_bspnet.yaml_duzlestir`; PyYAML gerekmez — F1). `fetch_ui_source.py anlik-kur` kütüphanede ÖLÇÜLEMEDİ (F2). ALINMADI: `--all-changed` (aXet'te yok), canlının tam liste + anlık görüntü katmanı (aXet `_bspkaynak` uygulama düzenine göre; kütüphane için `tam_liste()` OLCULEMEDI döner). Gerçek BSP'de library yayını DOĞRULANMADI."
     },
     {
       "source": "DEV_CORE",
@@ -5896,7 +6184,7 @@
       ],
       "party": 4,
       "status": "tamam",
-      "note": "Gercek ICF DOGRULANMADI. · 2026-11-17 tur 8 (çekirdek dd9ba0f..c457161): ICF yolu _bspnet.bsp_url→bsp_icf_yolu üzerinden (kod değişmedi, VAR); --all ALMA"
+      "note": "Gercek ICF DOGRULANMADI. · 2026-11-17 tur 8 (çekirdek dd9ba0f..c457161): ICF yolu _bspnet.bsp_url→bsp_icf_yolu üzerinden (kod değişmedi, VAR); --all ALMA 2026-12-15 v0.5.25: Kaynak kökü `src/<ns-yolu>`; Namespace dist → OLCULEMEDI; `.library` sonek. Gerçek ICF'de DOĞRULANMADI."
     },
     {
       "source": "DEV_CORE",
@@ -5959,7 +6247,7 @@
       ],
       "party": 4,
       "status": "tamam",
-      "note": "Kapsam satiri + check."
+      "note": "Kapsam satiri + check. 2026-12-15 v0.5.25: aXet'te pin YOKTU (11.17.0 değil, pinsiz) → pin eklendi. `sap-fs-ts-docs/references/pdf-with-screenshots.md:14` kurulum satırı pinsiz kaldı (başka kulvar; lider UI5 kulvarına iletti)"
     },
     {
       "source": "DEV_CORE",
@@ -6211,6 +6499,20 @@
     },
     {
       "source": "DEV_CORE",
+      "pattern": "scripts/gecici_temizlik.py",
+      "decision": "uyarla",
+      "targets": [
+        "scripts/gecici_temizlik.py",
+        "tests/test_gecici_temizlik.py",
+        "skills/gun-sonu/SKILL.md",
+        "config/permissions.json"
+      ],
+      "party": 1,
+      "status": "tamam",
+      "note": "2026-12-15 v0.5.25 (Z259 C3, kullanıcı kararı): listele → plan → --sil yalnız son planı uygular (yeniden doğrulama, bağın içine girmez, çapa/ters bağ/KORU). Farklar: silme alanı yalnız .tmp/* (is/ düzeni yok) · çapa .axet-code/memory/project_is-listesi.md + project_devir-*.md · ters bağ yalnız proje kökü · ön koşula template klonu eklendi · izin ön koşulu: global config + proje .axet-code.json'da kazanan kural ask · onay %gun-sonu ask_user (aXet'te ask run kipinde sormadan onaylar; TUI ÖLÇÜLMEDİ)."
+    },
+    {
+      "source": "DEV_CORE",
       "pattern": "scripts/*",
       "decision": "alinmaz",
       "targets": [],
@@ -6253,11 +6555,12 @@
         "skills-sap/sap-ui5-fiori/references/freestyle-odata-v2.md",
         "skills-sap/sap-ui5-fiori/references/checklists.md",
         "skills-sap/sap-ui5-fiori/references/app-skeleton.md",
-        "skills-sap/sap-ui5-fiori/references/list-grid-alv.md"
+        "skills-sap/sap-ui5-fiori/references/list-grid-alv.md",
+        "skills-sap/sap-ui5-fiori/references/ortak-kutuphane.md"
       ],
       "party": 4,
       "status": "tamam",
-      "note": "app-skeleton, freestyle, list-grid, deploy, fiori-elements-ux. Müşteri özel §12.3/§12.4 alınmadı. Kaynaktaki çelişkiler referanslarda tavrıyla yazılı. 2026-09-25: §2.5 bootstrap zaten vardı (app-skeleton.md §7 :136); §18.5a (büyük yük → HTTP 414, ikinci model, $batch) → freestyle-odata-v2.md §7.3 (:287) + checklists.md FE-42/FE-43 (Z206 öncesi aXet FE-46/FE-47). 2026-09-25 tur 2: §18.5b (elle kurulan istek sap-client) → freestyle-odata-v2.md §7.4 (:334) + §7.3 örneği _secondModelUrl ile düzeltildi (:302); §2.0 app package.json devDep ADLARI zaten vardı (app-skeleton.md §2, aXet'te 4.0.69 ile ölçülmüş) — 4.0.57 teyidi + CLI 3.x/build-deploy/yeniden-install ÖLÇÜLMEDİ sınırı eklendi (:45-47), ÇIKARILAN notu güncellendi (:384). · 2026-11-17 tur 8 (çekirdek dd9ba0f..c457161): §2.6 sürüm+tema ölçümü + @since tablosu → app-skeleton §7.1; §10.0.1 kolon filtresi penceresi → list-grid-alv §6.4; kanonik kaynak = şablon"
+      "note": "app-skeleton, freestyle, list-grid, deploy, fiori-elements-ux. Müşteri özel §12.3/§12.4 alınmadı. Kaynaktaki çelişkiler referanslarda tavrıyla yazılı. 2026-09-25: §2.5 bootstrap zaten vardı (app-skeleton.md §7 :136); §18.5a (büyük yük → HTTP 414, ikinci model, $batch) → freestyle-odata-v2.md §7.3 (:287) + checklists.md FE-42/FE-43 (Z206 öncesi aXet FE-46/FE-47). 2026-09-25 tur 2: §18.5b (elle kurulan istek sap-client) → freestyle-odata-v2.md §7.4 (:334) + §7.3 örneği _secondModelUrl ile düzeltildi (:302); §2.0 app package.json devDep ADLARI zaten vardı (app-skeleton.md §2, aXet'te 4.0.69 ile ölçülmüş) — 4.0.57 teyidi + CLI 3.x/build-deploy/yeniden-install ÖLÇÜLMEDİ sınırı eklendi (:45-47), ÇIKARILAN notu güncellendi (:384). · 2026-11-17 tur 8 (çekirdek dd9ba0f..c457161): §2.6 sürüm+tema ölçümü + @since tablosu → app-skeleton §7.1; §10.0.1 kolon filtresi penceresi → list-grid-alv §6.4; kanonik kaynak = şablon 2026-12-15 v0.5.25: §10.0.2 (rapor ekranı = ortak kütüphane, 6 madde + KAPSAM + SÜRÜM TABANI) → `ortak-kutuphane.md` §0; §2.6/§16/§10.0.1 satır-modu istisnası → `app-skeleton.md` §7.1 + `list-grid-alv.md` §2/§3; §15 şablon yapısı → SKILL."
     },
     {
       "source": "DEV_CORE",
@@ -6266,11 +6569,12 @@
       "targets": [
         "skills-sap/sap-fs-ts-docs/SKILL.md",
         "skills-sap/sap-fs-ts-docs/references/",
-        "skills-sap/sap-fs-ts-docs/templates/"
+        "skills-sap/sap-fs-ts-docs/templates/",
+        "skills-sap/sap-fs-ts-docs/references/fs-authoring.md"
       ],
       "party": 4,
       "status": "tamam",
-      "note": "fs/ts/kd-authoring + traceability + sablonlar; F1 uretimi %sap-classic-abap'a, S0/S1/S2 %sap-intake-triage'e bagli. Sirket fs-generator uydurma-yok kurallari + fs2ts 4 seviyeli clean-core agaci/5 parca uyarlandi (2026-09-13). Tur 2 (2026-09-25): TS §6.4 API secimi -> TS-template.md 6.4 tablo + ts-authoring §5 bolum 6 + §7 kalite satiri + Yasak B sirasi. · 2026-11-17 tur 8 (çekirdek dd9ba0f..c457161): TS build'den önce SIRA bloğu → ts-authoring.md"
+      "note": "fs/ts/kd-authoring + traceability + sablonlar; F1 uretimi %sap-classic-abap'a, S0/S1/S2 %sap-intake-triage'e bagli. Sirket fs-generator uydurma-yok kurallari + fs2ts 4 seviyeli clean-core agaci/5 parca uyarlandi (2026-09-13). Tur 2 (2026-09-25): TS §6.4 API secimi -> TS-template.md 6.4 tablo + ts-authoring §5 bolum 6 + §7 kalite satiri + Yasak B sirasi. · 2026-11-17 tur 8 (çekirdek dd9ba0f..c457161): TS build'den önce SIRA bloğu → ts-authoring.md 2026-12-15 v0.5.25: §2.3 yazım kanalı bullet'ı."
     },
     {
       "source": "DEV_CORE",
@@ -6284,7 +6588,7 @@
       ],
       "party": 3,
       "status": "tamam",
-      "note": "§4 naming sap-dev naming.md'de; §5 numbering ic celiskisi olculmus yontemle yazildi. 2026-09-25: §2/§5/§6 B satiri -> layering-and-bdef (:13 :114 :213) + SKILL §1/Rules + eml.md basligi write-api-selection.md'ye baglandi; behavior-impl degismedi (ayri LUW deseni zaten var). 2026-10-28 tur 7 (çekirdek 254134f..dd9ba0f): #359 ALV eşleme satırı std 06'ya bağlandı + nötr ifade — aXet'te SALV/ALV notu sap-dev/references/coding-patterns.md'de; başka değişiklik yok."
+      "note": "§4 naming sap-dev naming.md'de; §5 numbering ic celiskisi olculmus yontemle yazildi. 2026-09-25: §2/§5/§6 B satiri -> layering-and-bdef (:13 :114 :213) + SKILL §1/Rules + eml.md basligi write-api-selection.md'ye baglandi; behavior-impl degismedi (ayri LUW deseni zaten var). 2026-10-28 tur 7 (çekirdek 254134f..dd9ba0f): #359 ALV eşleme satırı std 06'ya bağlandı + nötr ifade — aXet'te SALV/ALV notu sap-dev/references/coding-patterns.md'de; başka değişiklik yok. 2026-12-15 v0.5.25: tek ev BE-89"
     },
     {
       "source": "DEV_CORE",
@@ -6554,6 +6858,48 @@
     },
     {
       "source": "DEV_CORE",
+      "pattern": "tests/fixtures/ui5_ortak_kutuphane_sablonu/*",
+      "decision": "uyarla",
+      "targets": [
+        "skills-sap/sap-ui5-fiori/tests/test_ui5_kutuphane_sablonu.py"
+      ],
+      "party": 7,
+      "status": "tamam",
+      "note": "2026-12-15 v0.5.25: K1-K5 · A1-A11 · I1 · T1 (node) + 18 mutasyon kipi (ilan=düşen) birim test olarak; `ui5 build` (E1/E2) taşınmadı (CLI yok)."
+    },
+    {
+      "source": "DEV_CORE",
+      "pattern": "tests/fixtures/ui5_library_kipi/*",
+      "decision": "uyarla",
+      "targets": [
+        "skills-sap/sap-ui5-fiori/tests/test_deploy_ui_kutuphane.py"
+      ],
+      "party": 7,
+      "status": "kismi",
+      "note": "2026-12-15 v0.5.25: Yalnız aXet'te var olan yüzey (prepare/verify/statik varlık + `--tam` ÖLÇÜLEMEDİ). PBE/`fetch_ui_source` library vakaları alınmadı."
+    },
+    {
+      "source": "DEV_CORE",
+      "pattern": "tests/fixtures/ui5_kutuphane/*",
+      "decision": "alinmaz",
+      "targets": [],
+      "party": 7,
+      "status": "-",
+      "note": "2026-12-15 v0.5.25: `utils/ui5_kutuphane.py` + `checklist_check` karşılığı: aXet'te `checklist_check.py` YOK; tarayıcı karşılığı `_ui5scan.kutuphane_kaynak_mi`."
+    },
+    {
+      "source": "DEV_CORE",
+      "pattern": "tests/fixtures/publish_hub_kaydi/run.py",
+      "decision": "uyarla",
+      "targets": [
+        "skills-sap/sap-adt-foundation/tests/test_publish_hub_kaydi.py"
+      ],
+      "party": 7,
+      "status": "kismi",
+      "note": "2026-12-15 v0.5.25: H/Z/A vektörleri unittest'e; C (CLI create_rap_service) ALINMADI (aXet'te o CLI yok); mutasyon kipleri 5 adet elle koşuldu"
+    },
+    {
+      "source": "DEV_CORE",
       "pattern": "tests/fixtures/*",
       "decision": "uyarla",
       "targets": [
@@ -6627,7 +6973,7 @@
       ],
       "party": 1,
       "status": "kismi",
-      "note": "2026-09-25 tur 2: proje dosyasi cekirdek sablonundan yenilendi (4 salt-okur allow kalibi + dd deny bicimi) -> aXet'e ALINMAZ, aXet permissions.json'da allow kurali yok (DEV_CORE claude/settings.template.json notu)."
+      "note": "2026-09-25 tur 2: proje dosyasi cekirdek sablonundan yenilendi (4 salt-okur allow kalibi + dd deny bicimi) -> aXet'e ALINMAZ, aXet permissions.json'da allow kurali yok (DEV_CORE claude/settings.template.json notu). 2026-12-15 v0.5.25: PostToolUseFailure kancası (post_tool_failure — Claude'a özgü olay) ve `gecici_temizlik.py --sil` ask kuralları ALINMADI: aXet'te karşılık olay/araç yok (geçici dosya silme aracı IS-LISTESI önerisi). · 2026-12-15 v0.5.25 (Z259 C3): `gecici_temizlik.py --sil` ask kuralı UYARLANDI → config/permissions.json bash ask `*.py --sil*` · `*py\" --sil*` · `*py' --sil*` (ask her deny'dan kısa olmalı)."
     },
     {
       "source": "PROVA",
@@ -6638,7 +6984,7 @@
       ],
       "party": 3,
       "status": "tamam",
-      "note": "Paket katmani ornegi: templates/package/ ile ayni yapi."
+      "note": "Paket katmani ornegi: templates/package/ ile ayni yapi. 2026-12-15 v0.5.25: yalnız proje günlüğü girdileri eklendi; paket şablonu değişmez."
     },
     {
       "source": "PROVA",
@@ -6698,7 +7044,7 @@
       ],
       "party": 3,
       "status": "tamam",
-      "note": "Kararlar -> proje hafizasi; ertelenmis isler + RESUME + arsiv -> is listesi; paket kaydi -> PAKETLER.md. CORE-INDEX ve infra-findings alinmaz."
+      "note": "Kararlar -> proje hafizasi; ertelenmis isler + RESUME + arsiv -> is listesi; paket kaydi -> PAKETLER.md. CORE-INDEX ve infra-findings alinmaz. 2026-12-15 v0.5.25: eklenen kayıt Claude kancası post_tool_failure'ın yanlış alarmı; aXet'te karşılık kanca yok, şablon değişmez."
     },
     {
       "source": "PROVA",
@@ -6784,6 +7130,61 @@
       "party": 9,
       "status": "-",
       "note": "Claude Code kullanıcı-düzeyi global ~/.claude/settings.json kavramı aXet'te yok. config/permissions.json zaten TEK izin katmanı (bkz. claude/settings.template.json kuralı); ayrı bir 'makine-lokal kullanıcı ayarları' şablonuna gerek yok. D32 (SAP-yazma/davranış-yüzeyi araçları izin listesine girmez) zaten permissions.json'da karşılanıyor."
+    },
+    {
+      "source": "DEV_CORE",
+      "pattern": "KOMUTLAR.md",
+      "decision": "telafi",
+      "targets": [
+        "README.md",
+        "docs/onboarding.md",
+        "templates/project/AGENTS.md"
+      ],
+      "party": 1,
+      "status": "tamam",
+      "note": "2026-12-15 v0.5.25: aXet'te tek komut kataloğu dosyası yok; skill listesi bu üç yerde yaşıyor (ölçüldü: README.md:148-160, docs/onboarding.md:178-184, templates/project/AGENTS.md:24-26) ve aXet skill'leri `%ad` ile listeli. Ayrı KOMUTLAR dosyası açılmadı (çoğaltma). ⚠ Belge turu: README:150-154 ve onboarding:180-181 `%basla`'yı eski biçimle anlatıyor (bkz. D)"
+    },
+    {
+      "source": "DEV_CORE",
+      "pattern": "YENILIKLER.md",
+      "decision": "telafi",
+      "targets": [
+        "guncelle/yayinlar.json"
+      ],
+      "party": 1,
+      "status": "tamam",
+      "note": "2026-12-15 v0.5.25: aXet'te tüketici-görünür değişiklik kaydı katalogdan üretilir (`maintenance/yayin_hazirla.py` URETILEN_DOSYALAR); `%guncelle` kalemleri kullanıcıya zaten gösterir. Ayrı dosya alınmaz"
+    },
+    {
+      "source": "DEV_CORE",
+      "pattern": "claude/commands/basla.md",
+      "decision": "uyarla",
+      "targets": [
+        "skills/basla/SKILL.md"
+      ],
+      "party": 1,
+      "status": "tamam",
+      "note": "2026-12-15 v0.5.25: Komut = howto'nun yürütme sırası; aXet'te skill'in kendisi. `$ARGUMENTS` paket değişimi alınmadı (yukarıdaki gerekçe)"
+    },
+    {
+      "source": "DEV_CORE",
+      "pattern": "claude/commands/gunsonu.md",
+      "decision": "uyarla",
+      "targets": [
+        "skills/gun-sonu/SKILL.md"
+      ],
+      "party": 1,
+      "status": "tamam",
+      "note": "2026-12-15 v0.5.25: Adım 0 (ajan), 4 (tohum), 5 (gözlemler), 6 (merge), 7 (`gecici_temizlik --sil`) alınmadı — gerekçeler howto-gun-sonu satırında · 2026-12-15 v0.5.25 (Z259 C3): adım 7 (`gecici_temizlik --sil`) artık uyarlandı — `ask_user` onayıyla."
+    },
+    {
+      "source": "DEV_CORE",
+      "pattern": "claude/commands/otonom.md",
+      "decision": "bekliyor",
+      "targets": [],
+      "party": 1,
+      "status": "bekliyor",
+      "note": "2026-12-15 v0.5.25: howto-otonom-mod ile aynı karar"
     }
   ],
   "capabilities": [

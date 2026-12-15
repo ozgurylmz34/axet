@@ -1,7 +1,7 @@
 {
  "_aciklama": "sync_check.py --kimlik-kaydi üretir; ELLE DÜZENLEME. Çekirdeğin kontrol listesi kimlik tanımlarının anlık görüntüsü: aXet önekli olmayan (AX- dışı) bir kimliği ancak burada varsa tanımlayabilir (tests/test_kimlik_hizasi.py zorlar). Eski → yeni eşleme: kimlik-eslemesi.md. Çekirdek kural METNİ (başlık) bilerek YAZILMAZ: serbest metin public depoya taşınmaz; uyum raporu başlığı çekirdekten canlı okur.",
  "kaynak": "DEV_CORE",
- "commit": "c4571615139b5c023ec29cf9bff740a1b05fb9f3",
+ "commit": "a6a3c0fd2ed4b9597f1f8d49c255ca9249670873",
  "kirli": false,
  "taranan": [
   "playbook/checklists/**/*.md",
@@ -29,11 +29,11 @@
    "EXC-001 (standards/04-documentation-fs-ts.md:465)",
    "EXC-002 (standards/04-documentation-fs-ts.md:466)",
    "S-01 (standards/04-documentation-fs-ts.md:517)",
-   "D-01 (standards/04-documentation-fs-ts.md:1120)"
+   "D-01 (standards/04-documentation-fs-ts.md:1121)"
   ]
  },
  "dosya_sayisi": 35,
- "tanim_sayisi": 472,
+ "tanim_sayisi": 474,
  "cekirdek_ici_cift": {},
  "kimlikler": {
   "AF-005": {
@@ -993,6 +993,9 @@
   "DOC-FS-08": {
    "yer": "playbook/checklists/doc-checklist.md"
   },
+  "DOC-FS-09": {
+   "yer": "playbook/checklists/doc-checklist.md"
+  },
   "DOC-KD-01": {
    "yer": "playbook/checklists/doc-checklist.md"
   },
@@ -1234,6 +1237,9 @@
    "yer": "playbook/checklists/bug-checklist-frontend.md"
   },
   "FE-57": {
+   "yer": "playbook/checklists/bug-checklist-frontend.md"
+  },
+  "FE-58": {
    "yer": "playbook/checklists/bug-checklist-frontend.md"
   },
   "KDS-1": {
