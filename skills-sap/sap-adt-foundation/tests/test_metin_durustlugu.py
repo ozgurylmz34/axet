@@ -38,6 +38,16 @@ class MetinDurustlugu(unittest.TestCase):
         self.assertIn("E071 kaydi DOGRULANMADI", s)
         self.assertNotIn("Idempotent — safe to call every push.\n", s)
 
+    def test_metin_E071_register_docstring(self):
+        # `register_object_in_transport` yalnız 2xx'e bakar; "kayıt eklendi" ya da "idempotent no-op" demez.
+        doc = _docstring("sap_adt_lib.py", "SAPADTClient", "register_object_in_transport")
+        self.assertIn("E071 OKUNMAZ", doc)
+        self.assertNotIn("True if R3TR entry was added", doc)
+        self.assertNotIn("every subsequent include change to the caller's transport. Idempotent", doc)
+        s = _metin("sap_adt_lib.py")
+        self.assertNotIn("# Returns 200 on success. Creates an R3TR CLAS entry", s)
+        self.assertIn("E071 kaydi OLCULMEDI", s)
+
     def test_metin_AKT_syntax_check_docstring(self):
         doc = _docstring("sap_client.py", "SAPClient", "syntax_check")
         self.assertIn("NOT read-only", doc)

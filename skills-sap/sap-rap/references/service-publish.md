@@ -63,7 +63,7 @@ istekte olmadan kalır ⇒ paketten kurulan taşıma servisi hedefe **götürmez
 - **aXet ölçümü:** `adt_publish_service`, `published` `true` ise hub kaydını **salt okur** ölçer (yalnız SELECT; araç
   çıktısında `hub_kaydi` + `hub_kaydi_notice`). `hub_kaydi.hukum`: `tasinabilir` (IWSG ve IWOM `$` ile başlamayan pakette ve
   en az bir istekte) · `uyari` (yerel pakette ya da istekte değil) · `olculemedi` (kayıt bulunamadı / ad türetilemedi /
-  sorgu düştü — "taşınabilir" DEĞİLDİR). Uyarı `ok`'u düşürmez; ama `hub_kaydi_notice` varsa kullanıcıya **aynen** iletilir
+  sorgu düştü — "taşınabilir" hükmü DEĞİLDİR: taşınabilir olduğu ölçülmedi). Uyarı `ok`'u düşürmez; ama `hub_kaydi_notice` varsa kullanıcıya **aynen** iletilir
   ve taşıma öncesi elle adım hatırlatılır. OA2S yalnız bilgi (`hub_kaydi.bilgi`), hükme girmez.
 - **Ad okunur, türetilmez:** `/IWFND/I_MED_SRH` (`OBJECT_NAME` = SRVB → `SRV_IDENTIFIER` = IWSG adı) → `/IWFND/I_MED_SRG`
   (`MODEL_IDENTIFIER` = IWOM adı; birden çok aktif model varsa hepsi pakette ve istekte olmalı). Örnek:
@@ -110,8 +110,9 @@ UI testine göndermeden önce `$metadata` deterministik kontrolü yapılır.
   Gateway istemcisi ya da tarayıcı eklentisiyle koşar.
 - Publish ≠ Fiori launchpad/IAM yayını. Katalog/rol (IAM/BC/BR) ayrı iştir.
 - Publish başarısızsa DUR ve kullanıcıya raporla; zinciri "yayında" sayma.
-- Publish başarılı ama `hub_kaydi.hukum` `uyari`/`olculemedi` ise servis yayındadır ama **taşınabilir değildir** (§3.1):
-  notice'i kullanıcıya ilet, elle pakete alma adımını iş listesine yaz.
+- Publish başarılı ama `hub_kaydi.hukum` `uyari` ise servis yayındadır ama hub kaydı yerel pakette ya da istekte değildir,
+  paketten kurulan taşıma onu **götürmez** (§3.1). `olculemedi` ise servis yayındadır ama **taşınabilir olduğu ölçülmedi**
+  (taşınamaz olduğu da ölçülmedi). İkisinde de notice'i kullanıcıya ilet, elle pakete alma kontrolünü iş listesine yaz.
 
 ## 7. Salt-okunur rapor servisi (behavior'suz) — ÇALIŞAN
 

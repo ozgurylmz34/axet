@@ -284,7 +284,8 @@ def hub_kaydi_adlari(srvb, version="0001"):
     from utils.ad_politikasi import ad_namespace
     ad = str(srvb or "").strip().upper()
     ver = str(version or "").strip()
-    if not _HUB_AD_RE.match(ad) or not re.fullmatch(r"\d{1,4}", ver):
+    # `[0-9]`, `\d` DEĞİL: `\d` Unicode rakamı ("١") da kabul eder ve `int()` onu sayıya çevirir.
+    if not _HUB_AD_RE.match(ad) or not re.fullmatch(r"[0-9]{1,4}", ver):
         raise ValueError("binding adı/sürümü ölçüme uygun değil: %r / %r" % (srvb, version))
     ver = ver.zfill(4)
     kokler = [ad]
@@ -313,7 +314,7 @@ def _srh_surumu_uyar(satir, ver):
     `SRV_IDENTIFIER` sonundaki `_<VER>` ekinden."""
     sv = str(satir.get("SERVICE_VERSION", "")).strip()
     if sv:
-        return sv.isdigit() and int(sv) == int(ver)
+        return bool(re.fullmatch(r"[0-9]+", sv)) and int(sv) == int(ver)   # isdigit() Unicode rakamı kabul eder
     return str(satir.get("SRV_IDENTIFIER", "")).strip().upper().endswith("_" + ver)
 
 
@@ -432,7 +433,7 @@ def hub_kaydi_hukmu(tadir, e071, adlar, srvb, zorunlu=None):
             parcalar.append("Ölçülen: " + ", ".join(
                 "%s %s → %s (%d istek)" % (n["object"], n["obj_name"], n["devclass"], len(n["istekler"]))
                 for n in nesneler) + ".")
-        out["notice"] = "HUB KAYDI ÖLÇÜLEMEDİ (%s): Bu 'taşınabilir' DEĞİLDİR. %s" % (srvb, " ".join(parcalar))
+        out["notice"] = "HUB KAYDI ÖLÇÜLEMEDİ (%s): Bu bir 'taşınabilir' hükmü DEĞİLDİR — taşınabilir olduğu ölçülmedi. %s" % (srvb, " ".join(parcalar))
     else:
         out["hukum"] = "tasinabilir"
     return out

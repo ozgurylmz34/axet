@@ -213,6 +213,16 @@ class HubOlcumEskiYol(unittest.TestCase):
         self.assertIn(f"'{B}'", db.sorgular[0])
         self.assertEqual(o.get("ad_kaynagi"), "turetildi_bos")
 
+    def test_hub_H14_unicode_rakam_surum(self):
+        # Yalnız ASCII rakam: "١" (Arap-Hint 1) `\d`/isdigit()'ten geçer, int() onu 1 yapar → sorgu gitmemeli.
+        db = kusurlu_db()
+        o = RS.hub_kaydi_olc(db, B, "\u0661")
+        self.assertEqual(o.get("hukum"), "olculemedi", o)
+        self.assertEqual(o.get("ad_kaynagi"), "ad_gecersiz")
+        self.assertEqual(db.sorgular, [])
+        self.assertFalse(RS._srh_surumu_uyar({"SERVICE_VERSION": "\u0661"}, "0001"))
+        self.assertTrue(RS._srh_surumu_uyar({"SERVICE_VERSION": "1"}, "0001"))   # kontrol: ASCII aynı değer eşleşir
+
 
 class HubOlcumZincir(unittest.TestCase):
     def test_hub_Z1_zincir_z_saglikli(self):

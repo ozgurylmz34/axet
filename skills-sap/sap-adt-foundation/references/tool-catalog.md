@@ -488,7 +488,9 @@ Hepsi: `install.py --sap-write` (kullanıcı çalıştırır) · tier DEV · `--
   + `uyari`/`olculemedi`'de `hub_kaydi_notice`. ADT local publish kaydı tasarım gereği `$TMP`'ye yazar ⇒ `uyari` = servis
   yayında ama paketten kurulan taşıma onu götürmez; pakete alma elle adımdır (`%sap-rap` → `service-publish.md` §3.1).
   Uyarı `ok`'u düşürmez. Ad `/IWFND/I_MED_SRH` → `/IWFND/I_MED_SRG` zincirinden okunur (SAP iç tabloları, released değil;
-  okunamazsa addan türetilir). Çevrimdışı test edildi; canlı **DOĞRULANMADI**.
+  okunamazsa addan türetilir). `aranan` yalnız ad türetilebildiğinde döner (`ad_kaynagi` `ad_gecersiz` ise yoktur); iç
+  `hub_kaydi.notice` yalnız `uyari`/`olculemedi`'de bulunur, `tasinabilir`'de yoktur. Çevrimdışı test edildi; canlı
+  **DOĞRULANMADI**.
 
 ### `adt_classrun`
 - **Amaç:** `IF_OO_ADT_CLASSRUN` sınıfını çalıştırmak (F9 muadili). Kod çalıştırır, yazma yapabilir.
