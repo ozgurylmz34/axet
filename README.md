@@ -154,7 +154,7 @@ kapanış `KAPANDI — test borcu var: %testler` der ve `doctor` borç sürdük�
   kimlik satırını ve özeti yazar (dal ve değişiklikler, template güncelliği, doctor uyarıları, SAP profili, aktif
   paketin son kaydı, iş listesi, devir notları). Ardından **önceki gün sonunun izini** (push'lanmamış dal ya da commit,
   birleşmemiş dal, hiç commit'lenmemiş iş listesi) raporun ilk maddesi yapar, açık işleri üç kovada (bizde · bekleyen ·
-  tetik) gösterir, tek bir sonraki adım önerir, kısa bir kapanış tablosu yazar ve sen seçene kadar işe başlamaz.
+  tetik) gösterir (iş listesinde `durum: bekliyor (<kim>: <ne>)` etiketli kalem Bekleyen kovasına düşer), tek bir sonraki adım önerir, kısa bir kapanış tablosu yazar ve sen seçene kadar işe başlamaz.
   Oturum ortasında `%basla` ("nerede kaldık") özeti taze koşup raporu yeniler. Açılış kendiliğinden
   tetiklenmez: aXet'te hook yok ve model, ilk mesaj bir emir ya da başka bir `%skill` olunca açılışı atlayabiliyor
   (ölçüldü). Özet `.axet-code/acilis-brief.md`'ye de yazılır (git'e girmez) ve her oturumda bağlama girer; `%basla`
@@ -162,8 +162,9 @@ kapanış `KAPANDI — test borcu var: %testler` der ve `doctor` borç sürdük�
 - `%yeni-proje` — yeni projeyi sorarak kur
 - `%gun-sonu` — kaldığın yeri yaz (SESSION_NOTES, iş listesi, devir notu), çalışma dalını commit + push et
   (projenin uzak deposu yoksa push yapılmaz). Prosedürdür: adım atlanmaz (gereksiz adım `gerekmedi — <neden>`), iş
-  listesindeki her kalem için karar verilir ve **önce → sonra tablosu** gösterilir, geçici dosyalar commit'e alınmaz,
-  gün **kapanış tablosuyla** biter
+  listesindeki her kalem için karar verilir ve **önce → sonra tablosu** gösterilir, geçici dosyalar commit'e alınmaz;
+  `.tmp/`'deki 7 günden eski geçici girdiler listelenir ve sorulur, yalnız "Sil" cevabında `gecici_temizlik.py --sil`
+  ile silinir (plan dışı ya da `.tmp` dışı hiçbir şey silinmez); gün **kapanış tablosuyla** biter
 - İş listesi: `.axet-code/memory/project_is-listesi.md` (açık maddenin tek yeri)
 - `%recall` — işe başlarken ekip/proje hafızası ve skill'lerde ilgili kayıtları ara
 - `%skill-audit` — dışarıdan skill/script almadan ya da tanımadığın projede çalışmadan önce inceleme

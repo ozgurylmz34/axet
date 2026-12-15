@@ -178,9 +178,11 @@ SAP GUI otomasyonu gerekiyorsa model script'i yazar, **sen** çalıştırırsın
 ## 4. Günlük kullanım
 
 - **Açılış:** her oturumu `%basla` ile aç (kendiliğinden tetiklenmez); model oturum özetini taze çalıştırır, önceki
-  gün sonunda kalan eksikleri (push'suz ya da birleşmemiş iş) ilk madde yapar, açık işleri üç kovada gösterir, bir
+  gün sonunda kalan eksikleri (push'suz ya da birleşmemiş iş) ilk madde yapar, açık işleri üç kovada gösterir (iş
+  listesinde `durum: bekliyor (<kim>: <ne>)` etiketli kalem Bekleyen kovasına düşer), bir
   sonraki adımı önerir ve sen seçene kadar işe başlamaz.
-- **Gün sonu:** `%gun-sonu` (adım atlanmaz; iş listesi için önce → sonra tablosu, sonunda kapanış tablosu) · devir
+- **Gün sonu:** `%gun-sonu` (adım atlanmaz; iş listesi için önce → sonra tablosu, `.tmp/`'deki 7 günden eski geçici girdiler
+  sorularak silinir, sonunda kapanış tablosu) · devir
   notu `%handoff` · iş listesi `.axet-code/memory/project_is-listesi.md`.
 - **Genel skill'ler:** `%yeni-proje` · `%recall` · `%remember` · `%verify-done` · `%explore` · `%code-review` ·
   `%diagnosing-bugs` (sebebi bilinmeyen hata, dump, yavaşlama) · `%commit-pr` · `%skill-audit` · `%write-skill` · `%hata-bildir` (aXet'e hata/öneri bildirimi; GitHub hesabı gerekmez).
