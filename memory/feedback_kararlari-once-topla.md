@@ -1,6 +1,6 @@
 ---
 name: kararlari-once-topla
-description: Uzun bir işe ya da alt ajana devretmeden önce kullanıcıya ait tüm kararları tek seferde topla; iş ortasında soru trafiği açma
+description: Uzun bir işe ya da alt ajana devretmeden önce kullanıcıya ait tüm kararları işe başlamadan topla (soru biçimi çekirdek §3); iş ortasında soru trafiği açma
 type: feedback
 ---
 
