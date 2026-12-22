@@ -413,6 +413,28 @@ class MotorSurumKapisiTest(GuncelleTemel):
         self.assertIn("en az 1.6.1 gerekir", r.stderr)
         self.assertFalse((self.f.durum_dizini() / "plan.json").exists())
 
+    def test_plandan_sonra_cikan_yayinin_icerigi_yazilmaz(self):
+        self.sahte_motor("1.5.3")
+        for komut in (("hazirla",), ("plan",), ("sec", "--hepsi")):
+            self.assertEqual(self.f.calistir(*komut).returncode, 0, komut)
+        y = json.loads(json.dumps(YAYINLAR))
+        y["yayinlar"].append({"etiket": "v4", "tarih": "2026-03-01", "min_axet": "1.6.1", "kalemler": [
+            {"id": "4-01", "baslik": "x", "tur": "yetenek", "kritik": False, "neden": "x",
+             "dosyalar": ["scripts/doctor.py"], "gerektirir": [], "test": []}]})
+        (self.f.public / "guncelle" / "yayinlar.json").write_text(
+            json.dumps(y, ensure_ascii=False), encoding="utf-8", newline="")
+        (self.f.public / "scripts" / "doctor.py").write_text("print('v4')\n", encoding="utf-8", newline="")
+        self.git(self.f.public, "commit", "-q", "-am", "v4")
+        self.git(self.f.public, "tag", "v4")
+        self.git(self.f.tuketici, "fetch", "-q", "--tags", "origin")
+        r = self.f.calistir("uygula", "--otomatik")
+        self.assertEqual(r.returncode, 0, self.cikti(r))
+        self.assertIn("yeni yayın `v4` bu turda alınmaz", r.stderr)
+        g = lambda ref: self.git(self.f.tuketici, "rev-parse", f"{ref}:scripts/doctor.py").stdout  # noqa: E731
+        disk = self.git(self.f.tuketici, "hash-object", "scripts/doctor.py").stdout
+        self.assertEqual(disk, g("v3"))
+        self.assertNotEqual(disk, g("v4"))
+
     def test_etiketi_cozulemeyen_yayinin_istegi_de_sayilir(self):
         self.yayin_ister("1.6.1")
         self.git(self.f.tuketici, "tag", "-d", "v3")
@@ -423,6 +445,7 @@ class MotorSurumKapisiTest(GuncelleTemel):
     def test_surum_cozme_motorun_kendi_surumunu_okur(self):
         import guncelle  # noqa: PLC0415
         self.assertEqual(guncelle._surum_uclu("Update available: 1.7.0\naxet-code version 1.5.3"), (1, 5, 3))
+        self.assertEqual(guncelle._surum_uclu("A new version 1.7.0 is available\naxet-code version 1.5.3"), (1, 5, 3))
         self.assertEqual(guncelle._surum_uclu("2"), (2, 0, 0))
         self.assertIsNone(guncelle._surum_uclu("bilinmiyor"))
 

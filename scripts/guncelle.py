@@ -1530,6 +1530,19 @@ def durum_kaydet(k: Klon, yol: str, **alanlar) -> None:
     durum_yaz(k, d)
 
 
+def _plana_sabitle(b: Baglam, plan: dict) -> None:
+    """Hedef ref'i plandakine çeker (`komut_isaretle` ile aynı ilke): plan → uygula arasında çıkan yayının içeriği
+    ne plandan ne `min_axet` kapısından geçmiştir; yazılmaz ve kapanışta template içeriği sayılmaz."""
+    plan_ref = plan.get("yeni_etiket") or b.yeni_ref
+    if plan_ref == b.yeni_ref:
+        return
+    if not b.k.var_mi(plan_ref):
+        raise Dur(f"planın hedefi `{plan_ref}` klonda çözülemiyor; `guncelle.py plan` ile planı yeniden üret.")
+    print(f"NOT: plan `{plan_ref}` hedefiyle kuruldu, yeni yayın `{b.yeni_ref}` bu turda alınmaz; "
+          "bu tur bitince yeniden %guncelle.", file=sys.stderr)
+    b.yeni_ref = plan_ref
+
+
 # =====================================================================================================
 # UYGULA
 # =====================================================================================================
@@ -1539,6 +1552,7 @@ def komut_uygula(b: Baglam, args) -> int:
         print("DUR: `uygula` yalnız `--otomatik` ile çalışır (yargı vakaları `isaretle` ile).",
               file=sys.stderr)
         return 2
+    _plana_sabitle(b, plan)
     hata = 0
     # Bu koşumdan ÖNCE verilmiş kararların anlık görüntüsü (döngü içinde durum.json yeniden
     # yazıldığı için tek seferde alınır).
@@ -1631,6 +1645,7 @@ def _plan_kaydi(plan: dict, yol: str) -> tuple[str, dict]:
 
 def komut_oneri(b: Baglam, args) -> int:
     k, plan = b.k, plan_oku(b.k)
+    _plana_sabitle(b, plan)
     yol = args.yol.replace("\\", "/")
     kid, d = _plan_kaydi(plan, yol)
     taban = b.taban_ref(yol)
@@ -2866,6 +2881,7 @@ def _kapanis_git(b: Baglam, plan: dict, durum: dict, secili: set,
     (a) commit atıldıysa ya da (b) ÖLÇÜLEREK commit'lenecek bir şey olmadığı görüldüyse basılır.
     """
     k = b.k
+    _plana_sabitle(b, plan)
     # ⛔ `git add -A` kullanıcının İZLENMEYEN dosyalarını da commit'liyordu (§1/§2a kapsam
     # ihlali: motor yalnız template yollarına dokunur). Yan etki ölçüldü:
     # `kullanici_dosya_sayisi()` `--others --exclude-standard` okuduğu için ilk kapanıştan
@@ -3371,7 +3387,8 @@ def _surum_uclu(metin) -> tuple[int, int, int] | None:
     Önce `version` sözcüğüne bağlı sürüm (`ajan_kurulum.surum_coz` ile aynı öncelik; motor arşivinde yalnız bu
     dosya olduğu için oradan alınamaz): çıktıda başka bir sürüm numarası geçse de motorunki okunur."""
     metin = str(metin or "").strip()
-    m = (re.search(r"\bversion\s+v?(\d+)\.(\d+)(?:\.(\d+))?", metin, re.I)
+    m = (re.search(r"\baxet-code\s+version\s+v?(\d+)\.(\d+)(?:\.(\d+))?", metin, re.I)
+         or re.search(r"\bversion\s+v?(\d+)\.(\d+)(?:\.(\d+))?", metin, re.I)
          or re.search(r"(?<![\d.])v?(\d+)\.(\d+)(?:\.(\d+))?", metin)
          or re.fullmatch(r"(\d+)()()", metin))
     return (int(m.group(1)), int(m.group(2) or 0), int(m.group(3) or 0)) if m else None
