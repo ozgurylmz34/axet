@@ -17,6 +17,8 @@ import shutil
 import subprocess
 import sys
 import time
+import types
+import unicodedata
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -340,8 +342,161 @@ class GeciciTemizlikTest(GeciciTest):
         self.assertFalse((self.t / " bas").exists() or (self.t / "kok.log").exists())
 
     def test_capa_sondaki_noktasi_atilmis_atif_noktali_girdiyi_de_korur(self):
-        self.assertEqual(gt.capali_mi("rapor.", [("rapor", "k")]), "k")
-        self.assertIsNone(gt.capali_mi("rapor2", [("rapor", "k")]))
+        self.assertEqual(gt.capali_mi("rapor.", [("rapor", "k")], []), "k")
+        self.assertIsNone(gt.capali_mi("rapor2", [("rapor", "k")], []))
+
+    # --- iş listesinde gerçek adıyla anılan girdi (CAPA_RE boşluk, parantez, virgülde keser) ---
+    def test_capa_boslukla_kesilen_ad_da_korunur(self):
+        nfd = unicodedata.normalize("NFD", "Çıktı İşi (2), son")
+        adlar = {"benim rapor": "- iş: `.tmp/benim rapor/a`", "Çıktı İşi (2), son": f"- iş: .tmp/{nfd}/x",
+                 "BÜYÜK ad": "- iş: .TMP\\büyük AD\\x", "DIŞ İŞ": "- .tmp/dış iş/x", "yuzde ad": "- [x](.tmp/yuzde%20ad/x)",
+                 "alt_cizgi ad": "- .tmp/alt\\_cizgi ad", "joker adı 1": "- .tmp/joker ad*"}
+        self.kur()
+        self.izin_ver()
+        for ad in [*adlar, "rapor", "serbest ad"]:
+            self.yaz(self.t / ad / "a", "a")
+            eskit(self.t / ad)
+        # kontrol grubu: daha uzun adın başı olan ad ve hiç anılmayan ad korunmaz
+        liste = "\n".join([*adlar.values(), "- .tmp/rapor2 · .tmp/rapor-eski · .tmp/rapor.txt"])
+        self.yaz(self.p / "is.md", liste)
+        self.git(self.p, "add", "is.md")
+        self.listele()
+        plan = {a["yol"] for a in self.plan()["adaylar"]}
+        self.assertLessEqual(set(adlar) | {"rapor", "serbest ad"}, plan)              # iş listesi yokken hepsi aday
+        veri = json.loads(self.listele("--json").stdout)
+        ref = {a["yol"]: a["referans"] for a in veri["adaylar"]}
+        for no, ad in enumerate(adlar, 1):                                            # aynı eşleme: kırılacak referans
+            self.assertEqual(ref[ad], [f"is.md:{no}"], ad)
+        self.assertEqual((ref["rapor"], ref["serbest ad"]), ([], []))
+        self.yaz(self.p / ".axet-code" / "memory" / "project_is-listesi.md", liste)   # listeleme SONRASI yazıldı
+        r = self.sil()
+        self.assertEqual(r.returncode, 0, self.cikti(r))
+        for ad in adlar:
+            self.assertTrue((self.t / ad / "a").exists(), ad)
+            self.assertIn(f".tmp/{ad}  — açık iş çapası", r.stdout)
+        self.assertFalse((self.t / "rapor").exists() or (self.t / "serbest ad").exists())
+        self.listele()
+        self.assertFalse(set(adlar) & {a["yol"] for a in self.plan()["adaylar"]})
+
+    def test_capa_dosyasi_kodlamasi(self):
+        for kodlama in ("utf-8", "utf-8-sig", "cp1254", "utf-16"):
+            metin = gt.metin_coz("- .tmp/ışık şemsiye/a".encode(kodlama))
+            self.assertEqual(gt.capali_mi("ışık şemsiye", [], [(gt.atif_metinleri(metin), "k")]), "k", kodlama)
+
+    def icerden_sil(self, **yamalar) -> dict:
+        """`sil`i bu süreçte, kip ve izin ön koşulu sağlanmış sayarak koşar; `yamalar` = değiştirilecek adlar."""
+        hepsi = {"calisma_kipi": lambda: ("terminal", "deneme"), "izin_kurali": lambda _p: ("deneme", []), **yamalar}
+        with mock.patch.dict(os.environ, self.env, clear=True), mock.patch.multiple(gt, **hepsi):
+            return gt.sil(self.p, time.time(), "json")
+
+    def test_okunamayan_capa_dosyasi_silmeyi_reddeder(self):
+        self.kur()
+        self.yaz(self.p / ".axet-code" / "memory" / "project_is-listesi.md", "- iş\n")
+        self.listele()
+        with mock.patch.object(Path, "read_bytes", side_effect=PermissionError("x")):
+            with self.assertRaises(gt.Red) as cm:
+                self.icerden_sil()
+        self.assertIn("okunamadı", str(cm.exception))
+        self.assertTrue((self.t / "eski" / "a.txt").exists())
+        self.icerden_sil()                                                             # kontrol grubu: okunabiliyor
+        self.assertFalse((self.t / "eski").exists())
+
+    # --- ters bağ: adı normal yolla görünmeyen bağ ---
+    def ham_bag(self, dizin: Path, ad: str, hedef: Path) -> None:
+        gecici = self.tmp / f"gecici-bag-{len(self.hamlar)}"
+        if not junction(gecici, hedef):
+            self.skipTest("ÖLÇÜLEMEDİ: bağ yaratılamadı (yetki)")
+        y = self.ham(dizin, ad)
+        os.rename(self.ham(self.tmp, gecici.name), y)
+        self.hamlar.append((y, os.name == "nt"))
+
+    def test_ters_bag_adi_nokta_ile_biten_uc_vaka(self):
+        for no, vaka in enumerate(("bağın adı", "klasörün adı", ".tmp içinde, komşusu aday")):
+            with self.subTest(vaka=vaka):
+                self.p = self.tmp / f"ters{no}"
+                self.t = self.p / ".tmp"
+                self.t.mkdir(parents=True)
+                self.git(self.p, "init", "-q")
+                self.kur()
+                self.izin_ver()
+                self.yaz(self.t / "hedef" / "h.txt", "h")
+                eskit(self.t / "hedef")
+                self.listele()                                                         # bağ plan SONRASI geldi
+                if no == 0:
+                    self.ham_bag(self.p, "bag.", self.t / "hedef")
+                elif no == 1:
+                    self.ham_yaz(self.p, "alt.", klasor=True)
+                    self.ham_bag(Path(self.ham(self.p, "alt.")[4:] if os.name == "nt" else self.p / "alt."), "bag",
+                                 self.t / "hedef")
+                else:
+                    self.ham_bag(self.t, "eski.", self.t / "hedef")
+                r = self.sil()
+                self.assertEqual(r.returncode, 0, self.cikti(r))
+                self.assertIn(".tmp/hedef  — şu bağ buraya işaret ediyor", r.stdout)
+                self.assertTrue((self.t / "hedef" / "h.txt").exists())
+                self.assertFalse((self.t / "eski").exists())                           # kontrol grubu
+                self.listele()
+                self.assertNotIn("hedef", [a["yol"] for a in self.plan()["adaylar"]])
+
+    def test_hedefi_okunamayan_bag_silmeyi_durdurur(self):
+        self.kur()
+        self.listele()
+        if not junction(self.p / "bag", self.p):
+            self.skipTest("ÖLÇÜLEMEDİ: bağ yaratılamadı (yetki)")
+        with self.assertRaises(gt.Red) as cm:
+            self.icerden_sil(bag_hedefi=lambda _p: "?")
+        self.assertIn("hedefi okunamayan bağ", str(cm.exception))
+        self.assertTrue((self.t / "eski" / "a.txt").exists())
+        with mock.patch.dict(os.environ, self.env, clear=True), mock.patch.object(gt, "bag_hedefi", return_value="?"):
+            r = gt.tara(self.p, 7, time.time())
+        self.assertEqual(r["adaylar"], [])                                             # silinemeyecek şey sorulmaz
+        self.icerden_sil()                                                             # kontrol grubu
+        self.assertFalse((self.t / "eski").exists())
+
+    def test_yola_isaret_etmeyen_reparse_noktasi_bag_sayilmaz(self):
+        def st(etiket):
+            return types.SimpleNamespace(st_mode=0o040777, st_file_attributes=0x410, st_reparse_tag=etiket)
+        self.assertTrue(gt._baglanti_mi(st(0xA0000003)))                               # junction
+        self.assertFalse(gt._baglanti_mi(st(0x9000001A)))                              # bulut yer tutucusu
+
+    # --- plan ile silme arasında değişen aday ---
+    def test_plandaki_tur_boyut_tarih_farkliysa_atlanir(self):
+        self.kur()
+        self.izin_ver()
+        for alan, deger, ad in (("tur", "dosya", "tür"), ("boyut", 999, "boyut"), ("en_yeni_mtime", 1.0, "en yeni tarih"),
+                                ("kimlik", "0:0", "kimlik")):
+            self.listele()
+            plan = self.plan()
+            next(a for a in plan["adaylar"] if a["yol"] == "eski")[alan] = deger
+            (self.t / gt.PLAN_ADI).write_text(json.dumps(plan), encoding="utf-8")
+            r = self.sil()
+            self.assertEqual(r.returncode, 0, self.cikti(r))
+            self.assertIn(f".tmp/eski  — plan sonrası değişti ({ad} plandakiyle aynı değil)", r.stdout)
+            self.assertTrue((self.t / "eski" / "a.txt").exists())
+        self.listele()                                   # gerçek vaka: aynı boyut ve tarihte BAŞKA klasör aynı ada geldi
+        ns = os.stat(self.t / "eski").st_mtime_ns
+        os.rename(self.t / "eski", self.p / "kenara")
+        self.yaz(self.t / "eski" / "baska.txt", "b")
+        for y in (self.t / "eski" / "baska.txt", self.t / "eski"):
+            os.utime(y, ns=(ns, ns))
+        self.assertIn("plan sonrası değişti (kimlik plandakiyle", self.sil().stdout)
+        self.assertTrue((self.t / "eski" / "baska.txt").exists())
+        self.listele()                                                                 # kontrol grubu
+        self.assertEqual(self.sil().returncode, 0)
+        self.assertFalse((self.t / "eski").exists())
+
+    def test_aygit_adli_girdi_yarim_silme_uretmez(self):
+        if os.name != "nt":
+            self.skipTest("aygıt adları yalnız Windows")
+        self.kur()
+        self.izin_ver()
+        self.ham_yaz(self.t / "eski", "nul")
+        t = time.time() - ESKI * 86400
+        os.utime(self.t / "eski", (t, t))
+        self.listele()
+        self.assertEqual([a["yol"] for a in self.plan()["adaylar"]], ["kok.log"])
+        self.assertEqual(self.sil().returncode, 0)
+        self.assertTrue((self.t / "eski" / "a.txt").exists())
 
     # --- Z263: çalışma kipi — dört kol ---
     def test_kip_dort_kol(self):
@@ -488,6 +643,26 @@ class GeciciTemizlikTest(GeciciTest):
         self.assertIn("sürücü kökü", self.red(Path(os.path.abspath(os.sep)), "--plan-yok"))
         self.listele()                                                     # kontrol grubu: geçerli proje
 
+    def test_on_kosul_baska_yazimla_verilen_ev_ve_template(self):
+        if os.name != "nt":
+            self.skipTest("yol yazımları yalnız Windows")
+        self.assertEqual(gt.sade_yol("\\\\?\\C:\\x\\y."), "C:\\x\\y.")
+        self.assertEqual(gt.sade_yol("\\\\localhost\\C$\\x"), "C:\\x")
+        self.assertEqual(gt.sade_yol("\\\\?\\UNC\\localhost\\C$"), "C:\\")
+        self.assertEqual(gt.sade_yol("\\\\sunucu\\C$\\x"), "\\\\sunucu\\C$\\x")               # başka makine: dokunma
+        self.assertEqual(gt.sade_yol(gt.ham_yol("\\\\sunucu\\p\\x")), "\\\\sunucu\\p\\x")
+        bicimler = [lambda y: "\\\\?\\" + str(y), lambda y: "\\\\localhost\\" + str(y).replace(":", "$", 1)]
+        ev = self.tmp / "_ev"
+        self.git(ev, "init", "-q")
+        self.yaz(ev / ".tmp" / "x", "x")
+        for bicim in bicimler:
+            if not os.path.isdir(bicim(ev)):
+                continue                                       # yönetim paylaşımı kapalı olabilir; metin eşlemesi yukarıda
+            self.assertIn("ev dizini", self.red(bicim(ev), "--plan-yok"))
+            self.assertIn("template klonunun kendisi", self.red(bicim(AXET_HOME), "--plan-yok"))
+            r = self.calistir(BETIK, "--project-dir", bicim(self.p), "--plan-yok")     # kontrol grubu
+            self.assertEqual(r.returncode, 0, self.cikti(r))
+
     def test_on_kosul_tmp_bag_ya_da_dosya(self):
         os.rmdir(self.t)
         hedef = self.tmp / "baska"
@@ -562,6 +737,20 @@ class KipTest(GeciciTest):
         self.assertEqual(yuru({9: (5, "sh"), 5: (4, "axet-code.exe"), 4: (3, "axet-code.exe")}),
                          [("sh", None), ("axet-code.exe", ["argv4"])])
 
+    def test_yeniden_kullanilan_surec_numarasi_ust_sayilmaz(self):
+        # 9 → 5 (motor). 5'in başlangıcı 9'dan SONRA ise numara yeniden kullanılmıştır: motor gerçek üst değildir.
+        for baslangic, beklenen in ((50, (5, "axet-code.exe")), (100, (5, "axet-code.exe")), (101, None)):
+            tablo = {9: (5, 100, "python.exe"), 5: (1, baslangic, "axet-code.exe")}
+            self.assertEqual(gt.win_ust(tablo, 9), beklenen, baslangic)
+        self.assertIsNone(gt.win_ust({9: (5, 100, "python.exe")}, 9))                  # üst kapanmış
+        self.assertIsNone(gt.win_ust({9: (0, 100, "x"), 0: (0, 0, "")}, 9))            # üst kaydı yok
+
+    def test_yeniden_adlandirilmis_motor_da_motordur(self):
+        for ad in ("axet-code.exe", "axet-code", "AXET-CODE-1.6.1.exe", "axet-code_yeni.exe"):
+            with mock.patch.object(gt, "ust_surecler", return_value=[(ad, [ad, "run", "x"])]):
+                self.assertEqual(gt.calisma_kipi()[0], "run", ad)
+        self.assertFalse(gt._axet_mi("python.exe"))
+
     def test_posix_okuyuculari_sahte_veriyle(self):
         """Linux/macOS okuyucuları gerçek sistemde ÖLÇÜLMEDİ (CI yalnız Windows); ayrıştırma sahte `/proc` ve `ps` ile."""
         proc = self.tmp / "proc"
@@ -589,18 +778,21 @@ class KipTest(GeciciTest):
             self.assertEqual(gt.calisma_kipi()[0], "okunamadi")
 
     def sahte_axet(self) -> Path:
-        """Adı `axet-code` olan gerçek süreç: Python yorumlayıcısının kopyası (Windows) / kopyası ya da bağı (POSIX)."""
+        """Adı `axet-code` olan gerçek süreç. Windows: `venv` başlatıcısının kopyası + `pyvenv.cfg` (adı değişmiş
+        python.exe kopyası bu makinede uygulama denetimine takılıyor, 0xE0000027); yorumlayıcıyı alt süreç olarak açar,
+        argümanlar aynen geçer. POSIX: yorumlayıcıya bağ."""
         d = self.tmp / "sahte"
         d.mkdir()
-        kaynak = Path(getattr(sys, "_base_executable", "") or sys.executable).resolve()
-        if os.name == "nt":
-            shutil.copy2(kaynak, d / "axet-code.exe")
-            for f in kaynak.parent.glob("*.dll"):
-                shutil.copy2(f, d / f.name)
-            self.env["PYTHONHOME"] = sys.base_prefix
-            return d / "axet-code.exe"
-        (d / "axet-code").symlink_to(kaynak)
-        return d / "axet-code"
+        if os.name != "nt":
+            (d / "axet-code").symlink_to(Path(sys.executable).resolve())
+            return d / "axet-code"
+        nt = Path(sys.base_prefix) / "Lib" / "venv" / "scripts" / "nt"
+        kaynak = next((nt / ad for ad in ("python.exe", "venvlauncher.exe") if (nt / ad).is_file()), None)
+        if kaynak is None:
+            self.skipTest(f"ÖLÇÜLEMEDİ: venv başlatıcısı yok: {nt}")
+        shutil.copy2(kaynak, d / "axet-code.exe")
+        self.yaz(d / "pyvenv.cfg", f"home = {sys.base_prefix}\n")
+        return d / "axet-code.exe"
 
     def test_gercek_surec_zinciri(self):
         axet = self.sahte_axet()
@@ -612,8 +804,6 @@ class KipTest(GeciciTest):
         for ek, beklenen in ((["run", "gün sonu"], "run"), ([], "etkilesimli")):
             r = subprocess.run([str(axet), "-c", calistir, *ek], env=self.env, cwd=str(self.tmp), capture_output=True,
                                text=True, encoding="utf-8", errors="replace", stdin=subprocess.DEVNULL, timeout=120)
-            if r.returncode != 0 and "gecici_temizlik" not in r.stderr:
-                self.skipTest(f"ÖLÇÜLEMEDİ: Python kopyası başlamadı: {r.stderr[-200:]}")
             if sys.platform == "darwin" and r.stdout.strip() == "okunamadi":
                 continue   # macOS `ps` argüman sınırı vermez → ret yönünde belirsizlik kabul
             self.assertEqual(r.stdout.strip(), beklenen, (ek, self.cikti(r)))
