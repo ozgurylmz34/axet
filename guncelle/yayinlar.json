@@ -5188,7 +5188,9 @@
       "core/sap/00-sap.md",
       "tests/test_sap_skill_bilgi.py"
      ],
-     "gerektirir": ["0.5.24-02"],
+     "gerektirir": [
+      "0.5.24-02"
+     ],
      "test": [
       "python tests/run_tests.py -k CekirdekBelgeOkumaTest",
       "python tests/run_tests.py -k test_sap_skill_bilgi"
@@ -5960,6 +5962,382 @@
       "python tests/run_tests.py -k pdf_metin",
       "python tests/run_tests.py -k sap_skill_bilgi",
       "python tests/run_tests.py -k guncelle_harita"
+     ]
+    }
+   ]
+  },
+  {
+   "etiket": "v0.5.26",
+   "tarih": "2026-12-22",
+   "min_axet": "1.6.1",
+   "kalemler": [
+    {
+     "id": "0.5.26-01",
+     "baslik": "Geçici dosya silme: `axet-code run` altında ya da çalışma kipi ölçülemezse silme yok (gecici_temizlik.py, %gun-sonu)",
+     "tur": "duzeltme",
+     "kritik": true,
+     "neden": "Etkileşimsiz `axet-code run` kipinde onay sorusu kullanıcıya ulaşmaz: `ask_user` anında cevapsız döner, `ask` izin kuralı da sormadan geçer (ölçüldü 1.5.3 ve 1.6.1). Bu yüzden `gecici_temizlik.py --sil` o kipte onaysız silebiliyordu. Artık `--sil` önce kendisini başlatan süreçlere bakar: `axet-code run` altındaysa ya da süreç zinciri okunamıyorsa silmez ve nedenini yazar (çıkış 2). Etkileşimli aXet oturumunda ve kullanıcının kendi cmd/PowerShell penceresinde eskisi gibi çalışır; listeleme her yerde serbesttir. Yan etki: Git Bash penceresinden başlatıldığında zincir yarım görünebilir ve silme reddedilebilir → cmd/PowerShell kullan. %gun-sonu soru cevapsız dönerse silmez, kapanış tablosuna `bırakıldı — onay alınamadı` yazar.",
+     "dosyalar": [
+      "scripts/gecici_temizlik.py",
+      "tests/test_gecici_temizlik.py",
+      "skills/gun-sonu/SKILL.md",
+      "docs/izin-kurallari.md"
+     ],
+     "gerektirir": [],
+     "test": [
+      "python tests/run_tests.py -k test_gecici_temizlik"
+     ]
+    },
+    {
+     "id": "0.5.26-02",
+     "baslik": "Geçici dosya silme: adı nokta ya da boşlukla biten girdi komşusunu sildirmiyor, böyle adlı bağ da görülüyor (Windows)",
+     "tur": "duzeltme",
+     "kritik": true,
+     "neden": "Windows'ta adı gerçekten `.` ya da boşlukla biten bir dosya/klasör özel yolla yaratılabilir, ama normal yol onu noktasız komşusuna çözer. `.tmp/` içinde böyle eski bir girdi varken temizlik, korunan komşuyu (ör. `sap_scratch`) siliyordu (ölçüldü). Artık böyle girdi, aygıt adı taşıyan girdi (`nul`) ve onları içeren klasör aday olmaz, plandaysa atlanır. Adı böyle biten bir bağ (ya da böyle bir klasörün içindeki bağ) `.tmp/`'deki bir girdiye işaret ediyorsa o girdi artık korunur; hedefi okunamayan bir bağ varsa hiçbir şey silinmez. Ayrıca adı boşlukla başlayan bir girdi tüm silmeyi reddettirmiyor.",
+     "dosyalar": [
+      "scripts/gecici_temizlik.py",
+      "tests/test_gecici_temizlik.py"
+     ],
+     "gerektirir": [],
+     "test": [
+      "python tests/run_tests.py -k test_gecici_temizlik"
+     ]
+    },
+    {
+     "id": "0.5.26-03",
+     "baslik": "Geçici dosya silme: iş listesinde adı boşluk, parantez ya da virgül içeren klasör artık korunuyor",
+     "tur": "duzeltme",
+     "kritik": true,
+     "neden": "İş listesinde ya da devir notunda `.tmp/benim rapor/...` diye anılan klasör, adındaki boşluk yüzünden tanınmıyor ve açık iş olduğu hâlde silinebiliyordu (ölçüldü; v0.5.25'te de vardı). Artık her girdinin gerçek adı metinde aranır; büyük/küçük harf, aksan, İ/ı, `/` ile `\\`, `%20` ve Markdown kaçışı farkı yok sayılır, şüphede girdi korunur. \"Kırılacak referans\" uyarısı da aynı eşlemeyi kullanır. İş listesi okunamıyorsa silme yapılmaz. `.tmp/` öneki olmadan anılan ad hâlâ görülmez.",
+     "dosyalar": [
+      "scripts/gecici_temizlik.py",
+      "tests/test_gecici_temizlik.py"
+     ],
+     "gerektirir": [],
+     "test": [
+      "python tests/run_tests.py -k test_gecici_temizlik"
+     ]
+    },
+    {
+     "id": "0.5.26-04",
+     "baslik": "Geçici dosya silme: listeden sonra değişen girdi atlanıyor, ev dizini ve şablon klonu her yol yazımında tanınıyor",
+     "tur": "duzeltme",
+     "kritik": false,
+     "neden": "`--sil` artık her girdinin türünü, boyutunu, en yeni tarihini ve dosya sistemi kimliğini listelenen hâliyle karşılaştırır; farklıysa o girdiyi atlar ve nedenini yazar. Böylece listeden sonra aynı ada gelen başka bir klasör silinmez. Ev dizini ve şablon klonu koruması `\\\\?\\` ve `\\\\localhost\\C$\\` ile yazılan yollarda da çalışır.",
+     "dosyalar": [
+      "scripts/gecici_temizlik.py",
+      "tests/test_gecici_temizlik.py"
+     ],
+     "gerektirir": [],
+     "test": [
+      "python tests/run_tests.py -k test_gecici_temizlik"
+     ]
+    },
+    {
+     "id": "0.5.26-05",
+     "baslik": "Bağımsız Z obje adı önerisinde canlı arama kuralı netleşti; kontrol listeleri çekirdekle hizalandı",
+     "tur": "kural",
+     "kritik": false,
+     "neden": "Çekirdek kural, standart objeye eklenmeyen Z DDIC adını canlı kontrol ve onayla önermeye izin veriyordu; inceleme listesi (BE-02), DTEL listesi (DE-005) ve teknik spesifikasyon rehberi ise her ad önerisini hata sayıyordu. Artık bütün belgeler aynı kuralı söyler. Kural netleşti: ad, sunulmadan önce tip süzgeçsiz aranır; başka tipte aynı ad çakışmadır; 'ulaşılamadı' sonucu 'yok' sayılmaz. Standart objeye eklenen append arama yardımı ve append görünüm de yasak kapsamındadır. Yasak tablosu değişmedi, projelerde yeniden damgalama gerekmez.",
+     "dosyalar": [
+      "core/sap/00-sap.md",
+      "skills-sap/sap-dev/references/naming.md",
+      "skills-sap/sap-dev/references/role-briefs.md",
+      "skills-sap/sap-code-review/references/checklist-common.md",
+      "skills-sap/sap-cds-ddic/references/checklists.md",
+      "skills-sap/sap-fs-ts-docs/references/ts-authoring.md",
+      "skills-sap/sap-adt-foundation/SKILL.md",
+      "skills-sap/sap-cds-ddic/SKILL.md",
+      "skills-sap/sap-classic-abap/references/dynpro-dialog-fields.md",
+      "skills-sap/sap-dev/SKILL.md",
+      "skills-sap/sap-intake-triage/references/protocol.md",
+      "skills-sap/sap-odata-backend/SKILL.md",
+      "skills-sap/sap-cds-ddic/references/table-types.md",
+      "skills-sap/sap-fs-ts-docs/SKILL.md"
+     ],
+     "gerektirir": [],
+     "test": [
+      "python tests/run_tests.py -k test_sap_stamp",
+      "python tests/run_tests.py -k test_kimlik_hizasi"
+     ]
+    },
+    {
+     "id": "0.5.26-06",
+     "baslik": "Ekip hafızasına üç ders: UI türünü varsayma · kaynak metni yeniden yazma · aynı kusur ikinci kez çıkarsa yöntemi değiştir",
+     "tur": "kural",
+     "kritik": false,
+     "neden": "'Fiori/RAP' sözü Fiori Elements diye genellenmesin; belge metni incelemeye modelin yeniden yazdığı kısalmış hâliyle değil betikle çıkarılmış hâliyle gitsin; aynı kusur sınıfı ikinci kez çıkınca yama yerine yöntem değişsin. Ayrıca bir ders dosyasının bozuk başlık alanı düzeltildi.",
+     "dosyalar": [
+      "memory/MEMORY.md",
+      "memory/feedback_ui-turunu-varsayma.md",
+      "memory/feedback_kaynak-metni-yeniden-yazma.md",
+      "memory/feedback_ayni-kusur-ikinci-kez-yontemi-degistir.md",
+      "memory/feedback_skill-frontmatter-yaml.md"
+     ],
+     "gerektirir": [],
+     "test": [
+      "python tests/run_tests.py -k test_recall"
+     ]
+    },
+    {
+     "id": "0.5.26-07",
+     "baslik": "aXet.code 1.6.1 davranış ölçümleri: kancalar ve 1.5.3 davranışlarının tekrarı",
+     "tur": "kural",
+     "kritik": false,
+     "neden": "Yeni motor sürümünde kancaların ne yaptığı ve hata verince koruma sağlamadığı ölçülüp yazıldı; proje ayarındaki kancaların güven sorusu olmadan koştuğu belgelendi.",
+     "dosyalar": [
+      "docs/axet-davranis-olcumleri.md"
+     ],
+     "gerektirir": [],
+     "test": []
+    },
+    {
+     "id": "0.5.26-08",
+     "baslik": "%guncelle: aXet.code sürümü yeterli değilse güncelleme başlamadan durur",
+     "tur": "yetenek",
+     "kritik": false,
+     "neden": "Bu yayından itibaren şablon aXet.code 1.6.1 kancalarını kullanıyor. Eski sürümde güncelleme artık hiçbir dosyaya dokunmadan durur, kurulu ve gereken sürümü söyler. Denetim yeni sürümden indirilen güncelleme motorunda olduğu için eski şablon kullananlarda da çalışır. Sürüm ölçülemezse güncelleme sürer, bunu söyler ve kancalar kurulmaz. Plan yapıldıktan sonra yeni bir yayın çıkarsa o turda alınmaz; plandaki yayın uygulanır.",
+     "dosyalar": [
+      "scripts/guncelle.py",
+      "GUNCELLE.md",
+      "tests/test_guncelle.py"
+     ],
+     "gerektirir": [],
+     "test": [
+      "python tests/run_tests.py -k MotorSurumKapisiTest"
+     ]
+    },
+    {
+     "id": "0.5.26-09",
+     "baslik": "Ekran üreteci kiti: yanlış yazılmış kip artık ekranı yazmıyor, elle yapılmış menüler korunuyor",
+     "tur": "duzeltme",
+     "kritik": false,
+     "neden": "Klasik ekran üreteci (`ZBC000_FM_SCREEN_GEN`) tanımadığı bir `IV_MODE` değerini sessizce yazma sayıyordu ve her yazımda hedef programın SE41'de elle yapılmış menülerini siliyordu. Kitin yeni kaynağında tanınmayan kip hiçbir şey yazmadan `EV_RC=302` döner; programın kendi menüleri yazımdan sonra durur ve mesajda `menu_kept` / `stat_menu` ile görünür. Üreteç ayrıca `CUA_READ` (tüm GUI status dökümü) ve `MENU` (menü ekleme) kiplerini taşır; bunlar `adt_screen_generate` aracına bilerek açılmadı, SE37'den kullanılır. Mesajları için fonksiyon grubuna yedi metin sembolü girilir (kurulum adımı 5.2). Bu güncelleme SAP'deki üretecinizi DEĞİŞTİRMEZ: üreteç sisteminizde kuruluysa ve kaynağında `ev_rc = 302` geçmiyorsa eski sürümdür; `DEPLOY.md` Adım 0'daki yolla, onayınızla güncellenir. O zamana kadar menüsü olan bir programa yeniden ekran üretmeyin; menü olup olmadığını önce `mode=READ` çıktısındaki `MEN=<n>` gösterir. `adt_screen_generate` artık eski üreteçle yapılan bir yazımdan sonra menülerin silinmiş olabileceğini söyler, `READ`'de olmayan ekran için `screen_not_found` döner ve `DELETE` sonrası `READ` ile doğrulama ister (üreteç silme hatasını bildirmez). Kit bu biçimiyle SAP'de derlenip denenmedi.",
+     "dosyalar": [
+      "skills-sap/sap-adt-foundation/IMPLEMENTATION.md",
+      "skills-sap/sap-adt-foundation/references/tool-catalog.md",
+      "skills-sap/sap-adt-foundation/scripts/sapadt/tools/screen.py",
+      "skills-sap/sap-adt-foundation/tests/test_new_write_tools.py",
+      "skills-sap/sap-adt-foundation/tests/test_screen_gen_kit.py",
+      "skills-sap/sap-classic-abap/SKILL.md",
+      "skills-sap/sap-classic-abap/references/checklists.md",
+      "skills-sap/sap-classic-abap/references/dynpro-gui-status.md",
+      "skills-sap/sap-classic-abap/references/screen-gen-kit.md",
+      "skills-sap/sap-classic-abap/templates/screen-gen/DEPLOY.md",
+      "skills-sap/sap-classic-abap/templates/screen-gen/ZBC000_FG_SCREEN_GEN.textpool.txt",
+      "skills-sap/sap-classic-abap/templates/screen-gen/ZBC000_FM_SCREEN_GEN.func.abap"
+     ],
+     "gerektirir": [],
+     "test": [
+      "cd skills-sap/sap-adt-foundation/tests && python run_tests.py -k test_kit_",
+      "cd skills-sap/sap-adt-foundation/tests && python run_tests.py -k ekran"
+     ]
+    },
+    {
+     "id": "0.5.26-10",
+     "baslik": "Oturum özeti ilk mesajda kendiliğinden hazırlanır",
+     "tur": "yetenek",
+     "kritik": false,
+     "neden": "Model açılış özetini atlayabiliyordu. Kanca oturumun ilk mesajında özeti çalıştırıp modele verir. İlk yanıt özet süresi kadar bekler (ölçülen 6-9 saniye); 20 saniyede bitmezse modele özeti kendisinin çalıştırması söylenir.",
+     "dosyalar": [
+      "scripts/kancalar/oturum_ozeti.py",
+      "core/00-temel.md",
+      "scripts/session_brief.py"
+     ],
+     "gerektirir": [],
+     "test": [
+      "python tests/run_tests.py -k kancalar",
+      "python tests/run_tests.py -k test_session_brief"
+     ]
+    },
+    {
+     "id": "0.5.26-11",
+     "baslik": "SAP geliştirme isteğinde iş alım hatırlatması",
+     "tur": "yetenek",
+     "kritik": false,
+     "neden": "Mesajın geliştirme isteğine benziyorsa modele yazmadan önce %sap-intake-triage hatırlatılır (SAP projesinde, oturumda bir kez). Soru ve okuma mesajlarında susar.",
+     "dosyalar": [
+      "scripts/kancalar/is_alim.py"
+     ],
+     "gerektirir": [],
+     "test": [
+      "python tests/run_tests.py -k kancalar"
+     ]
+    },
+    {
+     "id": "0.5.26-12",
+     "baslik": "Mesajla ilgili kayıtlı dersler kendiliğinden önerilir",
+     "tur": "yetenek",
+     "kritik": false,
+     "neden": "Ekip ve proje hafızasındaki dersler yalnız %recall çağrılınca bulunuyordu. Kanca aynı aramayla mesajına uyan en çok 3 dersi yoluyla önerir; eşleşme yoksa susar, aynı dersi oturumda yinelemez.",
+     "dosyalar": [
+      "scripts/kancalar/ders_oneri.py",
+      "skills/recall/scripts/recall.py"
+     ],
+     "gerektirir": [],
+     "test": [
+      "python tests/run_tests.py -k kancalar",
+      "python tests/run_tests.py -k test_recall"
+     ]
+    },
+    {
+     "id": "0.5.26-13",
+     "baslik": "Yerel SAP ABAP bağlayıcısının transport, paket ve standart obje yazmaları reddedilir (ek katman)",
+     "tur": "yetenek",
+     "kritik": false,
+     "neden": "aXet'in yerel SAP ABAP bağlayıcı paketini (abap_* araçları) kurduysan o araçlar şablonun yazma kapısından geçmez. Kanca bu araçlarla transport ve paket işlemlerini, standart obje yazmayı ve hedefi anlaşılamayan yazmayı reddeder; okuma serbesttir. Bu bir ek katmandır, kapının yerine geçmez: kanca hata verirse aXet aracı yine çalıştırır. Bağlayıcı motor içinde denenmedi; kanca aynı biçimde hazırlanmış yükle sınandı.",
+     "dosyalar": [
+      "scripts/kancalar/sap_baglayici.py"
+     ],
+     "gerektirir": [],
+     "test": [
+      "python tests/run_tests.py -k kancalar"
+     ]
+    },
+    {
+     "id": "0.5.26-14",
+     "baslik": "SAP'de değiştiği bilinen kaynağın bayat kopyası düzenlenmez",
+     "tur": "yetenek",
+     "kritik": false,
+     "neden": "Yazma aracı bir objenin son çekmeden sonra SAP'de değiştiğini söylediyse, yeniden çekilene kadar yerel dosyanın düzenlenmesi reddedilir ve çekme komutu verilir. Başka hiçbir durumda reddetmez. Yazma anındaki denetim aynen sürer.",
+     "dosyalar": [
+      "scripts/kancalar/canli_tazelik.py"
+     ],
+     "gerektirir": [],
+     "test": [
+      "python tests/run_tests.py -k kancalar"
+     ]
+    },
+    {
+     "id": "0.5.26-15",
+     "baslik": "Yazılan dosya anında hızlı denetlenir",
+     "tur": "yetenek",
+     "kritik": false,
+     "neden": "Bozuk JSON/XML/Python, kodlama kaybı, unutulan çakışma işareti ve bazı SAP kaynak hataları ancak sonraki adımda ortaya çıkıyordu. Kanca düzenlemeden hemen sonra bakar ve bulguyu modele iletir; bulgu yoksa susar. SAP kaynağında canlıdan çekme kaydı yoksa bir kez uyarır.",
+     "dosyalar": [
+      "scripts/kancalar/duzenleme_sonrasi.py"
+     ],
+     "gerektirir": [],
+     "test": [
+      "python tests/run_tests.py -k kancalar"
+     ]
+    },
+    {
+     "id": "0.5.26-16",
+     "baslik": "Eksik alt ajan brifingi sonuca not düşülür",
+     "tur": "yetenek",
+     "kritik": false,
+     "neden": "Alt ajan konuşmayı görmez; kapsam, çıktı biçimi ya da kanıt kuralı yazılmamış brifing güvenilmez sonuç verir. En az iki öge eksikse kanca sonucun sonuna bunu yazar. Hiçbir çağrıyı engellemez.",
+     "dosyalar": [
+      "scripts/kancalar/ajan_brifing.py"
+     ],
+     "gerektirir": [],
+     "test": [
+      "python tests/run_tests.py -k kancalar"
+     ]
+    },
+    {
+     "id": "0.5.26-17",
+     "baslik": "Başarısız SAP işleminde bilinen hata maddesi önerilir",
+     "tur": "yetenek",
+     "kritik": false,
+     "neden": "Bilinen hata ipucunu yalnız sap_adt_cli.py veriyordu. Kanca aynı ipucunu diğer SAP betiklerinin ve yerel SAP bağlayıcısının hatalarında da çıktının sonuna ekler; eşleşme yoksa susar.",
+     "dosyalar": [
+      "scripts/kancalar/sap_hata_ipucu.py"
+     ],
+     "gerektirir": [],
+     "test": [
+      "python tests/run_tests.py -k kancalar"
+     ]
+    },
+    {
+     "id": "0.5.26-18",
+     "baslik": "Uzun konuşma özetlenirken yarım iş ve kararlar korunur",
+     "tur": "yetenek",
+     "kritik": false,
+     "neden": "aXet uzun konuşmayı özetlerken yarım kalan işlem, ölçüm sonucu, kullanıcı kararı ve açık soru kaybolabiliyordu. Kanca özetten bunları korumasını ister; SAP projesinde son yazma kayıtlarını da verir. aXet.code belgesine göre yazıldı, özetleme anında çalıştığı henüz ölçülmedi.",
+     "dosyalar": [
+      "scripts/kancalar/ozet_koruma.py"
+     ],
+     "gerektirir": [],
+     "test": [
+      "python tests/run_tests.py -k kancalar"
+     ]
+    },
+    {
+     "id": "0.5.26-19",
+     "baslik": "Skill belgelerindeki 'aXet'te hook yok' cümleleri güncellendi",
+     "tur": "duzeltme",
+     "kritik": false,
+     "neden": "aXet.code 1.6.1 kanca çalıştırıyor; README ve skill belgelerinde kalan 'aXet'te hook yok' cümleleri modeli ve seni yanıltırdı. Yeni metin kancanın neyi yaptığını, neyi garanti etmediğini ve eski sürümde geçerli yöntemi söyler. README artık gereken aXet.code sürümünü (1.6.1+) da yazar.",
+     "dosyalar": [
+      "skills/basla/SKILL.md",
+      "skills/explore/references/brief-template.md",
+      "skills-sap/sap-gui-scripting/references/handoff.md",
+      "skills-sap/sap-dev/references/role-briefs.md",
+      "skills-sap/sap-intake-triage/references/protocol.md",
+      "README.md",
+      "docs/agentic-connectors.md",
+      "scripts/project_precommit.py"
+     ],
+     "gerektirir": [],
+     "test": [
+      "python tests/run_tests.py -k skill_yonlendirme",
+      "python tests/run_tests.py -k sap_skill_bilgi"
+     ]
+    },
+    {
+     "id": "0.5.26-20",
+     "baslik": "%skill-audit: projenin aXet ayarındaki kancalar artık ORTA bulgu",
+     "tur": "duzeltme",
+     "kritik": false,
+     "neden": "aXet.code 1.6.1 proje ayarındaki kanca komutlarını güven sorusu olmadan çalıştırır (`run` kipinde ölçüldü); denetim ise 'hooks çalışmaz' deyip DÜŞÜK yazıyordu. Artık ORTA yazar ve projeyi açmadan önce komutları okumanı söyler.",
+     "dosyalar": [
+      "skills/skill-audit/scripts/audit_surface.py"
+     ],
+     "gerektirir": [],
+     "test": []
+    },
+    {
+     "id": "0.5.26-21",
+     "baslik": "aXet kancaları: hatırlatmalar ve hızlı kontroller kendiliğinden çalışır (aXet.code 1.6.1+)",
+     "tur": "yetenek",
+     "kritik": false,
+     "neden": "Oturum özeti, iş alım sınıflaması ve ders arama gibi adımlar modelin hatırlamasına bağlıydı. Şablon artık dokuz kancayı global aXet ayarına kendisi yazar ve her %guncelle'de eşitler; ayrı komut çalıştırmazsın. Kendi kancaların ve kapattıkların korunur. aXet.code 1.6.1'den eskiyse ya da sürüm ölçülemezse kanca yazılmaz, bugünkü yöntem sürer. SAP kancaları yalnız SAP paketi açıkken kurulur. doctor kancaların güncel olup olmadığını söyler ve bulunduğun klasördeki (ve üst klasörlerdeki) proje ayarlarının taşıdığı kancaları komutlarıyla listeler, çünkü aXet.code onları güven sorusu olmadan çalıştırır. Kanca güvenlik kapısı değildir: hata verirse iş sürer; SAP yazma kapısı, izin yasakları ve commit kontrolü değişmedi. Kapatma ve sınırlar: docs/kancalar.md.",
+     "dosyalar": [
+      "config/kancalar.json",
+      "scripts/kanca_kurulum.py",
+      "scripts/kancalar/_ortak.py",
+      "scripts/kancalar/_sap_dosya.py",
+      "scripts/install.py",
+      "scripts/doctor.py",
+      "docs/kancalar.md",
+      "docs/onboarding.md",
+      "GUNCELLE.md",
+      "skills/guncelle/SKILL.md",
+      "guncelle/harita.json",
+      "guncelle/kartlar/sinif-kurulum-bakim-scripti.md",
+      "tests/test_kancalar.py",
+      "scripts/behavior_manifest.py"
+     ],
+     "gerektirir": [
+      "0.5.26-10",
+      "0.5.26-11",
+      "0.5.26-12",
+      "0.5.26-13",
+      "0.5.26-14",
+      "0.5.26-15",
+      "0.5.26-16",
+      "0.5.26-17",
+      "0.5.26-18"
+     ],
+     "test": [
+      "python tests/run_tests.py -k kancalar",
+      "python tests/run_tests.py -k install",
+      "python tests/run_tests.py -k doctor",
+      "python tests/run_tests.py -k guncelle_harita",
+      "python tests/run_tests.py -k guncelle_kartlar",
+      "python tests/run_tests.py -k test_behavior_manifest"
      ]
     }
    ]
