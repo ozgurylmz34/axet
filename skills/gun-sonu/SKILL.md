@@ -64,7 +64,9 @@ description: >
      `Sil` · `Bırak`; "kırılacak referans" satırı yoksa önerin `Sil`, varsa `Bırak`. **Yalnız cevap `Sil` ise** aynı
      turda `python "<AXET_HOME>/scripts/gecici_temizlik.py" --sil` — komut TAM bu biçimde: `--sil` tırnaksız,
      betikten sonra TEK boşlukla, ilk argüman (araç başka konumu reddeder; tırnaklı `--sil`, çift boşluk ya da sekme
-     onay kuralına uymaz ama araç bunu göremez). Cevap `Bırak` ya da cevap yoksa silme yok. Elle `rm`/`Remove-Item`
+     onay kuralına uymaz ama araç bunu göremez). Cevap `Bırak` ise, cevap yoksa ya da `ask_user` "No interactive user" /
+     "best judgment" döndüyse (`axet-code run`) silme YOK: `--sil`'i çağırma, cevabı kendin seçme; yalnız listeyi rapora
+     koy, kapanış tablosu 7a'ya `bırakıldı — onay alınamadı` yaz ve kalan adımlara devam et. Elle `rm`/`Remove-Item`
      yok; silme komutunu kullanıcıya hazır komut olarak da verme. Araç `[RED]` derse çıktıyı aynen bildir, dolanma.
    - Bozuk/yarım yazılmış dosyayı commit etme; checkpoint'e "commit edilmedi: <dosya>, <neden>" yaz.
    - `main` ya da `master` üzerindeysen önce `git switch -c wip/<YYYY-AA-GG>-<kisa-konu>` (değişiklikler yeni dalda kalır).
@@ -101,12 +103,12 @@ description: >
     | 4 | İş listesi | ✓ | N kapandı · M yeni · K güncellendi |
     | 5 | Devir notu | ✓ / gerekmedi — <neden> | … |
     | 6 | Ders | ✓ / gerekmedi — <neden> | … |
-    | 7a | Geçici `.tmp/` | ✓ N silindi / gerekmedi — aday yok / bırakıldı | `gecici_temizlik.py` `ADAY:` / `SİLİNEN:` satırı |
+    | 7a | Geçici `.tmp/` | ✓ N silindi / gerekmedi — aday yok / bırakıldı — <neden> | `gecici_temizlik.py` `ADAY:` / `SİLİNEN:` satırı |
     | 7 | WIP commit | ✓ / ✗ | `git log -1 --oneline` |
     | 8 | Push | ✓ / push yok (remote yok) / ✗ | push çıktısı |
     | 9 | Doğrula | ✓ | `git status` · brief satırı |
 
-    Durum yalnız `✓` · `✗` · `gerekmedi — <neden>` · `ÖLÇÜLEMEDİ` olur. `✗` olan her satırın nedeni yazılır; `✗`
+    Durum yalnız `✓` · `✗` · `gerekmedi — <neden>` · `bırakıldı — <neden>` (yalnız 7a) · `ÖLÇÜLEMEDİ` olur. `✗` olan her satırın nedeni yazılır; `✗`
     varken "gün kapandı" deme. Altına **açık kalanlar** (dal, inceleme bekleyen iş, kullanıcı kararı) ve **yarın ilk
     iş** (tek satır). "Yeni oturumda `%basla` bunları gösterecek; 'devam' demen yeter." de.
 
