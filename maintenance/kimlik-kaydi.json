@@ -1,7 +1,7 @@
 {
  "_aciklama": "sync_check.py --kimlik-kaydi üretir; ELLE DÜZENLEME. Çekirdeğin kontrol listesi kimlik tanımlarının anlık görüntüsü: aXet önekli olmayan (AX- dışı) bir kimliği ancak burada varsa tanımlayabilir (tests/test_kimlik_hizasi.py zorlar). Eski → yeni eşleme: kimlik-eslemesi.md. Çekirdek kural METNİ (başlık) bilerek YAZILMAZ: serbest metin public depoya taşınmaz; uyum raporu başlığı çekirdekten canlı okur.",
  "kaynak": "DEV_CORE",
- "commit": "a6a3c0fd2ed4b9597f1f8d49c255ca9249670873",
+ "commit": "102db39d31206bdaf3e951453f9e9118a63c663b",
  "kirli": false,
  "taranan": [
   "playbook/checklists/**/*.md",

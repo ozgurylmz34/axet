@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Proje pre-commit denetimi — `.githooks/pre-commit` çağırır (`git config core.hooksPath .githooks`).
 
-aXet'te hook yok: düzenleme anındaki denetimler burada commit anında koşar. YALNIZ staged içerik ve yollar
+Zorunlu denetim burasıdır, commit anında koşar: düzenleme sonrası kanca (aXet.code 1.6.1+) yalnız erken uyarır, hata verirse susar. YALNIZ staged içerik ve yollar
 taranır (`git show :yol`); çalışma ağacındaki kirlilik sonucu değiştirmez (tek istisna WARN'dır: stage'lenmemiş
 `.rules.md` değişikliği — adlandırma denetimi kuralları diskten okur).
 

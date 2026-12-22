@@ -66,6 +66,9 @@ MEMORY-ID: AXET-TEAM-MEMORY
 - [Belge durum turunda tüm statü ifadeleri](feedback_belge-durum-turunda-tum-statu-ifadeleri.md) — kapak satırı yetmez; gövde statü bloğu, sürüm satırı, başlık metinle aranır; betikte desen başına tam 1 eşleşme
 - [Commit öncesi index boş mu](feedback_commit-oncesi-index-bos-mu.md) — adıyla `git add` index'te önceden staged işi dışarıda bırakmaz; `git diff --cached --name-only` önce boş, sonra yalnız senin dosyaların
 - [Alt görev doğrulaması işe orantılı](feedback_alt-gorev-dogrulamasi-ise-orantili.md) — brif skill/rol kadansını gerekçesiz ağırlaştırmaz; ağır tur tek eksene daraltılır, süre baştan söylenir
+- [UI türünü varsayma](feedback_ui-turunu-varsayma.md) — "Fiori/RAP" ≠ Fiori Elements; projede ara, yazılı değilse sor
+- [Kaynak metni yeniden yazma](feedback_kaynak-metni-yeniden-yazma.md) — betikle çıkar, kaynakla sayı karşılaştır; modelin yazdığı metin kısalır
+- [Aynı kusur ikinci kez: yöntemi değiştir](feedback_ayni-kusur-ikinci-kez-yontemi-degistir.md) — üçüncü yama yerine yöntem; süre bütçesini söyle
 
 ## Referanslar (reference)
 

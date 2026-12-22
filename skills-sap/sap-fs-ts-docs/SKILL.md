@@ -101,8 +101,8 @@ başta **KAPSAM** satırı basar (neye baktığı / bakmadığı); "0 bulgu" yal
    yan uygulama → klasik); 4. seviyede istisna gerekçesi zorunlu (`references/ts-authoring.md` §4).
 4. **Developer geri-soru simülasyonu** yap; fonksiyonel kararları topla ve kullanıcıya sor — bağımsızlar bir arada, bağımlılar sırayla (eşleştirme,
    dönüşüm, birim, kenar durumlar, kilit). Bunlar "build'de netleşir"e ertelenmez; §11-A yalnız teknik teyittir.
-5. TS'i yaz (tek dosya ya da beş parça + birleştirme). Obje adları `%sap-dev` → `references/naming.md`; DTEL/append
-   adını kullanıcı verir; **mesaj envanteri tam** ve metinleri kullanıcıdan (≤ 73 karakter).
+5. TS'i yaz (tek dosya ya da beş parça + birleştirme). Obje adları `%sap-dev` → `references/naming.md`; append
+   alanı ve DTEL'inin adını kullanıcı verir, bağımsız Z adı canlıda aranıp onaya sunulur; **mesaj envanteri tam** ve metinleri kullanıcıdan (≤ 73 karakter).
 6. **Canlı teyit turu** (§6) → düzeltme varsa ikinci kapı → kontrol listesi + bağımsız inceleme → teknik onay.
 
 ### 4. KD akışı

@@ -5,7 +5,7 @@ kurulum araçları. Repo makinede **bir kez** klonlanır; kurulum aracı kullan�
 bu klasöre bağlar. Güncelleme klona tek komutla (`%guncelle`) iner ve klonu okuyan tüm projelere yansır; projelerdeki
 şablon kopyaları (`AGENTS.md`, `.githooks`, denylist …) `%guncelle-proje` ile getirilir.
 
-> Sürüm: v0.5.9 · Sürüm notları: `CHANGELOG.md` · Ölçüldüğü aXet.code sürümü: 1.3.0 · Lisans: [MIT + ek koşullar](#lisans)
+> Sürüm: v0.5.26 · Sürüm notları: `CHANGELOG.md` · Gereken aXet.code: 1.6.1 ya da üstü · Lisans: [MIT + ek koşullar](#lisans)
 
 ## Ne sağlar
 
@@ -15,12 +15,14 @@ bu klasöre bağlar. Güncelleme klona tek komutla (`%guncelle`) iner ve klonu o
 | Proje talimatı | proje kökünde `AGENTS.md` | aXet otomatik yükler |
 | Skills | `skills/` (+ SAP: `skills-sap/`) | global `skills_paths`, `%ad` ile çağrı |
 | Auto-memory | `memory/` (ekip) + `<proje>/.axet-code/memory/` (proje), `%remember` | `context_paths` ile yüklenen indeksler |
-| Hook/guard ile engelleme | `config/permissions.json` deny kuralları (`bash`) + `.axetcode-denylist` | aXet izin kuralları (run modunda da bloklar) |
+| Hook/guard ile engelleme | `config/permissions.json` deny kuralları (`bash`) + `.axetcode-denylist` + SAP yazma kapısı | aXet izin kuralları (run modunda da bloklar) |
+| Hook ile hatırlatma ve otomatik kontrol | `config/kancalar.json` + `scripts/kancalar/` (oturum özeti, ilgili ders, iş alımı, düzenleme sonrası kontrol …) | aXet.code kancaları (1.6.1+); kurulum ve `%guncelle` global config'e yazar — [`docs/kancalar.md`](docs/kancalar.md) |
 | Alt ajanlar | SAP rolleri özel ajan olarak (`agents/`: sap-arastirma · sap-backend · sap-ui5 · sap-inceleme · sap-gelistirme) + yerleşik `agent` aracı | SAP paketi açıkken kurulum ve `%guncelle` kullanıcı ajan dizinine yazar (aXet.code 1.5.1+) |
 | Yükleme kanaryası | ilk yanıtın ilk satırı `[AXET-CORE-… · SAP · proje · hafıza]` | çekirdek §0 |
 
 ## Gereksinimler
 Şirket portalından (Software Center / Company Portal) üç program: **aXet**, **Git**, **Python 3.12 ya da üstü**.
+aXet.code **1.6.1 ya da üstü** olmalı: eski sürümde `%guncelle` hiçbir dosyaya dokunmadan durur ve bunu söyler.
 Portalda bulamazsan BT'den iste. Başka bir şey kurman gerekmez: SAP bağlantısının Python paketlerini ve tarayıcı
 testini kurulum kendisi hazırlar. GitHub hesabı gerekmez.
 
@@ -155,9 +157,8 @@ kapanış `KAPANDI — test borcu var: %testler` der ve `doctor` borç sürdük�
   paketin son kaydı, iş listesi, devir notları). Ardından **önceki gün sonunun izini** (push'lanmamış dal ya da commit,
   birleşmemiş dal, hiç commit'lenmemiş iş listesi) raporun ilk maddesi yapar, açık işleri üç kovada (bizde · bekleyen ·
   tetik) gösterir (iş listesinde `durum: bekliyor (<kim>: <ne>)` etiketli kalem Bekleyen kovasına düşer), tek bir sonraki adım önerir, kısa bir kapanış tablosu yazar ve sen seçene kadar işe başlamaz.
-  Oturum ortasında `%basla` ("nerede kaldık") özeti taze koşup raporu yeniler. Açılış kendiliğinden
-  tetiklenmez: aXet'te hook yok ve model, ilk mesaj bir emir ya da başka bir `%skill` olunca açılışı atlayabiliyor
-  (ölçüldü). Özet `.axet-code/acilis-brief.md`'ye de yazılır (git'e girmez) ve her oturumda bağlama girer; `%basla`
+  Oturum ortasında `%basla` ("nerede kaldık") özeti taze koşup raporu yeniler. `%basla` yazmasan da oturum
+  özeti ilk mesajında bir kanca ile bağlama eklenir; üç kovalı rapor ve öneri yalnız `%basla` ile gelir. Özet `.axet-code/acilis-brief.md`'ye de yazılır (git'e girmez) ve her oturumda bağlama girer; `%basla`
   ile açmadığın oturumda model en fazla bu son özeti üretim saatiyle görür
 - `%yeni-proje` — yeni projeyi sorarak kur
 - `%gun-sonu` — kaldığın yeri yaz (SESSION_NOTES, iş listesi, devir notu), çalışma dalını commit + push et
@@ -197,7 +198,7 @@ kapanış `KAPANDI — test borcu var: %testler` der ve `doctor` borç sürdük�
 - Kimlik bilgilerini (kullanıcı adı, şifre, token) sohbete **yazma**: prompt'lar kurumsal denetime gider.
 
 ## Bilinen sınırlar
-aXet.code 1.3.0'da ölçüldü. Bilmen gerekenler:
+Ölçüldüğü aXet.code sürümü maddede yazılı; yazmıyorsa 1.3.0. Bilmen gerekenler:
 
 - **Bash izninde "Allow for Session" verme.** Tek bir komuta verilen oturum onayı o oturumdaki bütün bash
   komutlarını kapsar; "sor" kuralları da sorulmadan geçer (yasaklar geçerli kalır; ölçüldü 2026-09-18). Her komutu
@@ -209,7 +210,10 @@ aXet.code 1.3.0'da ölçüldü. Bilmen gerekenler:
   dolaylamasıyla atlatılabilir. Desen metni komutun herhangi bir yerinde geçerse zararsız bir komutu da
   engelleyebilir (ör. `echo "git reset --hard notu"`). SAP'ye yazmanın güvenli yolu kapılı araçlardır.
   Eşleşme kuralları, ölçümler, bilinçli açıklar ve yanlış pozitifler: [`docs/izin-kurallari.md`](docs/izin-kurallari.md).
-- **Hook yok:** kurallar talimat, izin kuralı ve betikle uygulanır; mekanik zorlama sınırlıdır.
+- **Kancalar güvenlik sınırı değildir:** hata veren ya da süresi dolan kanca yok sayılır ve iş sürer (1.6.1'de ölçüldü).
+  Bu yüzden yasaklar izin kurallarında, SAP yazma kapısında ve commit öncesi kontrolde kalır; kancalar hatırlatır ve
+  erken uyarır. Bir projenin `.axet-code.json` dosyasındaki kancalar güven sorusu olmadan koşar (`run` kipinde ölçüldü):
+  tanımadığın depoyu açmadan önce `%skill-audit` ile bak.
 - **Özel ajanlar 1.5.1'de çalışır, sınırlarıyla:** yerleşik görev ajanı (`task`) çekirdeği ve proje kurallarını
   görmez, brifing her şeyi metin olarak taşır; özel `sap-*` ajanları görür ama konuşmayı ve paket `.rules.md`'sini
   görmez (ölçüldü 2026-11-17). Template yalnız kendi kurduğu (işaretli) ajanları günceller ya da siler; aynı adlı

@@ -75,11 +75,14 @@
     {
       "sinif": "config-izin-kok",
       "ust_sinif": "config-izin",
-      "glob": [".axetcode-denylist", ".gitattributes", ".gitignore", "config/permissions.json"],
-      "yukleme": "config/permissions.json → global config permissions.rules; install.py birleştirir (scripts/install.py `apply_ours`)",
+      "glob": [".axetcode-denylist", ".gitattributes", ".gitignore", "config/permissions.json", "config/kancalar.json"],
+      "yukleme": "config/permissions.json → global config permissions.rules; install.py birleştirir (scripts/install.py `apply_ours`) · config/kancalar.json → global config hooks (scripts/kanca_kurulum.py; aXet.code ≥ 1.6.1)",
       "etkin": "install-sonra-yeni-oturum",
-      "esler": ["scripts/install.py", "tests/test_install.py"],
-      "test": [{"komut": "python tests/run_tests.py -k install", "cwd": ".", "on_kosul": null}],
+      "esler": ["scripts/install.py", "scripts/kanca_kurulum.py", "tests/test_install.py", "tests/test_kancalar.py"],
+      "test": [
+        {"komut": "python tests/run_tests.py -k install", "cwd": ".", "on_kosul": null},
+        {"komut": "python tests/run_tests.py -k kancalar", "cwd": ".", "on_kosul": null}
+      ],
       "risk": "yuksek",
       "ozel_adim": "python scripts/install.py",
       "kritik_yol": true,
@@ -300,11 +303,14 @@
     {
       "sinif": "kurulum-script-install",
       "ust_sinif": "kurulum-bakim-scripti",
-      "glob": ["scripts/install.py", "scripts/ajan_kurulum.py"],
-      "yukleme": "kullanıcı terminalden çalıştırır; global config'i (context_paths, skills_paths, permissions) yazar; ajan_kurulum.py'yi install.py içe aktarır (özel ajan kurulumu)",
+      "glob": ["scripts/install.py", "scripts/ajan_kurulum.py", "scripts/kanca_kurulum.py"],
+      "yukleme": "kullanıcı terminalden çalıştırır; global config'i (context_paths, skills_paths, permissions, hooks) yazar; ajan_kurulum.py ve kanca_kurulum.py'yi install.py içe aktarır (özel ajan ve kanca kurulumu)",
       "etkin": "install-sonra-yeni-oturum",
-      "esler": ["config/permissions.json", "core/00-temel.md", "memory/MEMORY.md", "tests/test_install.py", "tests/test_ajan_kurulum.py"],
-      "test": [{"komut": "python tests/run_tests.py -k install", "cwd": ".", "on_kosul": null}],
+      "esler": ["config/permissions.json", "config/kancalar.json", "core/00-temel.md", "memory/MEMORY.md", "tests/test_install.py", "tests/test_ajan_kurulum.py", "tests/test_kancalar.py"],
+      "test": [
+        {"komut": "python tests/run_tests.py -k install", "cwd": ".", "on_kosul": null},
+        {"komut": "python tests/run_tests.py -k kancalar", "cwd": ".", "on_kosul": null}
+      ],
       "risk": "yuksek",
       "ozel_adim": "python scripts/install.py --dry-run, sonra python scripts/install.py",
       "kritik_yol": true,
@@ -380,6 +386,19 @@
       "ozel_adim": null,
       "kritik_yol": false,
       "not": "behavior_manifest.py generate KULLANICI TERMİNALİNDE koşar; aXet oturumu koşamaz (config/permissions.json bash deny). merge_pr.py bu ailede: CI'yi kendi doğrulayan bir merge yardımcısıdır ama GATE DEĞİLDİR (kullanmamak serbest) — yine de yanlış çalışırsa kırmızı CI'yi geçirebileceği için risk ailesiyle aynı tutuldu."
+    },
+    {
+      "sinif": "kanca-betigi",
+      "ust_sinif": "kurulum-bakim-scripti",
+      "glob": ["scripts/kancalar/*"],
+      "yukleme": "aXet.code motoru (≥ 1.6.1) olay anında çalıştırır; global config'teki `hooks` kaydı klondaki dosyayı gösterir (config/kancalar.json tablosu, scripts/kanca_kurulum.py yazar)",
+      "etkin": "aninda",
+      "esler": ["config/kancalar.json", "scripts/kanca_kurulum.py", "docs/kancalar.md", "tests/test_kancalar.py"],
+      "test": [{"komut": "python tests/run_tests.py -k kancalar", "cwd": ".", "on_kosul": null}],
+      "risk": "orta",
+      "ozel_adim": null,
+      "kritik_yol": false,
+      "not": "Betik içeriği değişince kurulum gerekmez (motor klondaki dosyayı koşar). Yeni kanca ya da komut/olay değişikliği config/kancalar.json'dadır (config-izin-kok) ve install.py ile etkinleşir. Kanca hatası işi durdurmaz: güvenlik kapısı değildir."
     },
     {
       "sinif": "ozel-ajan",

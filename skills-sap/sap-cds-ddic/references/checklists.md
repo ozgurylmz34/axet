@@ -59,7 +59,7 @@ Bilinen kör noktalar: özyinelemeli CDS bağımlılığı (A → B → C → A)
 | DE-DOM-01 | Tip/uzunluk/ondalık doğru; sabit değer / değer tablosu gerekiyorsa tanımlı; çıktı uzunluğu formülü kontrol edilecek | WARNING | `domain-dtel.md` §3 |
 | AX-DE-BUILTIN-01 | Built-in tipli DTEL'de `typeName` = tip adı (`DATS` …) | BLOCKER | `domain-dtel.md` §2 |
 | DE-ACT-01 | Aktivasyon öncesi/sonrası okuma: `typeName`, etiketler, tip | BLOCKER | `domain-dtel.md` §4 |
-| DE-005 | Standart DTEL/domain'e dokunulmuyor; append alanı/DTEL adı önerilmiyor | BLOCKER | kesin yasak A |
+| DE-005 | Standart DTEL/domain'e dokunulmuyor; append alanının adı ve onun Z DTEL/domain'i önerilmiyor, yaratılmıyor; bağımsız Z DTEL/domain adı önce canlıda aranmış (tip süzgeçsiz) ve kullanıcı onaylamış | BLOCKER | kesin yasak A |
 
 ---
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Davranış yüzeyi denetimi — ajanın davranışını değiştiren dosyalarda onaysız değişikliği görünür kılar.
 
-aXet'te ayar değişikliği hook'u yok: sapma `doctor.py` (ve oturum özeti) üzerinden görünür. Önleme değil, tespittir.
+aXet'te ayar değişikliğini yakalayan kanca yok: sapma `doctor.py` (ve oturum özeti) üzerinden görünür. Önleme değil, tespittir.
 
 PROJE modu (dizin template reposunun dışındaysa):
   yüzey    : AGENTS.md · .axet-code.json · .axetcode-denylist · sap-project.json · .githooks/** ·
@@ -12,7 +12,7 @@ PROJE modu (dizin template reposunun dışındaysa):
   Onayı kullanıcı KENDİ terminalinde verir; aXet oturumu `generate` çalıştırmaz.
 
 TEMPLATE modu (dizin template reposuysa ya da --template):
-  yüzey    : AGENTS.md · .axetcode-denylist · config/permissions.json · core/** · skills/** · skills-sap/** ·
+  yüzey    : AGENTS.md · .axetcode-denylist · config/permissions.json · config/kancalar.json · core/** · skills/** · skills-sap/** ·
              scripts/** · templates/** (tests/ ve __pycache__ hariç)
   onay     : git. Commit edilmemiş değişiklik ve upstream'e gitmemiş commit'lerdeki yüzey dosyaları sapmadır.
              Manifest tutulmaz (her `git pull` onay istemesin); `generate` bu modda reddedilir.
@@ -39,7 +39,7 @@ AXET_HOME = Path(__file__).resolve().parents[1]
 MANIFEST = Path(".axet-code") / "behavior-manifest.json"
 PROJE_DOSYALAR = ["AGENTS.md", ".axet-code.json", ".axetcode-denylist", "sap-project.json"]
 PROJE_DIZINLER = [".githooks", "validators-local", ".axet-code/skills", ".axet-code/commands"]
-TEMPLATE_DOSYALAR = ["AGENTS.md", ".axetcode-denylist", "config/permissions.json"]
+TEMPLATE_DOSYALAR = ["AGENTS.md", ".axetcode-denylist", "config/permissions.json", "config/kancalar.json"]
 # scripts/ ve templates/ (Z89, kullanıcı kararı 2026-09-26): klondaki elle değişiklik doctor'da GÖRÜNSÜN — engel değil,
 # görünürlük. `%guncelle`'nin kendi commit'leri kimliğiyle INFO'ya düşer (sapma sayılmaz); tests/ ve __pycache__ BUDANAN.
 TEMPLATE_DIZINLER = ["core", "skills", "skills-sap", "scripts", "templates"]

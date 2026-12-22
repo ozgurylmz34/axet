@@ -11,7 +11,7 @@
 
 ## 1. Tablo tipi ne zaman gerekir — önce gerekmediğinden emin ol
 
-Yeni tablo tipi **yeni bir DDIC objesidir**: adı ve kısa metni kullanıcıdan gelir, transporta girer, bakımı vardır. Önce şunlara bak:
+Yeni tablo tipi **yeni bir DDIC objesidir**: adı canlıda aranıp önerilir ve kullanıcı onaylar (`%sap-dev` §6), kısa metni kullanıcıdan gelir, transporta girer, bakımı vardır. Önce şunlara bak:
 
 | Durum | Tablo tipi gerekir mi |
 |---|---|

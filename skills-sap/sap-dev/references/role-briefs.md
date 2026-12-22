@@ -71,7 +71,7 @@ YAZMA sınıfı — ÇAĞIRMA: adt_post_shell, adt_push_source, adt_activate, ad
 - Transport: alt ajan transport kullanmaz, yaratmaz, önermez.
 - Program TITLE'ı ve standart objeye append alanı adı: sen önermezsin; gerekiyorsa açık kalem olarak yaz.
 - Yeni Z obje adı (DDIC dahil): adlandırma standardına ve paket öneklerine uygun ÖNERİ olarak döndürebilirsin; her adı
-  okuma araçlarıyla canlıda kontrol et (varsa başka ad) ve raporda "ONAY BEKLİYOR" diye işaretle. O adla obje yaratmazsın;
+  canlıda `adt_search_objects` ile tip süzgeçsiz ara (varsa başka ad; "ulaşılamadı" "yok" değildir) ve raporda "ONAY BEKLİYOR" diye işaretle. O adla obje yaratmazsın;
   onayı lider kullanıcıdan alır.
 ```
 
@@ -317,7 +317,7 @@ gönderemez ve konuşmayı görmez → koordinasyon **devredilemez**; ayrı bir 
 | Uzmanın inceleme ajanına "hazır" sinyali ve lider aracılı inceleme döngüsü | Karşılığı: ana oturum `%code-review` çalıştırır; (b) ÇIKTI teslim alanları o incelemenin girdisidir |
 | Teslim öncesi ortak kontrol programı (kontrol listesi satırlarını ölçüp kapsama tablosu basan program) | aXet'e taşınmadı; karşılığı (b)/(c) öz-denetimindeki elle kapsama tablosu + mevcut çevrimdışı kontroller (`abaplint_run.py`, UI5 `check_*.py`) |
 | Metodoloji junction'ı arama talimatı | aXet'te junction yok |
-| Seans işaretli çekme script'i ve düzenleme öncesi engelleyici kanca | Hook yok; karşılığı `adt_get` çekme kaydı + `adt_push_source` kıyası (ana oturumda) |
+| Seans işaretli çekme script'i ve düzenleme öncesi engelleyici kanca | Karşılığı `adt_get` çekme kaydı + `adt_push_source` kıyası (ana oturumda); aXet.code 1.6.1+ kancası yalnız bayat olduğu kayıtlı kaynağın düzenlenmesini reddeder |
 | UI5 MCP araçları (API referansı, linter, manifest doğrulama) ve tarayıcı otomasyonu ile doğrulama seviyeleri | aXet yerel MCP'yi yok sayar (ölçüldü); UI5 yöntemi ve script'li kontroller `%sap-ui5-fiori`'de |
 | Boşta ajan tutma / ayakta kalan (standing) roller | aXet `agent` aracında karşılığı yok; her devir tek seferlik |
 | Ajan tanımlarındaki "onay penceresi açan komut yazma" bölümü (izin listesi `ask` kuralları, liderin bekleyen ajanı durdurup devam ettirmesi, izin bekleme gözlem aracı) | Kaynağın izin/ajan altyapısına özgü; aXet'te genel karşılığı brifing şablonu §3 satırıdır (silme yok, geçici çıktıyı üzerine yaz, mutlak yol; görünmeyen izin sorusu çekirdek §7'de ölçülü) |

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """recall.py — işe başlarken ilgili ekip/proje derslerini, paket kurallarını ve skill'leri bulan hafif arama.
 
-aXet'te her mesajda otomatik ders getiren bir mekanizma (hook) yoktur; bu script onun elle çağrılan
-karşılığıdır. LLM ya da embedding kullanmaz: Türkçe harf katlamalı, ağırlıklı sözcük kesişimi.
+Ders önerisi kancası (aXet.code 1.6.1+) bu aramayı kullanır; kanca yoksa ya da ayrıntı gerekiyorsa script elle
+çağrılır. LLM ya da embedding kullanmaz: Türkçe harf katlamalı, ağırlıklı sözcük kesişimi.
 
 Taranan kaynaklar:
   1. Ekip hafızası      <template>/memory/MEMORY.md satırları + indekste olmayan kayıtların `description`'ı

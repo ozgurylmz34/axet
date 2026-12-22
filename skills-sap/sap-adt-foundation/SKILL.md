@@ -167,7 +167,7 @@ kullanıcıya aktar, ne gerektiğini söyle.
   önce `--dry-run`; tablo türü yok (`references/foundation-ops.md` §9).
   Ayrıntı + desteklenmeyenler: `references/tool-catalog.md`.
 - Z obje yaratmada: başlık/açıklama ve 4 etiket `master_language`'de, TAM ve **spesifikasyondan**;
-  tahmin edilmez. Yeni program/obje adı ve TITLE kullanıcıdan gelir.
+  tahmin edilmez. Program TITLE'ı kullanıcıdan gelir; yeni Z obje adı canlıda aranıp önerilir, kullanıcı onaylar (`%sap-dev` §6).
 - `adt_post_shell` `ok:false` dönerse **retry etmeden önce** `exists_after`'a bak: obje yaratılmış olabilir.
 - `409` → ASLA retry yok (her retry boş transport yaratabilir). Kilit/transport hatası → `references/known-errors-adt.md`.
 

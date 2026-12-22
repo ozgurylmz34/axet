@@ -24,7 +24,7 @@ yapısına bağlı** verilir. Bu fark anlaşılmayınca programa özel `gs_*` ya
 - ⚠ Eskimiş gerekçe: "ekran alanları program yapısına bağlı olduğu için `FROM_DICT` kullanılamaz" iddiası **döngüseldi**
   (seçimin sonucunu sebep gibi sunuyordu; hiç denenmemişti). Programa özel `gs_*` yapı + `MOVE-CORRESPONDING` köprüsü bir
   geçiş borcudur: DDIC yapısına geçilince köprü **tamamen** silinir (referans sayısı 0), yarım bırakılmaz.
-- Yeni DDIC yapısı = alan + data element + ad onayı (SAP çekirdeği); DTEL adı önerilmez.
+- Yeni DDIC yapısı = alan + data element + ad onayı (SAP çekirdeği): bağımsız Z adını canlıda arayıp öner, onaysız yaratma; append alanının adı ve DTEL'i önerilmez.
 
 ### 1.1 ⭐ Etiket kuralı — giriş alanı kendi etiketini getirmez (kontrollü sonda, ölçüldü)
 | Gönderilen | Sonuç |

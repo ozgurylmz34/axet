@@ -10,12 +10,15 @@ listelemenin planını uygular. Kaynak: ekip çekirdeğinin aynı adlı aracı, 
   python "<AXET_HOME>/scripts/gecici_temizlik.py" --sil [--project-dir DİZİN] [--json]
       SON planı uygular (plan ≤120 dk eski olmalı). Önce plandaki her yolu basar; her adayı silmeden önce YENİDEN
       doğrular: adı `.tmp`'deki bir girdinin adıyla BİREBİR aynı mı (takma ad → tüm silme reddi) · hâlâ silme
-      alanında mı · hâlâ aday mı (KORU değil, çapa yok, ona işaret eden bağ yok, eşikten eski) · plan dışı HİÇBİR
-      şeyi silmez.
+      alanında mı · hâlâ aday mı (KORU değil, çapa yok, ona işaret eden bağ yok, eşikten eski) · türü, boyutu, en
+      yeni tarihi ve dosya sistemi kimliği plandakiyle aynı mı (değilse atlanır) · plan dışı HİÇBİR şeyi silmez.
 
 SİLME ALANI (tek sabit: `TMP_DIZINI`) — yalnız `<proje>/.tmp/`in DOĞRUDAN alt girdileri aday olabilir; `.tmp`
   kendisi asla silinmez. Plan dosyasında bu alan dışında TEK yol varsa (elle düzenlenmiş plan) silmenin TAMAMI
-  reddedilir. Her metin çıktısının başında "SİLME ALANI" + "ASLA" satırları basılır.
+  reddedilir. Her metin çıktısının başında "SİLME ALANI" + "ASLA" satırları basılır. Windows'ta adı GERÇEKTEN sonda
+  `.` ya da boşlukla biten ya da aygıt adı (`nul`, `con`) taşıyan girdi (`\\\\?\\` önekiyle yaratılabilir) normal yolla BAŞKA girdiye çözülür: aday olmaz, onu
+  içeren klasör de aday olmaz, plandaysa atlanır (ölçüldü 2026-12-22: `sap_scratch.` adayı korunan `sap_scratch`'i
+  sildirdi).
 
 ÖN KOŞUL REDDİ (exit 2, listele dahil): proje kökü sürücü kökü · kullanıcı ev dizini · aXet template klonunun
   kendisi · proje kökü kanıtlanamıyor (`.git` ya da `.axet-code.json` yok) · `.tmp` bir bağ (junction/symlink)
@@ -33,16 +36,29 @@ SİLME ALANI (tek sabit: `TMP_DIZINI`) — yalnız `<proje>/.tmp/`in DOĞRUDAN a
 ⛔ İZİN KURALI ÖN KOŞULU: `--sil`, aXet config'inde (global `install.config_path()` + proje `.axet-code.json`)
   silme komutuna uyan en uzun bash kuralı `ask` değilse silmeyi REDDEDER (exit 2) → `install.py`'yi yeniden koş.
   ⚠ Bu kural TEK BAŞINA onay DEĞİLDİR: `ask` etkileşimsiz `axet-code run` kipinde SORMADAN onaylar (ölçüldü
-  2026-09-14, aXet.code 1.3.0); TUI'de pencere açtığı ÖLÇÜLMEDİ. Asıl onay `%gun-sonu`nun `ask_user` sorusudur
-  (cevapsız soru `run` kipinde 300 sn sonra zaman aşımına düşer → silme koşmaz).
+  aXet.code 1.3.0, 1.5.3, 1.6.1); TUI'de pencere açtığı ÖLÇÜLMEDİ. Asıl onay `%gun-sonu`nun `ask_user` sorusudur; `run`
+  kipinde o soru da korumaz: anında "No interactive user… best judgment" döner (ölçüldü 1.5.3, 1.6.1) ve model cevabı
+  kendisi seçebilir. Cevapsız onay HAYIR'dır.
+⛔ ETKİLEŞİMSİZ KİP REDDİ (Z263): `--sil` önce üst süreç zincirine bakar; EN YAKIN `axet-code` süreci belirleyicidir:
+  `axet-code run` → RET · etkileşimli aXet → devam · zincir oturum köküne kadar okundu, aXet yok (kullanıcının kendi
+  terminali) → devam · zincir OKUNAMADI (hata, zaman aşımı, yarım zincir) → RET (silme geri alınamaz; ölçülemeyen durum
+  onay sayılmaz). Ret plana dokunmaz; listeleme her kipte serbesttir. Motor kipi bildiren bir ortam değişkeni VERMEZ
+  (ölçüldü 1.6.1). Windows: süreç tablosu (ctypes); ara süreci kapanmış zincir yarım sayılır (Git Bash penceresi böyle
+  görünür → cmd/PowerShell kullan). Linux: `/proc`; macOS: `ps`. POSIX'te ara süreci kapanan süreç init'e bağlanır ve
+  zincir tam görünür: `run`ın arka plana atıp bıraktığı süreç orada AYIRT EDİLEMEZ (bilinen sınır).
+  Adı `axet-code` ile başlayan her yürütülebilir motor sayılır. `run` dışındaki alt komutlar (ör. `serve`) altında da
+  ret BİLİNÇLİDİR: orada onay penceresini bir kullanıcının gördüğü ölçülmedi.
 
 ADAY ÖLÇÜTÜ — `.tmp/` kökündeki her girdi: KORU değilse ve en-yeni-mtime (özyinelemeli, bağ izlenmeden) N günden
   eskiyse aday. KORU (asla aday değil): araçların kendi durum dosyaları — `SINIFLAMA` tablosu; tablo TAHMİNLE değil
   `.tmp` literali TARAMASIYLA (`koru_taramasi`) doğrulanır (tests/test_gecici_temizlik.py — liste bayatlarsa FAIL).
   AÇIK İŞ ÇAPASI: `.axet-code/memory/project_is-listesi.md` ve `project_devir-*.md` içinde `.tmp/<ad>` olarak anılan
-  girdi aday değildir. TERS BAĞ: proje ağacında (derinlik `TERS_DERINLIK`, bağ izlenmeden, `.git`/`node_modules`
+  girdi aday değildir. Ad metinde GERÇEK hâliyle de aranır (boşluk, parantez, virgül içerebilir; harf, aksan, İ/ı,
+  `/`-`\\`, `%20` ve Markdown kaçışı farkı yok sayılır — şüphede KORU). `.tmp/` öneki olmadan anılan ad GÖRÜLMEZ. Var
+  olan çapa dosyası okunamazsa `--sil` reddedilir. TERS BAĞ: proje ağacında (derinlik `TERS_DERINLIK`, bağ izlenmeden, `.git`/`node_modules`
   içine girilmeden) hedefi bir adayın İÇİNDE olan bağ varsa aday KORUNUR. Tarama `TERS_GIRDI_TAVANI`'na takılırsa
-  `--sil` TAMAMEN reddedilir. BELGE BAĞI: git'te izlenen `*.md`'lerde adayın `.tmp/<ad>` yolu geçiyorsa aday
+  `--sil` TAMAMEN reddedilir; hedefi okunamayan bağ varsa da hiçbir girdi silinmez (WSL/Cygwin sembolik bağı da
+  böyledir: Windows Python hedefini okuyamaz). Okunamayan KLASÖR silmeyi durdurmaz, KAPSAM satırında sayılır. BELGE BAĞI: git'te izlenen `*.md`'lerde adayın `.tmp/<ad>` yolu geçiyorsa aday
   silinebilir ama "kırılacak referans: dosya:satır" listelenir. Alt ağacı okunamayan girdi aday değildir.
 
 ⛔⛔ BAĞ GÜVENLİĞİ (junction / symlink / reparse point; dangling dahil): hiçbir bağın İÇİNE girilmez; bağ olan girdi
@@ -64,7 +80,10 @@ import stat
 import subprocess
 import sys
 import time
+import unicodedata
+from html import unescape
 from pathlib import Path
+from urllib.parse import unquote
 
 for _akis in (sys.stdout, sys.stderr):
     try:
@@ -105,8 +124,42 @@ class Red(Exception):
 
 
 # ── yardımcılar ────────────────────────────────────────────────────────────────────────────────────────────────
+def sade_yol(s: str) -> str:
+    """Windows'ta aynı yerin başka yazımlarını sürücü harfli biçime indirir: `\\\\?\\C:\\x` · `\\\\?\\UNC\\s\\p` · bu makinenin
+    yönetim paylaşımı (`\\\\localhost\\C$\\x`). POSIX'te değiştirmez."""
+    if os.name != "nt":
+        return s
+    s = s.replace("/", "\\")
+    if s[:8].upper() == "\\\\?\\UNC\\":
+        s = "\\\\" + s[8:]
+    elif s[:4] in ("\\\\?\\", "\\\\.\\", "\\??\\") and s[5:6] == ":":
+        s = s[4:]
+    m = re.match(r"\\\\([^\\]+)\\([A-Za-z])\$(?=\\|$)", s)
+    if m and m.group(1).casefold() in ("localhost", "127.0.0.1", os.environ.get("COMPUTERNAME", "localhost").casefold()):
+        s = f"{m.group(2)}:" + (s[m.end():] or "\\")
+    return s
+
+
+def ham_yol(p: str) -> str:
+    """Win32 ad normalleştirmesini atlayan yol (mutlak ve çözülmüş yol ister); POSIX'te aynı yol."""
+    if os.name != "nt":
+        return p
+    p = sade_yol(p)
+    return "\\\\?\\UNC\\" + p[2:] if p.startswith("\\\\") else "\\\\?\\" + p
+
+
+def ayni_yer(a: str | os.PathLike, b: str | os.PathLike) -> bool:
+    """İki yol aynı dizin mi: metin (`_nc`) ya da dosya sistemi kimliği."""
+    if _nc(os.path.realpath(a)) == _nc(os.path.realpath(b)):
+        return True
+    try:
+        return os.path.samefile(a, b)
+    except OSError:
+        return False
+
+
 def _nc(s: str) -> str:
-    return os.path.normcase(os.path.normpath(s))
+    return os.path.normcase(os.path.normpath(sade_yol(s)))
 
 
 def _altinda(yol: str, kok: str) -> bool:
@@ -158,11 +211,9 @@ def bag_hedefi(p: str) -> str:
         h = os.readlink(p)
     except (OSError, ValueError):
         return "?"
-    for on in ("\\\\?\\", "\\??\\"):
-        if h.startswith(on):
-            h = h[len(on):]
+    h = sade_yol(h)
     if not os.path.isabs(h):
-        h = os.path.join(os.path.dirname(p), h)
+        h = os.path.join(sade_yol(os.path.dirname(p)), h)
     return h
 
 
@@ -176,13 +227,23 @@ def icinde_mi(p: str | os.PathLike, kok_rp: str) -> bool:
 def izinli_mi(ad: object) -> bool:
     """Plan yolu silme alanında mı: `.tmp`'nin DOĞRUDAN alt girdisi = ayırıcısız, boş/./.. olmayan tek ad."""
     return (isinstance(ad, str) and ad not in ("", ".", "..")
-            and not any(c in ad for c in "/\\:") and ad.strip() == ad)
+            and not any(c in ad for c in "/\\:"))
+
+
+WIN32_ADRESLENEMEZ = "adı '.' ya da boşlukla bitiyor ya da aygıt adı; Windows bu yolu başka yere çözer"
+
+
+def adreslenemez_mi(ad: str) -> bool:
+    """Gerçek girdi adı normal Win32 yoluyla BAŞKA yere mi çözülür (`a.` → `a`, `...` → klasörün kendisi, `nul` →
+    aygıt). İkinci koşul sistemin kendi yol çözümüdür. POSIX'te bu adlar sıradandır → daima False."""
+    return os.name == "nt" and (ad != ad.rstrip(". ") or os.path.abspath("C:\\x\\" + ad) != "C:\\x\\" + ad)
 
 
 def olc(p: str) -> dict:
     """En-yeni mtime + boyut — bağların İÇİNE girmeden. Okunamayan alt ağaç → hata sayılır."""
     st = os.lstat(p)
-    sonuc = {"mtime": st.st_mtime, "boyut": 0, "dosya": 0, "bag": 0, "hata": 0, "tur": "dosya"}
+    sonuc = {"mtime": st.st_mtime, "boyut": 0, "dosya": 0, "bag": 0, "hata": 0, "tur": "dosya",
+             "kimlik": f"{st.st_dev}:{st.st_ino}"}
     if _bag_mi_st(st):
         sonuc.update(bag=1, tur="bag")
         return sonuc
@@ -200,6 +261,9 @@ def olc(p: str) -> dict:
             sonuc["hata"] += 1
             continue
         for e in girdiler:
+            if adreslenemez_mi(e.name):
+                sonuc["hata"] += 1
+                continue
             try:
                 est = e.stat(follow_symlinks=False)
             except OSError:
@@ -222,12 +286,12 @@ def on_kosul(proj: Path) -> None:
     if os.path.dirname(rp) == rp:
         raise Red(f"proje kökü bir sürücü kökü: {proj}")
     try:
-        ev = _nc(os.path.realpath(Path.home()))
+        ev = Path.home()
     except Exception:
         ev = None
-    if ev and rp == ev:
+    if ev and ayni_yer(proj, ev):
         raise Red(f"proje kökü kullanıcı ev dizini: {proj}")
-    if rp == _nc(os.path.realpath(AXET_HOME)):
+    if ayni_yer(proj, AXET_HOME):
         raise Red(f"proje kökü aXet template klonunun kendisi: {proj} — araç yalnız proje klasöründe çalışır")
     if not (os.path.lexists(proj / ".git") or (proj / ".axet-code.json").is_file()):
         raise Red(f"proje kökü kanıtlanamıyor (.git ya da .axet-code.json yok): {proj}")
@@ -243,6 +307,7 @@ def on_kosul(proj: Path) -> None:
 
 
 # ── çapa · belge referansı · ters bağ ──────────────────────────────────────────────────────────────────────────
+OKUNAMADI = "(okunamadı)"
 CAPA_RE = re.compile(r"\.tmp[/\\]+([^\s`'\"()\[\]<>|,;/\\]+)")
 
 
@@ -252,8 +317,61 @@ def _atif_anahtari(grup: str) -> str | None:
     return ad.casefold() if ad else None
 
 
-def capa_desenleri(proj: Path) -> tuple[list[tuple[str, str]], list[str], list[str]]:
-    """Çapa dosyalarındaki `.tmp/<ad>` atıfları → [(ad casefold, kaynak)] + okunan + yok/okunamayan."""
+def duz(s: str) -> str:
+    """Karşılaştırma biçimi: harf, aksan (NFC/NFD), İ/ı, ayırıcı ve boşluk farkı yok sayılır. Bilerek geniştir
+    (`ö` = `o`): yanlış eşleşme yalnız fazladan KORUR."""
+    s = "".join(c for c in unicodedata.normalize("NFKD", s).casefold() if not unicodedata.combining(c))
+    s = re.sub(r"[/\\]+", "/", s.replace("ı", "i"))
+    return re.sub(r"\s+", " ", re.sub(r"/(?:\./)+", "/", s))
+
+
+def atif_metinleri(metin: str) -> tuple[str, ...]:
+    """Metnin aranacak biçimleri: düz · `%20` çözülmüş · Markdown/kabuk kaçışı (`\\_`, `\\ `) atılmış (ikisi birlikte de) ·
+    tırnaksız (`.tmp/"a b"/x`) · HTML varlığı çözülmüş."""
+    kacissiz = re.sub(r"\\([ -/:-@\[-`{-~])", r"\1", metin)
+    return tuple({duz(m) for m in (metin, unquote(metin), kacissiz, unquote(kacissiz), re.sub(r"[\"']", "", metin),
+                                   unescape(metin))})
+
+
+def ad_desenleri(ad: str) -> list[re.Pattern[str]]:
+    """Gerçek adın `.tmp/<ad>` atfı. Ad, devam eden daha uzun bir adın başıysa (`rapor2`, `rapor-eski`, `rapor.txt`)
+    sayılmaz; boşluk/parantez/virgül taşıyan adda bu koşul yok (bitişik yazım `benim rapor.Sonra`: şüphede KORU).
+    Sondaki noktalama atılmış biçimi de aranır (POSIX'te `x.` girdisi)."""
+    a = duz(ad)
+    son = "" if _KESEN_RE.search(a.strip()) else r"(?!\w|[-.]\w)"
+    return [re.compile(r"\.tmp/" + re.escape(x) + son) for x in {a, a.rstrip(".: ")} if x]
+
+
+def adi_geciyor_mu(desenler: list[re.Pattern[str]], metinler: tuple[str, ...]) -> bool:
+    return any(d.search(m) for d in desenler for m in metinler)
+
+
+_KESEN_RE = re.compile(r"[\s'()\[\]<>|,;]")  # `CAPA_RE`nin adı kestiği karakterler
+_JOKER_RE = re.compile(r"\.tmp/([^/`\"]*?)[*?]")
+
+
+def jokerli_atif_mi(ad: str, metinler: tuple[str, ...]) -> bool:
+    """Boşluklu jokerli atıf (`benim rap*`): `CAPA_RE` onu keser, burada jokere kadarki kısım ön ek sayılır."""
+    a = duz(ad)
+    return any(_KESEN_RE.search(m.group(1)) and a.startswith(m.group(1)) for t in metinler for m in _JOKER_RE.finditer(t))
+
+
+def metin_coz(ham: bytes) -> str:
+    """UTF-8; değilse UTF-16 (BOM) ya da cp1254 + kayıplı UTF-8 birlikte (Türkçe ad kaçmasın)."""
+    if ham[:2] in (b"\xff\xfe", b"\xfe\xff"):
+        return ham.decode("utf-16", "replace")
+    try:
+        return ham.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        return ham.decode("cp1254", "replace") + "\n" + ham.decode("utf-8", "replace")
+
+
+Metinler = list[tuple[tuple[str, ...], str]]
+
+
+def capa_desenleri(proj: Path) -> tuple[list[tuple[str, str]], Metinler, list[str], list[str]]:
+    """Çapa dosyalarındaki `.tmp/<ad>` atıfları → [(ad casefold, kaynak)] + [(aranacak metinler, kaynak)] + okunan +
+    yok/okunamayan."""
     dosyalar: list[Path] = []
     yok: list[str] = []
     for desen in CAPA_DOSYALARI:
@@ -262,25 +380,32 @@ def capa_desenleri(proj: Path) -> tuple[list[tuple[str, str]], list[str], list[s
             yok.append(desen)
         dosyalar += [f for f in bulunan if f.is_file()]
     desenler: list[tuple[str, str]] = []
+    metinler: Metinler = []
     okunan: list[str] = []
     for f in dosyalar:
         try:
-            metin = f.read_text(encoding="utf-8", errors="replace")
+            metin = metin_coz(f.read_bytes())
         except OSError:
-            yok.append(f"{f.name} (okunamadı)")
+            yok.append(f"{f.name} {OKUNAMADI}")
             continue
         okunan.append(f.relative_to(proj).as_posix())
+        metinler.append((atif_metinleri(metin), f.name))
         for m in CAPA_RE.finditer(metin):
             a = _atif_anahtari(m.group(1))
             if a:
                 desenler.append((a, f.name))
-    return desenler, okunan, yok
+    return desenler, metinler, okunan, yok
 
 
-def capali_mi(anahtar: str, desenler: list[tuple[str, str]]) -> str | None:
+def capali_mi(anahtar: str, desenler: list[tuple[str, str]], metinler: Metinler) -> str | None:
     a = anahtar.casefold()
+    sade = a.rstrip(".: ")  # atıf metninden sondaki noktalama atılır (`_atif_anahtari`): POSIX'te `x.` girdisi de korunsun
     for d, kaynak in desenler:
-        if a == d or fnmatch.fnmatchcase(a, d):
+        if d in (a, sade) or fnmatch.fnmatchcase(a, d):
+            return kaynak
+    aranan = ad_desenleri(anahtar)
+    for metin, kaynak in metinler:
+        if adi_geciyor_mu(aranan, metin) or jokerli_atif_mi(anahtar, metin):
             return kaynak
     return None
 
@@ -296,37 +421,50 @@ def belge_referanslari(proj: Path, anahtarlar: list[str]) -> tuple[dict[str, lis
     if r.returncode != 0:
         return {}, "belge bağları ÖLÇÜLEMEDİ (git deposu değil ya da ls-files hata)"
     adaylar = {a.casefold(): a for a in anahtarlar}
+    aranan = {a: ad_desenleri(a) for a in anahtarlar}
     sonuc: dict[str, list[str]] = {}
     dosyalar = [x for x in r.stdout.decode("utf-8", "replace").split("\0") if x]
     for rel in dosyalar:
         try:
-            metin = (proj / rel).read_text(encoding="utf-8", errors="replace")
+            metin = metin_coz((proj / rel).read_bytes())
         except OSError:
             continue
-        if ".tmp" not in metin:
+        if ".tmp" not in metin.casefold():
             continue
         for no, satir in enumerate(metin.splitlines(), 1):
-            for m in CAPA_RE.finditer(satir):
-                a = _atif_anahtari(m.group(1))
-                if a and a in adaylar:
-                    liste = sonuc.setdefault(adaylar[a], [])
-                    if f"{rel}:{no}" not in liste:  # aynı satırda iki atıf tek referanstır
-                        liste.append(f"{rel}:{no}")
+            if ".tmp" not in satir.casefold():
+                continue
+            gecen = {adaylar.get(_atif_anahtari(m.group(1)) or "") for m in CAPA_RE.finditer(satir)} - {None}
+            bicimler = atif_metinleri(satir)
+            gecen |= {a for a, dd in aranan.items() if adi_geciyor_mu(dd, bicimler) or jokerli_atif_mi(a, bicimler)}
+            for a in gecen:  # aynı satırda iki atıf tek referanstır
+                sonuc.setdefault(a, []).append(f"{rel}:{no}")
     return sonuc, f"belge bağları: git'te izlenen {len(dosyalar)} .md tarandı"
+
+
+def _baglanti_mi(st: os.stat_result) -> bool:
+    """Başka bir yola işaret eden bağ mı (junction, symlink). Bulut yer tutucusu gibi yola işaret ETMEYEN reparse
+    noktaları (ad vekili biti yok) bağ değildir; hedefi okunamaz diye silmeyi kilitlemesin."""
+    return _bag_mi_st(st) and (stat.S_ISLNK(st.st_mode) or bool(getattr(st, "st_reparse_tag", 0) & 0x20000000))
 
 
 def ters_bag_taramasi(proj: Path, aday_yollari: dict[str, str]) -> tuple[dict[str, list[str]], dict]:
     """Hedefi bir adayın İÇİNDE olan bağlar → {anahtar: ["<bag> → <hedef>"]} + kapsam bilgisi.
-    Kök: proje kökü. Bağ izlenmez, `.git`/`node_modules` içine girilmez, aday alt ağaçlarına girilmez."""
+    Kök: proje kökü. Bağ izlenmez, `.git`/`node_modules` içine girilmez, aday alt ağaçlarına girilmez. Windows'ta
+    yürüyüş `\\\\?\\` yoluyladır ve konum normalleştirilmez: `bag.` ya da `alt.\\bag` normal yolla görünmez, `aday.` da
+    `aday` sanılırdı. Hedefi okunamayan bağ `okunamayan_bag`a yazılır (çağıran silmez)."""
     # Adayın KENDİ konumu (bağ olan adayda hedefi DEĞİL): yoksa oraya işaret eden ilgisiz bir bağ adayı korurdu.
     aday_rp = {k: bag_konumu(v) for k, v in aday_yollari.items()}
     aday_konum = list(aday_rp.values())
     bilgi = {"koklar": [str(proj)], "derinlik": TERS_DERINLIK, "girdi": 0, "bag": 0, "kismi": False,
-             "okunamayan": 0}
+             "okunamayan": 0, "okunamayan_bag": []}
     sonuc: dict[str, list[str]] = {}
     if not aday_yollari:
         return sonuc, bilgi
-    yigin = [(str(proj), 0)]
+    def konum_of(yol: str) -> str:
+        return os.path.normcase(sade_yol(yol))  # kök çözülmüş, bağ izlenmiyor → yol zaten gerçek; normpath YOK
+
+    yigin = [(ham_yol(os.path.realpath(proj)), 0)]
     while yigin:
         d, derin = yigin.pop()
         try:
@@ -345,23 +483,26 @@ def ters_bag_taramasi(proj: Path, aday_yollari: dict[str, str]) -> tuple[dict[st
             except OSError:
                 bilgi["okunamayan"] += 1
                 continue
-            if _bag_mi_st(est):
+            if _baglanti_mi(est):
                 bilgi["bag"] += 1
-                konum = bag_konumu(e.path)
+                konum = konum_of(e.path)
                 if any(konum == a or _altinda(konum, a) for a in aday_konum):
                     continue  # bağın kendisi bir adayın içinde: birlikte gider
                 hedef = bag_hedefi(e.path)
-                hedefler = {_nc(hedef)} if hedef != "?" else set()
+                if hedef == "?":
+                    bilgi["okunamayan_bag"].append(sade_yol(e.path))
+                    continue
+                hedefler = {_nc(hedef)}
                 try:
                     hedefler.add(_nc(os.path.realpath(e.path)))
                 except (OSError, ValueError):
                     pass
                 for k, a in aday_rp.items():
                     if any(h == a or _altinda(h, a) for h in hedefler):
-                        sonuc.setdefault(k, []).append(f"{e.path} → {hedef}")
+                        sonuc.setdefault(k, []).append(f"{sade_yol(e.path)} → {hedef}")
                 continue
             if stat.S_ISDIR(est.st_mode) and derin + 1 < TERS_DERINLIK and e.name not in TERS_ATLANAN_DIZIN:
-                konum = _nc(e.path)
+                konum = konum_of(e.path)
                 if any(konum == a or _altinda(konum, a) for a in aday_konum):
                     continue
                 yigin.append((e.path, derin + 1))
@@ -372,7 +513,7 @@ def ters_bag_taramasi(proj: Path, aday_yollari: dict[str, str]) -> tuple[dict[st
 def tara(proj: Path, gun: int, simdi: float) -> dict:
     tmp = proj / TMP_DIZINI
     esik = simdi - gun * 86400
-    desenler, capa_okunan, capa_yok = capa_desenleri(proj)
+    desenler, metinler, capa_okunan, capa_yok = capa_desenleri(proj)
     r = {"proje": str(proj), "tmp": str(tmp), "gun": gun, "esik": esik, "adaylar": [], "korunan": [],
          "capa_okunan": capa_okunan, "capa_yok": capa_yok, "tmp_var": False, "ters": {},
          "belge_kapsam": "belge bağları: aday yok, bakılmadı"}
@@ -386,7 +527,10 @@ def tara(proj: Path, gun: int, simdi: float) -> dict:
         if gerekce:
             r["korunan"].append({"yol": ad, "sebep": "arac", "ayrinti": gerekce})
             continue
-        kaynak = capali_mi(ad, desenler)
+        if adreslenemez_mi(ad):
+            r["korunan"].append({"yol": ad, "sebep": "olculemedi", "ayrinti": WIN32_ADRESLENEMEZ})
+            continue
+        kaynak = capali_mi(ad, desenler, metinler)
         if kaynak:
             r["korunan"].append({"yol": ad, "sebep": "capa", "ayrinti": kaynak})
             continue
@@ -396,20 +540,24 @@ def tara(proj: Path, gun: int, simdi: float) -> dict:
             r["korunan"].append({"yol": ad, "sebep": "olculemedi", "ayrinti": str(hata)})
             continue
         if o["hata"]:
-            r["korunan"].append({"yol": ad, "sebep": "olculemedi", "ayrinti": f"{o['hata']} alt girdi okunamadı"})
+            r["korunan"].append({"yol": ad, "sebep": "olculemedi", "ayrinti": f"{o['hata']} alt girdi okunamadı / adreslenemedi"})
             continue
         if o["mtime"] >= esik:
             r["korunan"].append({"yol": ad, "sebep": "yeni",
                                  "ayrinti": time.strftime("%Y-%m-%d", time.localtime(o["mtime"]))})
             continue
         a = {"yol": ad, "tur": o["tur"], "boyut": o["boyut"], "dosya": o["dosya"], "en_yeni_mtime": o["mtime"],
-             "referans": []}
+             "kimlik": o["kimlik"], "referans": []}
         if o["tur"] == "bag":
             a["hedef"] = bag_hedefi(e.path)
         r["adaylar"].append(a)
         yollar[ad] = e.path
     ters, bilgi = ters_bag_taramasi(proj, yollar)
     r["ters"] = bilgi
+    if bilgi["okunamayan_bag"]:
+        neden = "hedefi okunamayan bağ var, buraya işaret ediyor olabilir: " + " · ".join(bilgi["okunamayan_bag"][:3])
+        r["korunan"] += [{"yol": a["yol"], "sebep": "olculemedi", "ayrinti": neden} for a in r["adaylar"]]
+        r["adaylar"] = []
     if ters:
         kalan = []
         for a in r["adaylar"]:
@@ -447,6 +595,9 @@ def _yazilabilir_yap(p: str, st: os.stat_result) -> None:
 def kaldir(p: str, kok_rp: str, hatalar: list[str], baglar: list[str] | None = None) -> int:
     """Bağ-güvenli özyinelemeli silme; silinen bayt sayısını döndürür. Hata → listeye, devam.
     `baglar`: kaldırılan her bağ için "<bag> → <hedef>" eklenir."""
+    if adreslenemez_mi(os.path.basename(p)):
+        hatalar.append(f"{p}: {WIN32_ADRESLENEMEZ} — dokunulmadı")
+        return 0
     if not icinde_mi(p, kok_rp):
         hatalar.append(f"{p}: .tmp dışına çözülüyor — dokunulmadı")
         return 0
@@ -532,6 +683,215 @@ def izin_kurali(proj: Path) -> tuple[str | None, list[str]]:
     return f"bash ask ({len(bicimler)} yazımda kazanan) — global config + proje .axet-code.json", notlar
 
 
+# ── çalışma kipi (`axet-code run` mı) ──────────────────────────────────────────────────────────────────────────
+_DEGERLI_UZUN = ("--agent", "--cwd", "--data-dir", "--model", "--small-model", "--output-format", "--resume")
+_DEGERLI_KISA = "cDm"
+# Windows oturum kökleri: zincir bunlardan birine ulaştıysa TAM okunmuştur (üstleri normalde zaten kapanmıştır).
+_WIN_KOKLER = ("explorer.exe", "services.exe", "svchost.exe", "winlogon.exe", "wininit.exe")
+Zincir = list[tuple[str, "list[str] | None"]]
+
+
+class ZincirOkunamadi(Exception):
+    """Üst süreç zinciri oturum köküne kadar okunamadı."""
+
+
+def alt_komut(argv: list[str]) -> str | None:
+    """`axet-code` argümanlarındaki (program adı hariç) ilk konumsal argüman; yoksa None (= etkileşimli). Değer alan
+    bayrakların değeri atlanır: `-c C:/run` alt komut değildir, `-c C:/x run "…"` öyledir."""
+    i = 0
+    while i < len(argv):
+        x = argv[i]
+        if not x.startswith("-") or x == "-":
+            return x
+        if x.startswith("--"):
+            i += 2 if x in _DEGERLI_UZUN else 1
+            continue
+        degerli = next((k for k, h in enumerate(x[1:], 1) if h in _DEGERLI_KISA), None)
+        i += 2 if degerli == len(x) - 1 else 1
+    return None
+
+
+def _axet_mi(ad: str) -> bool:
+    return ad.casefold().startswith("axet-code")  # yeniden adlandırılmış / sürümlü kopya da motordur
+
+
+def zincir_yuru(pid: int, ust, argv_oku, tam_kok) -> Zincir:
+    """`pid`in üst süreçleri, yakından uzağa; ilk aXet sürecinde ya da oturum kökünde durur. `ust(pid)` → (üst pid, üst
+    adı) | None · `tam_kok(pid, ad)` → zincir burada tam mı. Köke varmadan koparsa ZincirOkunamadi."""
+    zincir: Zincir = []
+    gorulen = {pid}
+    while True:
+        u = ust(pid)
+        if u is None or u[0] in gorulen:
+            son = zincir[-1][0] if zincir else "bu süreç"
+            raise ZincirOkunamadi(f"zincir yarım: {son} sürecinin üst süreci bulunamadı")
+        pid, ad = u
+        gorulen.add(pid)
+        if _axet_mi(ad):
+            return zincir + [(ad, argv_oku(pid))]
+        zincir.append((ad, None))
+        if tam_kok(pid, ad):
+            return zincir
+
+
+def win_ust(tablo: dict[int, tuple[int, int, str]], no: int) -> tuple[int, str] | None:
+    """`tablo[pid] = (üst pid, başlangıç, ad)` → (üst pid, üst adı). Windows süreç numarasını yeniden kullanır:
+    çocuğundan SONRA başlamış "üst" süreç gerçek üst değildir → None."""
+    kendi = tablo.get(no)
+    u = tablo.get(kendi[0]) if kendi and kendi[0] else None
+    return (kendi[0], u[2]) if kendi and u and u[1] <= kendi[1] else None
+
+
+def _zincir_windows(pid: int) -> Zincir:
+    import ctypes
+    from ctypes import wintypes as w
+
+    class Metin(ctypes.Structure):
+        _fields_ = [("boy", w.USHORT), ("azami", w.USHORT), ("tampon", ctypes.c_void_p)]
+
+    class Surec(ctypes.Structure):  # SYSTEM_PROCESS_INFORMATION'ın baş kısmı
+        _fields_ = [("sonraki", w.ULONG), ("is_parcacigi", w.ULONG), ("_a", ctypes.c_byte * 24),
+                    ("baslangic", ctypes.c_longlong), ("_b", ctypes.c_longlong * 2), ("ad", Metin),
+                    ("oncelik", w.LONG), ("pid", ctypes.c_size_t), ("ust", ctypes.c_size_t)]
+
+    k32 = ctypes.WinDLL("kernel32")
+    k32.OpenProcess.restype = w.HANDLE
+    k32.OpenProcess.argtypes = [w.DWORD, w.BOOL, w.DWORD]
+    k32.CloseHandle.argtypes = [w.HANDLE]
+    k32.LocalFree.argtypes = [ctypes.c_void_p]
+    ntdll = ctypes.WinDLL("ntdll")
+    sistem, surec = ntdll.NtQuerySystemInformation, ntdll.NtQueryInformationProcess
+    sistem.restype = surec.restype = ctypes.c_long
+    sistem.argtypes = [ctypes.c_int, ctypes.c_void_p, w.ULONG, ctypes.POINTER(w.ULONG)]
+    surec.argtypes = [w.HANDLE, ctypes.c_int, ctypes.c_void_p, w.ULONG, ctypes.POINTER(w.ULONG)]
+    ayir = ctypes.WinDLL("shell32").CommandLineToArgvW
+    ayir.restype = ctypes.POINTER(w.LPWSTR)
+    ayir.argtypes = [w.LPCWSTR, ctypes.POINTER(ctypes.c_int)]
+
+    gerek = w.ULONG(0)
+    boy = 1 << 20
+    for _ in range(8):
+        tampon = ctypes.create_string_buffer(boy)
+        durum = sistem(5, tampon, boy, ctypes.byref(gerek))  # SystemProcessInformation
+        if durum & 0xFFFFFFFF != 0xC0000004:  # STATUS_INFO_LENGTH_MISMATCH → büyüt
+            break
+        boy = max(boy * 2, gerek.value + 65536)
+    if durum != 0:
+        raise ZincirOkunamadi(f"süreç tablosu alınamadı (0x{durum & 0xFFFFFFFF:08X})")
+    tablo: dict[int, tuple[int, int, str]] = {}
+    konum = 0
+    while True:
+        g = Surec.from_buffer(tampon, konum)
+        ad = ctypes.wstring_at(g.ad.tampon, g.ad.boy // 2) if g.ad.tampon else ""
+        tablo[g.pid] = (g.ust, g.baslangic, ad)
+        if not g.sonraki:
+            break
+        konum += g.sonraki
+
+    def argv_oku(no: int) -> list[str] | None:
+        h = k32.OpenProcess(0x1000, False, no)  # PROCESS_QUERY_LIMITED_INFORMATION
+        if not h:
+            return None
+        try:
+            n = w.ULONG(0)
+            surec(h, 60, None, 0, ctypes.byref(n))  # ProcessCommandLineInformation
+            if not n.value:
+                return None
+            t = ctypes.create_string_buffer(n.value)
+            if surec(h, 60, t, n.value, ctypes.byref(n)) != 0:
+                return None
+            m = Metin.from_buffer(t)
+            satir = ctypes.wstring_at(m.tampon, m.boy // 2) if m.boy else ""
+        finally:
+            k32.CloseHandle(h)
+        if not satir.strip():
+            return None
+        adet = ctypes.c_int(0)
+        dizi = ayir(satir, ctypes.byref(adet))
+        if not dizi:
+            return None
+        try:
+            return [dizi[i] for i in range(adet.value)]
+        finally:
+            k32.LocalFree(dizi)
+
+    return zincir_yuru(pid, lambda no: win_ust(tablo, no), argv_oku, lambda _no, ad: ad.casefold() in _WIN_KOKLER)
+
+
+def _zincir_proc(pid: int, kok: str = "/proc") -> Zincir:
+    """Linux `/proc`."""
+    def oku(no: int) -> tuple[str, int]:
+        metin = Path(f"{kok}/{no}/stat").read_text(encoding="utf-8", errors="replace")
+        ad, kalan = metin[metin.index("(") + 1:metin.rindex(")")], metin[metin.rindex(")") + 1:].split()
+        return ad, int(kalan[1])
+
+    def ust(no: int) -> tuple[int, str] | None:
+        u = oku(no)[1]
+        return (u, oku(u)[0]) if u else None
+
+    def argv_oku(no: int) -> list[str] | None:
+        parca = Path(f"{kok}/{no}/cmdline").read_bytes().split(b"\0")[:-1]
+        return [os.fsdecode(x) for x in parca] or None
+
+    return zincir_yuru(pid, ust, argv_oku, lambda no, _ad: no == 1 or oku(no)[1] == 0)
+
+
+def _zincir_ps(pid: int) -> Zincir:
+    """macOS ve `/proc`suz sistemler. `ps` argüman sınırlarını vermez: boşluklu değer alt komutu bozarsa karar
+    'okunamadi' olur (ret), 'etkileşimli' olmaz."""
+    def ps(*a: str) -> str:
+        r = subprocess.run(["ps", *a], capture_output=True, timeout=10)
+        if r.returncode != 0:
+            raise ZincirOkunamadi("ps hata verdi")
+        return r.stdout.decode("utf-8", "replace")
+
+    tablo: dict[int, tuple[int, str]] = {}
+    for satir in ps("-A", "-o", "pid=,ppid=,comm=").splitlines():
+        p = satir.split(None, 2)
+        if len(p) == 3:
+            tablo[int(p[0])] = (int(p[1]), p[2].strip())
+
+    def ust(no: int) -> tuple[int, str] | None:
+        u = tablo.get(tablo[no][0]) if no in tablo else None
+        return (tablo[no][0], os.path.basename(u[1])) if u else None
+
+    def argv_oku(no: int) -> list[str] | None:
+        satir, ad = ps("-ww", "-p", str(no), "-o", "args=").strip(), tablo[no][1]
+        if not satir:
+            return None
+        return [ad] + satir[len(ad):].split() if satir.startswith(ad) else satir.split()
+
+    return zincir_yuru(pid, ust, argv_oku, lambda no, _ad: no == 1 or tablo[no][0] == 0)
+
+
+def ust_surecler(pid: int | None = None) -> Zincir:
+    no = os.getpid() if pid is None else pid
+    if os.name == "nt":
+        return _zincir_windows(no)
+    return _zincir_proc(no) if os.path.isdir("/proc/self") else _zincir_ps(no)
+
+
+def calisma_kipi() -> tuple[str, str]:
+    """("run" | "etkilesimli" | "terminal" | "okunamadi", açıklama). `--sil` "run" ve "okunamadi"da reddeder."""
+    try:
+        zincir = ust_surecler()
+    except ZincirOkunamadi as e:
+        return "okunamadi", str(e)
+    except Exception as e:
+        return "okunamadi", f"süreç bilgisi alınamadı: {type(e).__name__}"
+    if not zincir:
+        return "okunamadi", "üst süreç bilgisi boş"
+    ad, argv = zincir[-1]
+    if not _axet_mi(ad):
+        return "terminal", "üst süreçlerde aXet yok"
+    if not argv:
+        return "okunamadi", "aXet sürecinin komut satırı alınamadı"
+    komut = alt_komut(argv[1:])
+    if komut is None:
+        return "etkilesimli", "etkileşimli aXet oturumu"
+    return ("run", "`axet-code run` altında") if komut == "run" else ("okunamadi", f"aXet alt komutu tanınmadı: {komut!r}")
+
+
 # ── plan ───────────────────────────────────────────────────────────────────────────────────────────────────────
 def plan_yolu(proj: Path) -> Path:
     return proj / TMP_DIZINI / PLAN_ADI
@@ -541,7 +901,7 @@ def plan_yaz(proj: Path, r: dict, simdi: float) -> Path:
     p = plan_yolu(proj)
     veri = {"surum": 1, "zaman": simdi, "zaman_iso": time.strftime("%Y-%m-%dT%H:%M:%S", time.localtime(simdi)),
             "proje": _nc(os.path.realpath(proj)), "gun": r["gun"],
-            "adaylar": [{k: a[k] for k in ("yol", "tur", "boyut", "en_yeni_mtime")} for a in r["adaylar"]]}
+            "adaylar": [{k: a[k] for k in ("yol", "tur", "boyut", "en_yeni_mtime", "kimlik")} for a in r["adaylar"]]}
     gecici = p.with_name(f"{PLAN_ADI}.{os.getpid()}.yaz")
     gecici.write_text(json.dumps(veri, ensure_ascii=False, indent=1), encoding="utf-8")
     os.replace(gecici, p)
@@ -583,6 +943,15 @@ def _plan_oku(proj: Path, simdi: float) -> tuple[Path, dict, int, list[str]]:
 
 
 def sil(proj: Path, simdi: float, kip: str) -> dict:
+    calisma, neden = calisma_kipi()
+    if calisma == "run":
+        raise Red("etkileşimsiz `axet-code run` kipi: kullanıcı onayı alınamaz (soru cevapsız döner, `ask` kuralı "
+                  "sormadan geçer) — hiçbir şey silinmedi. Kapanış tablosuna \"bırakıldı\" yaz; silme etkileşimli "
+                  "oturumda `%gun-sonu` ile yapılır.")
+    if calisma == "okunamadi":
+        raise Red(f"çalışma kipi ölçülemedi ({neden}) — ölçülemeyen durum onay sayılmaz, hiçbir şey silinmedi. "
+                  "Kullanıcı isterse silmeyi KENDİSİ yapar: kendi açtığı cmd ya da PowerShell penceresinde (Git Bash "
+                  "değil), proje kökünde bu betiği önce argümansız (listele), sonra `--sil` ile koşar.")
     kaynak, notlar = izin_kurali(proj)
     if not kaynak:
         raise Red("izin kuralı YOK ya da etkisiz — silme komutuna uyan en uzun aXet bash kuralı `ask` değil. "
@@ -594,6 +963,7 @@ def sil(proj: Path, simdi: float, kip: str) -> dict:
         print(f"PLAN ({len(adlar)} yol, {pf.name}):")
         for ad in adlar:
             print(f"  .tmp/{ad}")
+    planli = {a["yol"]: a for a in plan["adaylar"]}
     kok_rp = os.path.realpath(tmp)
     # ⛔ TAKMA AD REDDİ: plan adı `.tmp`'deki bir girdinin adıyla BİREBİR (büyük/küçük harf duyarlı) aynı olmalı.
     # Windows sondaki noktayı atar (`sap_scratch.` → `sap_scratch`) ve 8.3 kısa adı çözer (`SAP_SC~1`); harf farkı
@@ -606,19 +976,28 @@ def sil(proj: Path, simdi: float, kip: str) -> dict:
             raise Red(f"plan adı {ad!r} .tmp'deki hiçbir girdinin adıyla birebir aynı değil ama bir girdiye çözülüyor "
                       "(takma ad: sondaki nokta / kısa ad / harf farkı) — hiçbir şey silinmedi")
     esik = simdi - gun * 86400
-    desenler, capa_okunan, capa_yok = capa_desenleri(proj)
-    yollar = {ad: os.path.join(kok_rp, ad) for ad in adlar if ad in gercek}
+    desenler, metinler, capa_okunan, capa_yok = capa_desenleri(proj)
+    okunamayan = [y for y in capa_yok if y.endswith(OKUNAMADI)]
+    if okunamayan:
+        raise Red(f"iş listesi/devir notu okunamadı: {', '.join(okunamayan)} — açık iş bilinmiyor, hiçbir şey silinmedi")
+    yollar = {ad: os.path.join(kok_rp, ad) for ad in adlar if ad in gercek and not adreslenemez_mi(ad)}
     ters, bilgi = ters_bag_taramasi(proj, yollar)
     if bilgi["kismi"]:
         raise Red(f"ters bağ taraması {TERS_GIRDI_TAVANI} girdi tavanına takıldı — kanıt yok, silme yapılmadı")
+    if bilgi["okunamayan_bag"]:
+        raise Red("hedefi okunamayan bağ var, silinecek girdiye işaret ediyor olabilir: "
+                  + " · ".join(bilgi["okunamayan_bag"][:3]) + " — hiçbir şey silinmedi")
     refs, belge_kapsam = belge_referanslari(proj, list(yollar))
     r = {"proje": str(proj), "tmp": str(tmp), "gun": gun, "izin": kaynak, "silinen": [], "kismi": [],
          "atlanan": [], "silinen_bayt": 0, "capa_okunan": capa_okunan, "capa_yok": capa_yok, "ters": bilgi,
-         "belge_kapsam": belge_kapsam, "plan": adlar, "tmp_var": True}
+         "belge_kapsam": belge_kapsam, "plan": adlar, "tmp_var": True, "calisma_kipi": neden}
     for ad in adlar:
         p = os.path.join(kok_rp, ad)
         if ad not in gercek:
             r["atlanan"].append({"yol": ad, "sebep": "artık yok"})
+            continue
+        if adreslenemez_mi(ad):
+            r["atlanan"].append({"yol": ad, "sebep": WIN32_ADRESLENEMEZ})
             continue
         if not icinde_mi(p, kok_rp):
             r["atlanan"].append({"yol": ad, "sebep": ".tmp dışına çözülüyor"})
@@ -626,7 +1005,7 @@ def sil(proj: Path, simdi: float, kip: str) -> dict:
         if koru_mu(ad):
             r["atlanan"].append({"yol": ad, "sebep": "KORU"})
             continue
-        kaynak_capa = capali_mi(ad, desenler)
+        kaynak_capa = capali_mi(ad, desenler, metinler)
         if kaynak_capa:
             r["atlanan"].append({"yol": ad, "sebep": f"açık iş çapası ({kaynak_capa})"})
             continue
@@ -639,10 +1018,16 @@ def sil(proj: Path, simdi: float, kip: str) -> dict:
             r["atlanan"].append({"yol": ad, "sebep": f"ölçülemedi: {e}"})
             continue
         if o["hata"]:
-            r["atlanan"].append({"yol": ad, "sebep": "ölçülemedi (alt girdi okunamadı)"})
+            r["atlanan"].append({"yol": ad, "sebep": "ölçülemedi (alt girdi okunamadı / adreslenemedi)"})
             continue
         if o["mtime"] >= esik:
             r["atlanan"].append({"yol": ad, "sebep": "plan sonrası değişti (eşikten yeni)"})
+            continue
+        farkli = [ad_ for ad_, k in (("tür", "tur"), ("boyut", "boyut"), ("en yeni tarih", "en_yeni_mtime"),
+                                    ("kimlik", "kimlik"))
+                  if planli[ad].get(k) != (o["mtime"] if k == "en_yeni_mtime" else o[k])]
+        if farkli:
+            r["atlanan"].append({"yol": ad, "sebep": f"plan sonrası değişti ({', '.join(farkli)} plandakiyle aynı değil)"})
             continue
         hatalar: list[str] = []
         baglar: list[str] = []
@@ -692,8 +1077,8 @@ def kapsam(r: dict) -> str:
             "dosyaların silinmesi (hiç), OS TEMP, proje dışındaki bağlar ve derinlik "
             f"{TERS_DERINLIK} ötesi, izlenmeyen .md'lerdeki atıflar, .tmp içeriğinin git'te izlenip izlenmediği, komut metninin yazımı (tırnaklı "
             "--sil, çift boşluk, sekme argv'de görünmez; onay desenine uymaz) · "
-            "ONAY: `ask` kuralı `axet-code run` kipinde sormadan onaylar (ölçüldü 1.3.0), TUI'de pencere açtığı "
-            "ÖLÇÜLMEDİ — asıl onay %gun-sonu'nun ask_user sorusudur")
+            "ONAY: `ask` kuralı `axet-code run` kipinde sormadan onaylar (ölçüldü 1.6.1; bu yüzden --sil o kipte "
+            "reddedilir), TUI'de pencere açtığı ÖLÇÜLMEDİ — asıl onay %gun-sonu'nun ask_user sorusudur")
 
 
 def _korunan_ozet(r: dict) -> dict:
@@ -750,6 +1135,7 @@ def sil_yaz(r: dict, kip: str) -> None:
         print(json.dumps({"kip": "sil", **r, "kapsam": kapsam(r)}, ensure_ascii=False, indent=1))
         return
     print(f"[gecici_temizlik] SİL — proje: {r['proje']} · izin: {r['izin']}")
+    print(f"KİP: {r['calisma_kipi']}")
     print(f"SİLİNEN: {len(r['silinen'])} · {_mb(r['silinen_bayt'])}")
     for k in r["silinen"] + r["kismi"]:
         durum = "SİLİNDİ" if "hata" not in k else f"KISMİ ({k['hata']} hata, ilki: {k['ilk']})"

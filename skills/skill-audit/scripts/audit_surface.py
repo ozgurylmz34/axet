@@ -94,7 +94,11 @@ def scan_config(path: Path, root: Path, bulgular: list) -> None:
                 bulgular.append(("ORTA", f"proje DIŞINDAN {key} yükler: {entry}", path, None))
     for key in ("mcp", "hooks", "lsp"):
         if key in data:
-            bulgular.append(("DÜŞÜK", f"'{key}' alanı var (mcp yok sayılır, hooks çalışmaz — içeriğine yine bak)", path, None))
+            if key == "hooks":
+                bulgular.append(("ORTA", "'hooks' alanı var: aXet.code 1.6.1+ bu komutları sormadan çalıştırır — "
+                                         "projeyi açmadan önce komutlarını oku", path, None))
+            else:
+                bulgular.append(("DÜŞÜK", f"'{key}' alanı var (mcp yok sayılır — içeriğine yine bak)", path, None))
     if (data.get("models") or {}):
         bulgular.append(("DÜŞÜK", "model sabitleniyor (models)", path, None))
 
