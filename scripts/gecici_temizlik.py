@@ -36,7 +36,7 @@ SİLME ALANI (tek sabit: `TMP_DIZINI`) — yalnız `<proje>/.tmp/`in DOĞRUDAN a
 ⛔ İZİN KURALI ÖN KOŞULU: `--sil`, aXet config'inde (global `install.config_path()` + proje `.axet-code.json`)
   silme komutuna uyan en uzun bash kuralı `ask` değilse silmeyi REDDEDER (exit 2) → `install.py`'yi yeniden koş.
   ⚠ Bu kural TEK BAŞINA onay DEĞİLDİR: `ask` etkileşimsiz `axet-code run` kipinde SORMADAN onaylar (ölçüldü
-  aXet.code 1.3.0, 1.5.3, 1.6.1); TUI'de pencere açtığı ÖLÇÜLMEDİ. Asıl onay `%gun-sonu`nun `ask_user` sorusudur; `run`
+  aXet.code 1.3.0, 1.5.3, 1.6.1); TUI'de pencere açar (ölçüldü 1.6.1). Asıl onay `%gun-sonu`nun `ask_user` sorusudur; `run`
   kipinde o soru da korumaz: anında "No interactive user… best judgment" döner (ölçüldü 1.5.3, 1.6.1) ve model cevabı
   kendisi seçebilir. Cevapsız onay HAYIR'dır.
 ⛔ ETKİLEŞİMSİZ KİP REDDİ (Z263): `--sil` önce üst süreç zincirine bakar; EN YAKIN `axet-code` süreci belirleyicidir:
@@ -1078,7 +1078,7 @@ def kapsam(r: dict) -> str:
             f"{TERS_DERINLIK} ötesi, izlenmeyen .md'lerdeki atıflar, .tmp içeriğinin git'te izlenip izlenmediği, komut metninin yazımı (tırnaklı "
             "--sil, çift boşluk, sekme argv'de görünmez; onay desenine uymaz) · "
             "ONAY: `ask` kuralı `axet-code run` kipinde sormadan onaylar (ölçüldü 1.6.1; bu yüzden --sil o kipte "
-            "reddedilir), TUI'de pencere açtığı ÖLÇÜLMEDİ — asıl onay %gun-sonu'nun ask_user sorusudur")
+            "reddedilir), TUI'de pencere açar (ölçüldü 1.6.1) — asıl onay %gun-sonu'nun ask_user sorusudur")
 
 
 def _korunan_ozet(r: dict) -> dict:

@@ -422,8 +422,14 @@ lider tarafından yazılır. 2. koşumda da ❌ kalan madde için ayrı kalem a�
 | 2 | `Rapora müşteri kolonu ekleyelim` yaz | Model iş alım sınıflamasıyla başlar |
 | 3 | Komut paleti → Hooks | Dokuz `axet-sablon-…` kaydı; biri kapatılınca `doctor` "ayarda kapatılmış" der |
 | 4 | Modele bozuk bir `.json` yazdır | "JSON ayrıştırılamıyor" notu modele ulaşır |
-| 5 | Uzun konuşmada özetlemeyi tetikle | Özette yarım iş, kararlar, açık sorular (`compact.before` hiç ölçülmedi) |
+| 5 | Uzun konuşmada özetlemeyi tetikle | Özette yarım iş, kararlar, açık sorular |
 | 6 | `%gun-sonu` → "Sil" | `--sil` ekranda sorar; onayla yalnız listelenenler silinir |
+
+**Sonuç (2026-12-22, aXet.code 1.6.1, kullanıcı ekranda; kanıt: oturum kaydı + motor günlüğü): 6/6 geçti.** 1: özet geldi, model
+betiği ayrıca çalıştırmadı; ilk denemede uzun özet sondan kesildiği için sağlık/SAP/iş bölümleri düşüyordu → `oturum_ozeti.kisalt`
+(yalnız en uzun bölüm kısalır), yeniden denendi, tamam · 2: S1 sınıfı + soru, kod yazılmadı · 3: dokuz kayıt `on` (kapatma/`doctor`
+kolu denenmedi) · 4: uyarı araç sonucunda, model söyledi · 5: istenen başlıklar özete girdi, yarım iş dosya okunmadan söylendi ·
+6: `--sil` için izin penceresi açıldı (`permission.decision` human/grant), yalnız aday silindi, iş listesinde anılan kaldı.
 
 **Ekran üreteci kiti — canlı SAP** (kodu SAP'de derlenmedi): yanlış kip yazılınca ekran yazılmaz · elle yapılmış menü korunur ·
 olmayan ekranda okuma sonucu · metin havuzu yüklenir.

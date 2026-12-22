@@ -87,4 +87,4 @@ test. `install.py` ve `doctor.py` tabloyu okur, onlara kod eklenmez. Ölçülen 
 - `tool.execute.before` modele metin iletemez, yalnız reddeder. `tool.execute.after`'daki `output` çıktının tamamını değiştirir: özgün
   metni koruyan `_ortak.ek()` kullanılır.
 - `timeout` alanı kancayı güvenilir biçimde kesmez; betik kısa kalmalıdır.
-- `append_prompt` (`compact.before`) yalnız belgeden alınmıştır.
+- `append_prompt` (`compact.before`) etkileşimli ekranda bir özetlemede ölçüldü (1.6.1): istenen başlıklar özete girdi.
