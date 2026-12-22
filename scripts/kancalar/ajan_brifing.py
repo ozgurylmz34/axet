@@ -14,9 +14,10 @@ OGELER = (
     ("kapsam ve sınır (neye bakacak, neyi değiştirmeyecek)",
      r"kapsam|yaln[ıi]z|sadece|dokunma|de[ğg]i[şs]tirme|s[ıi]n[ıi]r|hari[çc]|\bonly\b|do not|don't|scope"),
     ("beklenen çıktı biçimi", r"rapor|[çc][ıi]kt[ıi]|d[öo]nd[üu]r|listele|[öo]zetle|tablo|bi[çc]im|report|return|output|format|summar"),
-    ("kanıt kuralı (dosya:satır, komut çıktısı)", r"kan[ıi]t|dosya:sat[ıi]r|sat[ıi]r no|do[ğg]rula|[öo]l[çc]|evidence|file:line|cite|verify"),
+    ("kanıt kuralı (dosya:satır, komut çıktısı)", r"dosya yol|file paths?|kan[ıi]t|dosya:sat[ıi]r|sat[ıi]r no|do[ğg]rula|[öo]l[çc]|evidence|file:line|cite|verify"),
     ("iş türü (salt okur inceleme mi, yazma mı)",
-     r"salt.?ok|yaln[ıi]z oku|incele|ara[şs]t[ıi]r|yaz(?:ma|acak|abilir)|d[üu]zenle|uygula|read.?only|review|investigate|implement|edit"),
+     r"salt.?ok|yaln[ıi]z oku|incele|ara[şs]t[ıi]r|yaz(?:ma|acak|abilir)|d[üu]zenle|uygula|read.?only|review|investigate|implement|edit"
+     r"|\bbul\b|\bara\b|\bfind\b|\bsearch\b"),
 )
 SAP = ("SAP yazma yasağı (alt ajan SAP'ye yazmaz)", r"sap'?(?:ye|ta|te)? yaz|yazma s[ıi]n[ıi]f|kesin yasak|salt.?ok|push|aktive")
 

@@ -45,8 +45,9 @@ def is_(yuk):
         return {"context": f"{ETIKET}Özet üretilemedi (çıkış {kod}). {kendin}"}
     if len(metin) > AZAMI:
         metin = metin[:AZAMI].rsplit("\n", 1)[0] + "\n… (kısaltıldı; tamamı .axet-code/acilis-brief.md)"
-    return {"context": f"{ETIKET}session_brief.py bu oturum için az önce çalıştırıldı, YENİDEN ÇALIŞTIRMA. Çekirdeğin "
-                       f"oturum açılışı kuralındaki özet budur; ilk yanıtında ondan aktar:\n\n{metin}"}
+    return {"context": f"{ETIKET}session_brief.py bu oturum için az önce çalıştırıldı, ilk yanıtın için YENİDEN ÇALIŞTIRMA "
+                       "(oturum ortasındaki %basla taze çalıştırır). Çekirdeğin oturum açılışı kuralındaki özet budur; ilk "
+                       f"yanıtında ondan aktar:\n\n{metin}"}
 
 
 if __name__ == "__main__":
