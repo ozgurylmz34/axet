@@ -69,7 +69,10 @@ ve `adt_screen_generate` (bu 16 parametreyi gönderir) o üreteçle kullanılmaz
 | `301` | `IV_PROGRAM` Z/Y değil |
 | `302` | `IV_MODE` listede yok — hiçbir adım koşmadı (eski üreteçte böyle bir değer sessizce `WRITE` olarak çalışıyordu) |
 | `311..323` | yalnız `CUA_READ` / `MENU` (§3.1) |
-`WRITE` bantları **aralıktır**: sonuç her zaman ekran rc'si ile toplanır (`300` ve üstü toplanmaz). `2` gibi küçük bir değer "ekran vardı, status yazıldı" olabilir.
+`WRITE` bantları **aralıktır**: sonuç her zaman ekran rc'si ile toplanır (`300` ve üstü toplanmaz). `EV_RC=2`'nin iki anlamı vardır: `WRITE`'ta bir adımın
+rc'si 2'dir — hangisi olduğu `EV_MESSAGE`'daki `screen(…) rc=` / `status(…) rc=` / `generate rc=` değerlerinden okunur (`screen rc=2` = ekran
+zaten vardı; status yine de yazılmış olabilir). `READ`'de `RPY_DYNPRO_READ subrc=2` = **ekran yok**; `IV_RECREATE` önerilmez.
+`DELETE` silme hatasını bildirmez: `EV_RC=0` silindiğini kanıtlamaz → ardından `READ` koş, "ekran yok" bekle.
 
 **Her koşumda `EV_MESSAGE`'da bak:**
 | Sinyal | Doğru | Yanlışsa |
@@ -85,11 +88,13 @@ ve `adt_screen_generate` (bu 16 parametreyi gönderir) o üreteçle kullanılmaz
 durur: menüler ve metinleri geri yazılır, eski `STAT<n>` menü çubuğu yeni `ACT<n>`'e taşınır. Donörün menüsü hedefe taşınmaz.
 `IV_CUA_MERGE` kapalıysa (`' '`/`'-'`) menüler de **silinir**. ⚠ Kitin önceki sürümü (kaynağında `ev_rc = 302` geçmeyen üreteç) her
 `WRITE`'ta hedefin menülerini sessizce siliyordu → menüsü olan programda önce üreteci güncelle (`DEPLOY.md` Adım 0).
-Korunan menünün, yeni status'te olmayan bir fonksiyonu nasıl gösterdiği (pasif/gizli) **ÖLÇÜLMEDİ**.
+`menu_kept` / `stat_menu` yalnız **sayıdır**, menü öğelerinin etkin olduğunu göstermez: `WRITE` status'ün fonksiyon kümesini donör + `IT_BUTTONS`'tan
+yeniden kurar; korunan menüdeki bir fonksiyon yeni status'te olmayabilir → SE41'de bak. Öyle bir öğenin görünümü (pasif/gizli) **ÖLÇÜLMEDİ**.
 
 ### 3.1 `CUA_READ` ve `MENU` kipleri
 `adt_screen_generate` bu iki kipi **göndermez** (`mode` yalnız `WRITE`/`READ`/`DELETE`; `invalid_argument`) → gerekiyorsa çağrıyı kullanıcı
-SE37 test ekranından yapar (`DEPLOY.md` Adım 8 Yol A; DOĞRULANMADI). Günlük üretim ve denetim için gerekmezler: denetim `READ`, menü SE41.
+SE37 test ekranından yapar (`DEPLOY.md` Adım 8 Yol A; DOĞRULANMADI). Günlük üretim ve denetim için gerekmezler: `READ` ekranı, fonksiyonları ve menü
+sayısını (`MEN=<n>`) gösterir, menü eklemek SE41'de yapılır. Menü içeriği dahil tam döküm yalnız `CUA_READ`'dedir.
 - **`CUA_READ`** — yazmaz; hedefin tüm CUA tablolarını XML olarak `EV_MESSAGE`'a döker.
 - **`MENU`** — SAP'ye **yazar**: programın tek status'üne (`STAT<n>`), o status'te zaten olan fonksiyonları listeleyen bir menü ekler; menü adı
   `IV_TITLE`'dır (kullanıcıdan). Koşullar yazmadan önce denetlenir.
@@ -209,6 +214,8 @@ Kod değişikliği (yorum hariç; `ZBC000_FM_SCREEN_GEN.func.abap`; kaynak = kay
 | 280 | mesaj metni: `… ADR 0005 Kategori A ihlalidir …` | `… kesin yasak A ihlalidir …` | kaynak ekibin karar numarası aXet'te anlamsız; yalnız metin |
 | 361 | `IF iv_src_status IS INITIAL OR iv_src_status = c_sig_src_status.` | `IF iv_src_status IS INITIAL.` | yukarıdaki imza farkı |
 | 497 | `lv_menu_cnt += 1.` | `lv_menu_cnt = lv_menu_cnt + 1.` | `+=` yeni ABAP sürümü ister; kit `ecc` profilinde de kullanılıyor (sonuç aynı) |
+| 471-475 | `SELECT SINGLE @abap_true … INTO @DATA(lv_menu_registered)` + değer kontrolü | `SELECT SINGLE task~trkorr INTO lv_menu_req …` + `sy-subrc` | aynı neden; koşullar aynı. İki biçimin aynı sonucu verdiği ve eski sürümde derlendiği **ÖLÇÜLMEDİ** |
+| 1630-1631 | `cua_merge=KAPALI(… DIGER status/titlebar'lari SILINDI)` | `… DIGER status/titlebar'lari ve menuleri SILINDI)` | merge kapalıyken menüler de gider; yalnız metin |
 Başka kod farkı yok (yorum/boş satır dışı kod satırları, ad normalizasyonu sonrası kaynakla satır satır kıyaslandı).
 
 **Donör tutarlılık analizi (kod okuması):**
@@ -238,7 +245,7 @@ Yorum temizliği: kişi adları, müşteri program/paket adları, ölçüm tarih
 - Kit kaynaklarının hiçbiri SAP'de derlenmedi / çalıştırılmadı (yapı DDL'leri, FM, dört program). Kaynak ekipteki canlı kullanım kitin kanıtı değildir.
 - Menü koruması, `302` dalı, `CUA_READ` ve `MENU` kipleri: kitte yalnız kod okuması ve statik test.
 - Donör çözümlemesindeki iç `IF iv_src_status IS INITIAL` (kaynağın dağıtım kopyasında da derlenmemişti).
-- FM'in `ecc` sürümlerinde derlenmesi: ölçülen sürüm yok (kaynak S/4HANA 2025). `SELECT SINGLE @abap_true …` ve satır içi bildirimler
+- FM'in `ecc` sürümlerinde derlenmesi: ölçülen sürüm yok (kaynak S/4HANA 2025). Satır içi bildirimler ve tablo ifadeleri
   eski sürümde sözdizimi hatası verebilir → aktivasyon hatasında satırı oku, kullanıcıya bildir.
 - Fonksiyon grubu metin havuzunun SE37 menü yolu ve Türkçe menü adları.
 - DDIC yapı DDL'inde `//` yorum satırlarının kabulü (DEPLOY'da push öncesi silinmesi istenir).

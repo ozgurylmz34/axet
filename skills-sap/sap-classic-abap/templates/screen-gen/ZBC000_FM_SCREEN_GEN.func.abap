@@ -26,10 +26,10 @@ FUNCTION zbc000_fm_screen_gen
 * değiştir (naming.md §3). Aynı gövde şu adlarda da değişir:
 * ZBC000_FG_SCREEN_GEN, ZBC000_TT_SCREEN_BUTTON, ZBC000_TT_SCREEN_FIELD,
 * ZBC000_S_SCREEN_BUTTON, ZBC000_S_SCREEN_FIELD.
-* DOĞRULANMADI: bu kopya SAP'de derlenmedi / canlı çalıştırılmadı. Kaynak
-* ekipte canlı çalışan sürümden yalnız obje adları, varsayılan donör
-* (sabitler, IV_SRC_STATUS varsayılanı, DONÖR COZUMLEMESI), bir mesaj
-* metnindeki karar atfı ve yorumlar farklıdır (references/screen-gen-kit.md §8).
+* DOĞRULANMADI: bu kopya SAP'de derlenmedi / canlı çalıştırılmadı. Kaynak ekibin
+* dağıtım kopyasından farkı: obje adları, varsayılan donör (sabitler, IV_SRC_STATUS
+* varsayılanı, DONÖR COZUMLEMESI), iki mesaj metni, eski sürüm söz dizimi (`+=` ve
+* E071/E070 SELECT'i) ve yorumlar (tam liste: references/screen-gen-kit.md §8).
 * TEXT-m01..m07 fonksiyon grubunun metin havuzundadır; dosya ZBC000_FG_SCREEN_GEN.textpool.txt.
 *======================================================================
 * PARAMETRE NOTLARI (imza blogunun ICINE yorum konmaz — ADT'nin imza
@@ -468,11 +468,11 @@ FUNCTION zbc000_fm_screen_gen
       RETURN.
     ENDIF.
 * Çağrıda verilen mevcut request, raporu zaten taşımalıdır. Yeni TR yaratılmaz.
-    SELECT SINGLE @abap_true FROM e071 AS object INNER JOIN e070 AS task ON task~trkorr = object~trkorr
-      WHERE ( task~trkorr = @iv_transport OR task~strkorr = @iv_transport ) AND task~trstatus = 'D'
-        AND object~pgmid = 'R3TR' AND object~object = 'PROG' AND object~obj_name = @iv_program
-      INTO @DATA(lv_menu_registered).
-    IF lv_menu_registered <> abap_true.
+    DATA lv_menu_req TYPE e070-trkorr.
+    SELECT SINGLE task~trkorr INTO lv_menu_req FROM e071 AS object INNER JOIN e070 AS task ON task~trkorr = object~trkorr
+      WHERE ( task~trkorr = iv_transport OR task~strkorr = iv_transport ) AND task~trstatus = 'D'
+        AND object~pgmid = 'R3TR' AND object~object = 'PROG' AND object~obj_name = iv_program.
+    IF sy-subrc <> 0.
       ev_rc = 316.
       ev_message = TEXT-m04.
       RETURN.
@@ -658,7 +658,7 @@ FUNCTION zbc000_fm_screen_gen
 *     ile kurdugu her fonksiyon `text_type='S'` tasir (asagida acikca atanir)
 *     -> ikonsuz olsa bile satiri CIKAR ve `ico=` BOS gorunur = kesin cevap.
 *     Donörün textno-tabanli ~190 fonksiyonu boylece elenir (EV_MESSAGE sismez;
-*     satir 207'deki "okuyan taraf kesebilir" uyarisi hala gecerli).
+*     EKRAN ALANLARI notundaki "okuyan taraf kesebilir" uyarisi hala gecerli).
 *   ⚠ Alan adlari TAHMIN DEGIL: hepsi bu FM'in KENDI IT_BUTTONS dalinda zaten
 *     yaziliyor (`text_type` / `fun_text` / `icon_id` / `icon_text` / `info_text`).
     DATA l_fdtl TYPE i.
@@ -1148,7 +1148,7 @@ FUNCTION zbc000_fm_screen_gen
 *     yeni set kodu icat etmeye gerek yok; donör act/pfk gecerliligi ile uyumlu kalir.
 *     Klasik CUA zinciri: but(no,pfno) -> pfk(pfno->funcode) -> fun(fcode)[text/icon].
 *     act(menucode=fcode) fonksiyonu GECERLI kilar (yoksa runtime 00256 — donör-prune
-*     dersi: satir 261-283). NO/PFNO donör MAX'in ustunde secilir -> anahtar cakismasi yok.
+*     dersi: TOOLBAR/MENU TEMIZLIGI notu). NO/PFNO donör MAX'in ustunde secilir -> anahtar cakismasi yok.
 *     ⛔ l_butcode / l_actcode / l_pfkcode BURADA BILDIRILMEZ — yukarida, set-kodu
 *     normalizasyonunda dynpro'ya ozel olarak kuruldular. Burada yeniden bildirmek
 *     "already declared" verir; donör kodunu geri atamak ise MERGE'i BOZAR.
@@ -1308,7 +1308,7 @@ FUNCTION zbc000_fm_screen_gen
 *   ⛔ rc>1 (unknown_version=2 / OTHERS=3) BAMBASKA BIR SEYDIR: programin CUA'si VAR
 *   OLABILIR ama OKUNAMADI. Eskiden 1/2/3 ayni kovaya dusuyordu -> merge atlanir, ama
 *   asagidaki RS_CUA_INTERNAL_WRITE yine de TUM cluster'i REPLACE ederdi (WRITE delta
-*   DEGIL, satir ~453 kaniti) -> programin mevcut TUM status/titlebar'i SILINIRDI.
+*   DEGIL; kanit: CUA MERGE notu) -> programin mevcut TUM status/titlebar'i SILINIRDI.
 *   Ustelik EV_RC bundan etkilenmezdi: cagiran rc=0 gorup "basarili" sanardi, ekranlar
 *   gitmis olurdu. Bu, FM'in var olma sebebi olan yikimin dar bir HATA YOLUNDAN geri
 *   gelmesidir -> WRITE'a HIC GIRMEDEN cik. Sessiz-basari birakma: rc de hatayi gostersin.
@@ -1628,7 +1628,7 @@ FUNCTION zbc000_fm_screen_gen
 *   yoksa hic mi kosmadi ayirt edilemezdi (mevcut uc-durum ayriminin dorduncusu).
     ev_message = ev_message && |; cua_merge=KAPALI(IV_CUA_MERGE='{ iv_cua_merge }'| &&
                                | verildi -> hedef programin DIGER status/titlebar'lari| &&
-                               | SILINDI)|.
+                               | ve menuleri SILINDI)|.
   ELSE.
     ev_message = ev_message && |; cua_merge=KOSMADI(donör CUA fetch basarisiz -> | &&
                                |status adimina hic girilmedi; korunan/silinen status| &&

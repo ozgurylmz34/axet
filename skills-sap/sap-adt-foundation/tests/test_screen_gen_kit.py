@@ -157,7 +157,8 @@ class DonorVeMetinTest(unittest.TestCase):
             self.assertLessEqual(len(t), int(n), k)
 
     def test_kit_arti_esit_kullanmaz(self):
-        """`+=` ve benzerleri yeni ABAP sürümü ister; kit `ecc` profilinde de kurulur."""
+        """`+=` ve SELECT listesinde `@abap_true` yeni ABAP sürümü ister; kit `ecc` profilinde de kurulur."""
+        self.assertNotIn("SELECT SINGLE @", KOD)
         self.assertEqual([], [s for s in KOD.splitlines() if re.search(r"\w\s+[-+*/]=\s", s)])
 
     def test_kit_belgedeki_satir_atiflari_tutar(self):
@@ -170,8 +171,9 @@ class DonorVeMetinTest(unittest.TestCase):
             self.assertIn(parca, "\n".join(SATIRLAR[u[0] - 1:u[-1]]), atif)
         tablo = KILAVUZ[KILAVUZ.index("## 8."):KILAVUZ.index("**Donör tutarlılık analizi")]
         for no, parca in ((12, "DEFAULT 'STANDARD'"), (130, "c_def_src_status"), (280, "kesin yasak A"),
-                          (361, "IF iv_src_status IS INITIAL."), (497, "lv_menu_cnt = lv_menu_cnt + 1.")):
-            self.assertIn(f"\n| {no} |", tablo)
+                          (361, "IF iv_src_status IS INITIAL."), (497, "lv_menu_cnt = lv_menu_cnt + 1."),
+                          (472, "SELECT SINGLE task~trkorr INTO lv_menu_req"), (1631, "ve menuleri SILINDI")):
+            self.assertRegex(tablo, rf"\n\| (?:{no}|{no - 1}-\d+) \|")
             self.assertIn(parca, SATIRLAR[no - 1], no)
 
 

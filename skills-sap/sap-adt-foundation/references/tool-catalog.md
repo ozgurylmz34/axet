@@ -697,9 +697,10 @@ Hepsi: `install.py --sap-write` (kullanıcı çalıştırır) · tier DEV · `--
   `cua_merge` (`X`|` `|`-`) · `nav_remap` (` `|`X`|`-`) · `mode="WRITE"` (`WRITE`|`READ`|`DELETE`; üretecin `CUA_READ`/`MENU` kipleri araca bilerek açılmadı → `invalid_argument`, `%sap-classic-abap` → `screen-gen-kit.md` §3.1) · `recreate` (`X`|` `) · `transport` (WRITE/DELETE'te zorunlu).
 - **Dönüş:** `{ok, fm_name, program, dynpro, mode, http_status, ev_rc, ev_rc_band, ev_rc_note, ev_message (kırpılmamış), nav_remap, signals{nav_remap, cua_merge, menu, fields, donor, dikkat[]}, warnings[], request{…}}`.
 - **Hüküm:** `ok` = `EV_RC == 0` ve (WRITE'ta) `nav_remap≠OFF`. `EV_RC≠0` → `error: screen_gen_rc` + bant (`bilesik` 1-18 — rc=2 "ekran zaten var" olabilir;
-  `fields_invalid` 5 · `donor_fetch` 101-113 · `donor_status_missing` 120-130 · `merge_fetch` 202-213 · `dynpro_invalid` 300 · `zy_guard` 301 · `mode_invalid` 302) ·
+  `fields_invalid` 5 · `donor_fetch` 101-113 · `donor_status_missing` 120-130 · `merge_fetch` 202-213 · `dynpro_invalid` 300 · `zy_guard` 301 · `mode_invalid` 302; READ'de 2 → `screen_not_found`, diğer 1-99 → `read_failed`) ·
   `nav_remap=OFF` → `error: nav_remap_off` (çağrı yanlış; ekranı kullanmadan düzelt) · sinyal yok → `warnings` (ölçülemedi) · SOAP fault → `soap_fault` · EV_RC yok → `ev_rc_missing`.
-- **Uyarılar:** ⛔ `cua_merge=" "`/`"-"` programın **diğer status/titlebar'larını ve menülerini siler**; `recreate="X"` ve `mode="DELETE"` ekranı siler —
+- **Uyarılar:** WRITE yanıtında `menu_kept` yok → üreteç eski sürüm, programın menüleri silinmiş olabilir (SE41) · `mode="DELETE"` silme hatasını
+  bildirmez → `mode="READ"` ile doğrula (`screen_not_found` beklenir) · ⛔ `cua_merge=" "`/`"-"` programın **diğer status/titlebar'larını ve menülerini siler**; `recreate="X"` ve `mode="DELETE"` ekranı siler —
   bu argümanlar yalnız açıkça verilirse gönderilir ve `warnings`'e yazılır · READ modu da yazma sınıfındadır (`--sap-write` + kapsam) ·
   `TABLES` (`IT_FIELDS`/`IT_BUTTONS`) istekte daima boş etiketle gider · runtime davranışı (buton tepkisi, `00256`/`00264`) yalnız ekran çalıştırılınca
   görünür → `mode="READ"` dökümünü önce/sonra kıyasla · canlı davranış **DOĞRULANMADI** (çevrimdışı test).

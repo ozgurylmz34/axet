@@ -49,6 +49,9 @@ sap_adt_cli.py adt_search_objects --args-json '{"query":"*_TT_SCREEN_*","max_res
   önce iki kaynağı kıyasla (üreteçte kuruma özel değişiklik varsa kit onu ezer → kullanıcı karar verir; sistemdeki varsayılan donör
   `c_def_src_prog` farklıysa ayrıca söyle), sonra Adım 4.3 (kaynak) + Adım 5 (metin havuzu; RFC işaretinin durduğunu Adım 6 ile ölç).
   Kaynak ortak paketteki **mevcut obje ve tip adlarıyla** gönderilir. Güncellenene kadar menüsü olan programa `WRITE` koşma.
+  Programda menü var mı → `WRITE`'tan **önce** `"mode":"READ"` çağır, `ev_message`'daki `MEN=<n>` değerine bak (eski sürümde de var): `n>0` →
+  menü var. `MEN=0` yalnız aynı satırda `FUN` 0'dan büyükse "menü yok" demektir; hepsi 0 ise GUI durumu yok ya da okunamadı → SE41'de bak.
+  Programa ait satır, istenen ekran yokken de (`screen_not_found`) gelir.
 - Mevcut şablon programlar varsa onları referans al; kopya aile kurmadan önce kullanıcıya sor.
 - Sonuç 0 ise "yok" demeden önce `count`/`ok` alanlarına bak (`ok:false` = ölçülemedi). Kararı kullanıcıyla ver:
   ortak araç kurmak ortak pakete yeni obje demektir.
