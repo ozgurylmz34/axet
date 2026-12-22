@@ -102,7 +102,7 @@ Büyük içerik (kaynak kodu, uzun liste) yerine özet + `dosya:satır` ver.
 | Arka planda ajan başlatma bayrağı | Ölçülmedi; `agent` aracının böyle bir parametresi belgelenmedi | alınmadı |
 | Yalıtılmış çalışma ağacı (worktree) ile devir | Karşılığı yok | yazma alanı §3'te metinle sınırlanır; ana oturum `git diff` ile denetler |
 | Rol başına araç izin listesi (özel ajan tanımı) | Özel ajan tanımı çalışmaz (ölçüldü) | sınırlar yalnız metinle; teknik zorlama yok |
-| Brifingi denetleyen hook / lint | Hook yok (ölçüldü) | alınmadı; bölüm başlıkları elle korunur |
+| Brifingi denetleyen hook / lint | Yalnız hatırlatma: aXet.code 1.6.1+ kancası eksik ögeyi alt ajanın sonucuna not düşer, engellemez | bölüm başlıkları elle korunur |
 | Alt ajana görev durumu güncelleme / ekip görev listesi | Karşılığı yok | alınmadı; plan ana oturumun `todos`'unda |
 | Hafıza köprüsü (ana oturum hafızasından ders taşıma) | Otomatik hafıza yok | §2 "ilgili geçmiş dersler" = `%recall` özeti |
 | Model katmanı seçimi (rol × model) | DOĞRULANMADI | alınmadı |

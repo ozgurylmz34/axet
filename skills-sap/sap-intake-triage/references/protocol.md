@@ -180,6 +180,6 @@ elle masa testi; sonuç `%remember` ile ekip hafızasına.
 
 ---
 **Kaynağa göre çıkarılan:** kullanıcı prompt'una bağlı regex hook'u, SAP araç sınırındaki deterministik geri-ağ, obje-tipi
-checklist enjektörü (aXet'te hook yok — tetik skill `description`'ı ve SAP çekirdeğidir) · lider/uzman ajan/bug-gate rolleri
+checklist enjektörü (tetik skill `description`'ı ve SAP çekirdeğidir; aXet.code 1.6.1+ kancası yalnız hatırlatır) · lider/uzman ajan/bug-gate rolleri
 (→ tek model + `agent` + `%code-review`) · docs-MCP (aXet'te yerel MCP ve web araması yok) · paket `SESSION_NOTES` (→ proje hafızası)
 · gün-sonu terfi / T-tetikleri (→ `%remember`) · reviewer script çağrısı (→ `s2-artifact-schema.md` kontrol komutu).

@@ -10,8 +10,9 @@ description: >
 
 # basla — oturum açılışı: "nerede kaldık"
 
-> Oturum açılışı otomatik tetiklenmez (aXet'te hook yok; model ilk mesajın türüne göre açılışı atlayabiliyor —
-> ölçüldü). Açılışın tek güvenilir yolu kullanıcının her yeni oturumu `%basla` ile açmasıdır.
+> aXet.code 1.6.1 ve üstünde özet betiğini ilk mesajda bir kanca çalıştırıp bağlama ekler; bu açılışın tamamı değildir.
+> Eski sürümde ya da kanca kapalıyken açılış otomatik tetiklenmez ve model onu atlayabilir (ölçüldü).
+> Açılışın tek güvenilir yolu kullanıcının her yeni oturumu `%basla` ile açmasıdır.
 > **Bu bir prosedürdür:** adımlar istemin kısalığına göre atlanmaz. Gereksiz bir adımı kapanış tablosuna
 > `gerekmedi — <neden>` diye yazarsın; sessizce geçmezsin.
 > Açılış **salt okur:** hiçbir işi başlatmaz, hiçbir dosyayı değiştirmez (özetin kendi brief dosyası hariç).

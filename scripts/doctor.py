@@ -1381,6 +1381,89 @@ def check_ajanlar(sap: bool) -> None:
         add("PASS", f"özel ajanlar güncel ({sum(e.tur == 'ayni' for e in plan)}): {dizin}{olcum}")
 
 
+def veri_config_yolu() -> Path | None:
+    """Motorun kendi yazdığı ayar dosyası (arayüzde yapılan aç/kapa burada durur; global config'ten SONRA okunur)."""
+    kok = os.environ.get("AXET_CONFIG_DIR") or (
+        os.path.join(os.environ["LOCALAPPDATA"], "axet-code") if os.environ.get("LOCALAPPDATA") else None)
+    return Path(kok) / "axet-code.json" if kok else None
+
+
+def check_kancalar(cfg: object, sap: bool) -> None:
+    """Şablon kancaları (config/kancalar.json → global config `hooks`) kurulu, güncel ve açık mı. SALT-OKUNUR."""
+    try:
+        import copy
+
+        import ajan_kurulum as ak
+        import kanca_kurulum as kk
+        motor = ak.motor_surumu()
+        neden = kk.motor_mesaji(motor, sap)
+        if neden:
+            add("WARN", f"aXet kancaları: {neden}")
+            return
+        cfg = cfg if isinstance(cfg, dict) else {}
+        istenen = kk.istenen(sap, motor)
+        kopya = copy.deepcopy(cfg)
+        rapor = kk.uygula(kopya, istenen)
+    except Exception as exc:  # noqa: BLE001 — teşhis (yarım güncelleme, bozuk tablo/bölüm)
+        add("WARN", f"aXet kancaları: ÖLÇÜLEMEDİ ({type(exc).__name__}: {exc})")
+        return
+    kapali = {}
+    veri_cfg = veri_config_yolu()
+    veri = _json_oku(veri_cfg)[0] if veri_cfg is not None and veri_cfg.is_file() else None
+    for kaynak in (cfg, veri):
+        secim = kaynak.get("hooks_enabled") if isinstance(kaynak, dict) else None
+        if isinstance(secim, dict):
+            kapali.update({k: v for k, v in secim.items() if isinstance(k, str) and k.startswith(kk.ONEK)})
+    kapali_adlar = sorted(k for k, v in kapali.items() if v is False)
+    fark = rapor["eklenen"] + rapor["guncellenen"] + rapor["kaldirilan"]
+    if fark:
+        add("WARN", f"aXet kancaları eksik ya da eski: {', '.join(sorted(fark))} → aXet'te %guncelle yaz (ya da "
+            "python scripts/install.py)")
+    if rapor["baska"]:
+        add("WARN", f"aXet kancaları: başka klonun kurduğu kanca var, bu klon dokunmaz: {', '.join(rapor['baska'])}")
+    eksik_betik = [k["betik"] for k in istenen if not (kk.BETIK_DIZINI / k["betik"]).is_file()]
+    if eksik_betik:
+        add("WARN", f"aXet kancaları: betik dosyası yok: {', '.join(eksik_betik)} (yarım güncelleme?) → aXet'te %guncelle yaz")
+    if kapali_adlar:
+        add("INFO", f"aXet kancaları: ayarda kapatılmış: {', '.join(kapali_adlar)} (bilinçliyse sorun yok; docs/kancalar.md)")
+    if not (fark or rapor["baska"] or eksik_betik):
+        add("PASS", f"aXet kancaları güncel ({len(rapor['ayni'])}) · aXet.code {ak.surum_metni(motor)}")
+
+
+def check_proje_kancalari(cwd: Path) -> None:
+    """Bu klasörün ve üst klasörlerin aXet ayarında kanca var mı. Motor proje ayarındaki komutu GÜVEN SORMADAN çalıştırır
+    (ölçüldü 1.6.1) ⇒ dışarıdan alınan bir projede kullanıcı komutu burada görür."""
+    global_yollar = {_gercek(p) for p in (inst.config_path(), veri_config_yolu()) if p is not None}
+    bulunan, olculemeyen = [], []
+    for d in (cwd, *cwd.parents):
+        for ad in (".axet-code.json", "axet-code.json"):
+            yol = d / ad
+            if not yol.is_file() or _gercek(yol) in global_yollar:
+                continue
+            veri, hata = _json_oku(yol)
+            if hata is not None:
+                olculemeyen.append(f"{yol} ({hata})")
+                continue
+            hooks = veri.get("hooks") if isinstance(veri, dict) else None
+            if hooks is None:
+                continue
+            if not isinstance(hooks, dict):
+                olculemeyen.append(f"{yol} (`hooks` nesne değil)")
+                continue
+            for olay, liste in hooks.items():
+                for k in liste if isinstance(liste, list) else [liste]:
+                    komut = k.get("command") if isinstance(k, dict) else k
+                    metin = " ".join(str(komut).split())
+                    bulunan.append(f"{yol} · {olay}: {metin[:200]}{'…' if len(metin) > 200 else ''}")
+    if bulunan:
+        add("WARN", f"proje ayarında {len(bulunan)} kanca var; aXet bunları GÜVEN SORUSU OLMADAN çalıştırır → komutları "
+            "tanımıyorsan bu klasörde aXet açma, projeyi verene sor:\n       " + "\n       ".join(bulunan))
+    if olculemeyen:
+        add("WARN", "proje kancaları ÖLÇÜLEMEDİ: " + ", ".join(olculemeyen))
+    if not bulunan and not olculemeyen:
+        add("PASS", "proje ayarında kanca yok (bu klasör ve üstleri)")
+
+
 GIT_KIMLIK_KAPSAM = ("yalnız tanımsızlık ölçülür; tanımlı adresin doğruluğu ya da türetilmiş olup olmadığı "
                      "yargılanmaz · remote yalnız bulunulan repoda ölçülür · GIT_AUTHOR_*/GIT_COMMITTER_* ortam "
                      "değişkenlerine bakılmaz")
@@ -1682,6 +1765,8 @@ def main() -> int:
         check_git_kimlik(cwd)
         check_paketler(sap or (cwd / "sap-project.json").exists())
         check_ajanlar(sap)
+        check_kancalar(cfg, sap)
+        check_proje_kancalari(cwd)
         check_tarayici()
         if args.live:
             check_live(sap, cwd)
@@ -1705,6 +1790,8 @@ def main() -> int:
               "ajan dizini motorun ölçülen çözüm kuralından türetilir (`axet-code dirs` çağrılmaz) ve motor sürümü "
               "(`axet-code -v`) yalnız doctor sürecinin PATH'indeki motordan okunur — kullanıcının fiilen çalıştırdığı "
               "motor başka olabilir · "
+              "aXet kancaları yalnız kayıt ve betik düzeyinde (fiilen ateşlediği ölçülmez; motor kanca hatasını yok sayar, "
+              "iz: `sablon-kanca/kanca-tani.log`) · proje kancalarının komutları yalnız listelenir, içerikleri incelenmez · "
               "skill yorumlayıcısı (`python`) yalnız doctor sürecinin PATH'iyle çözülür — aXet kabuğunun PATH'i "
               "ölçülmez · "
               "PowerShell yürütme politikası yalnız Windows PowerShell 5.1 kayıt defterinden okunur (pwsh 7 ve süreç "

@@ -1,0 +1,106 @@
+{
+  "_aciklama": "Şablonun aXet.code kancaları: TEK tanım tablosu. scripts/kanca_kurulum.py okur; install.py (kurma, kaldırma) ve doctor.py aynı tabloyu kullanır. Yeni kanca = buraya bir kayıt + scripts/kancalar/ altında bir betik; install.py/doctor.py'ye kod eklenmez. Alanlar: id ('axet-sablon-' ile başlar, a-z 0-9 -; yayımlandıktan sonra değiştirilmez, kullanıcı hooks_enabled'da bu adla kapatır) · olay (motorun olay adı) · betik (scripts/kancalar/ altındaki dosya) · aciklama (Hooks ekranında görünür) · tools (yalnız tool.execute.*; TAM araç adları, joker çalışmaz; boş = her araç) · timeout (saniye; motor süreyi güvenilir kesmiyor, betik kendisi kısa kalır) · sap (true = yalnız SAP paketi açıkken kurulur) · asgari_motor. Kanca hata verirse motor işi durdurmaz: kanca güvenlik kapısı DEĞİLDİR. Ayrıntı: docs/kancalar.md",
+  "kancalar": [
+    {
+      "id": "axet-sablon-oturum-ozeti",
+      "olay": "response.before",
+      "betik": "oturum_ozeti.py",
+      "aciklama": "Oturumun ilk mesajında açılış özetini çalıştırır ve bağlama ekler",
+      "tools": [],
+      "timeout": 30,
+      "sap": false,
+      "asgari_motor": "1.6.1"
+    },
+    {
+      "id": "axet-sablon-is-alim",
+      "olay": "response.before",
+      "betik": "is_alim.py",
+      "aciklama": "SAP geliştirme isteğinde iş alım sınıflamasını (%sap-intake-triage) hatırlatır; oturumda bir kez",
+      "tools": [],
+      "timeout": 10,
+      "sap": true,
+      "asgari_motor": "1.6.1"
+    },
+    {
+      "id": "axet-sablon-ders-oneri",
+      "olay": "response.before",
+      "betik": "ders_oneri.py",
+      "aciklama": "Mesajla ilgili en çok 3 ekip/proje dersini yoluyla önerir; aynı dersi oturumda bir kez",
+      "tools": [],
+      "timeout": 10,
+      "sap": false,
+      "asgari_motor": "1.6.1"
+    },
+    {
+      "id": "axet-sablon-sap-baglayici",
+      "olay": "tool.execute.before",
+      "betik": "sap_baglayici.py",
+      "aciklama": "Yerel SAP ABAP bağlayıcısının (abap_*) transport, paket ve standart obje yazmalarını reddeder (ek katman)",
+      "tools": [],
+      "timeout": 10,
+      "sap": true,
+      "asgari_motor": "1.6.1"
+    },
+    {
+      "id": "axet-sablon-canli-tazelik",
+      "olay": "tool.execute.before",
+      "betik": "canli_tazelik.py",
+      "aciklama": "SAP'de değiştiği kayıtlı objenin bayat yerel kaynağını düzenletmez, çekme komutunu verir",
+      "tools": [
+        "write",
+        "edit"
+      ],
+      "timeout": 10,
+      "sap": true,
+      "asgari_motor": "1.6.1"
+    },
+    {
+      "id": "axet-sablon-duzenleme-sonrasi",
+      "olay": "tool.execute.after",
+      "betik": "duzenleme_sonrasi.py",
+      "aciklama": "Yazılan dosyayı hızlı denetler (JSON/XML/Python, kodlama, SAP kaynak kuralları); bulgu yoksa susar",
+      "tools": [
+        "write",
+        "edit"
+      ],
+      "timeout": 10,
+      "sap": false,
+      "asgari_motor": "1.6.1"
+    },
+    {
+      "id": "axet-sablon-ajan-brifing",
+      "olay": "tool.execute.after",
+      "betik": "ajan_brifing.py",
+      "aciklama": "Alt ajan brifinginde eksik ögeyi sonuca not düşer",
+      "tools": [
+        "agent"
+      ],
+      "timeout": 10,
+      "sap": false,
+      "asgari_motor": "1.6.1"
+    },
+    {
+      "id": "axet-sablon-sap-hata-ipucu",
+      "olay": "tool.execute.after",
+      "betik": "sap_hata_ipucu.py",
+      "aciklama": "Başarısız SAP işleminin çıktısına bilinen hata maddesini ekler",
+      "tools": [
+        "bash",
+        "call_mcp_tool"
+      ],
+      "timeout": 10,
+      "sap": true,
+      "asgari_motor": "1.6.1"
+    },
+    {
+      "id": "axet-sablon-ozet-koruma",
+      "olay": "compact.before",
+      "betik": "ozet_koruma.py",
+      "aciklama": "Konuşma özetlenirken yarım iş, ölçüm, karar ve açık soruların korunmasını ister",
+      "tools": [],
+      "timeout": 10,
+      "sap": false,
+      "asgari_motor": "1.6.1"
+    }
+  ]
+}

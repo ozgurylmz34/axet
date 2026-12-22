@@ -9,6 +9,7 @@ Plandaki dosya `scripts/install.py`, `scripts/doctor.py`, `scripts/new_project.p
 | `kurulum-script-install` | `install-sonra-yeni-oturum` | komut | python scripts/install.py --dry-run, sonra python scripts/install.py |
 | `kurulum-araci-script` | `aninda` | yok | anında geçerli |
 | `bakim-script-kok` | `aninda` | yok | anında geçerli |
+| `kanca-betigi` | `aninda` | yok | anında geçerli (`scripts/kancalar/*`: motor klondaki dosyayı koşar; yeni kanca `config/kancalar.json` + `install.py` ile gelir) |
 | `ozel-ajan` | `yeni-oturum` | yok | aXet'i kapat-aç (ajanları `%guncelle`'nin `install.py --paketler` adımı kullanıcı ajan dizinine eşitler) |
 
 ## Zorunlu ek adımlar

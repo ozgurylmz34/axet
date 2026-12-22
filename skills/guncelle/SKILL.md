@@ -83,8 +83,9 @@ python "<TMP>/scripts/guncelle.py" --klon "<KLON>" --help
    `python "<KLON>/scripts/tarayici_hazirla.py"`. İlk satırı (`TARAYICI: HAZIR|ATLANDI|EKSİK — …`) AYNEN
    aktar. HAZIR değilse de güncelleme **tamamlanmıştır**; eksik kalan o satırda yazar.
 9. **Python paketleri (otomatik, soru sorma — HER `%guncelle`de, klon güncel çıksa da):**
-   `GUNCELLE.md` 17. adım — `python "<KLON>/scripts/install.py" --paketler`. Config'e yazmaz; eksik zorunlu
-   paketi kurar (Z102). `PAKETLER: …` satırını (ve varsa `UYARI:` satırını) AYNEN aktar. `EKSİK`/`ÖLÇÜLEMEDİ`
+   `GUNCELLE.md` 17. adım — `python "<KLON>/scripts/install.py" --paketler`. Eksik zorunlu paketi kurar
+   (Z102); config'te yalnız şablonun kendi kancalarını eşitler: `KANCALAR: …` satırını da AYNEN aktar.
+   `PAKETLER: …` satırını (ve varsa `UYARI:` satırını) AYNEN aktar. `EKSİK`/`ÖLÇÜLEMEDİ`
    güncellemeyi BOZMAZ; `BT için elle kurulum komutu` satırını kendin çalıştırma. SAP açıksa aynı komut özel
    ajanları (`sap-*`) da eşitler: `AJANLAR: …` satırı basılırsa onu da AYNEN aktar (yeni tanımlar bir sonraki
    oturumda geçerli).
