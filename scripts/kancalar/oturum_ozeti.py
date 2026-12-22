@@ -15,7 +15,33 @@ from _ortak import KLON, bir_kez, calistir  # noqa: E402
 
 BUTCE = 20      # saniye; ölçülen: 6 sn (fetch'siz) · 9 sn (fetch'li)
 AZAMI = 7000    # karakter; tam metin zaten .axet-code/acilis-brief.md'de
+SATIR_AZAMI = 500
 ETIKET = "[aXet şablonu kancası: oturum özeti] "
+
+
+def kisalt(metin):
+    """AZAMI'yi aşan özette EN UZUN bölümün satırlarını azaltır; hiçbir bölüm düşmez. Sondan kesmek sağlık, SAP ve iş
+    listesini düşürüyordu ve model eksik bölümü eski özetten tamamlıyordu (ekranda ölçüldü 2026-12-22)."""
+    if len(metin) <= AZAMI:
+        return metin
+    bolumler = []
+    for satir in metin.splitlines():
+        satir = satir if len(satir) <= SATIR_AZAMI else satir[:SATIR_AZAMI] + "…"
+        if not bolumler or (satir[:1].strip() and satir.endswith(":")):
+            bolumler.append([])
+        bolumler[-1].append(satir)
+    atilan = [0] * len(bolumler)
+
+    def birlestir():
+        return "\n".join("\n".join(b + ([f"  … {n} satır daha (tamamı .axet-code/acilis-brief.md)"] if n else []))
+                         for b, n in zip(bolumler, atilan))
+    while len(birlestir()) > AZAMI:
+        i = max(range(len(bolumler)), key=lambda j: sum(map(len, bolumler[j])) if len(bolumler[j]) > 2 else 0)
+        if len(bolumler[i]) <= 2:
+            break
+        bolumler[i].pop()
+        atilan[i] += 1
+    return birlestir()
 
 
 def is_(yuk):
@@ -43,8 +69,7 @@ def is_(yuk):
         metin = cikti.read().decode("utf-8", "replace").strip()
     if kod != 0 or not metin:
         return {"context": f"{ETIKET}Özet üretilemedi (çıkış {kod}). {kendin}"}
-    if len(metin) > AZAMI:
-        metin = metin[:AZAMI].rsplit("\n", 1)[0] + "\n… (kısaltıldı; tamamı .axet-code/acilis-brief.md)"
+    metin = kisalt(metin)
     return {"context": f"{ETIKET}session_brief.py bu oturum için az önce çalıştırıldı, ilk yanıtın için YENİDEN ÇALIŞTIRMA "
                        "(oturum ortasındaki %basla taze çalıştırır). Çekirdeğin oturum açılışı kuralındaki özet budur; ilk "
                        f"yanıtında ondan aktar:\n\n{metin}"}
