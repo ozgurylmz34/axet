@@ -2,8 +2,8 @@
 
 ## 0. Neden geliştirici çalıştırır
 - Kullanıcı kararı: model GUI script'ini yazar, geliştirici kontrol edip kendisi çalıştırır.
-- aXet'te hook yoktur ve `axet-code run` / `-y` modunda izin sorulmaz (ölçüldü): modelin başlattığı bir GUI script'ini
-  mekanik olarak durduracak katman yok. Tek güvenli sınır, çalıştırma kararının insanda kalmasıdır.
+- aXet kancaları güvenlik kapısı değildir (hata veren kanca yok sayılır) ve `axet-code run` / `-y` modunda izin
+  sorulmaz (ölçüldü): modelin başlattığı bir GUI script'ini mekanik olarak durduracak katman yok. Tek güvenli sınır, çalıştırma kararının insanda kalmasıdır.
 - Ek bağlam (DOĞRULANMADI): şirket içi bir eklenti belgesi, SAP API politikasının (2026) ajanın sürdüğü SAP GUI
   scripting'e yalnız her çalıştırma geliştiricice ayrı ayrı onaylandığında izin verdiğini aktarıyor. Birincil politika
   metni okunmadı.

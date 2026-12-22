@@ -238,7 +238,8 @@ Ne yapılacağına doctor'u koşan karar verir. FAIL'ler **ve** WARN'lar tek tek
   çalıştırıldı; git kimliği yazılmadı. Dosyaya çift tıklayarak tekrar çalıştır.
 - SAP bağlantısının Python paketleri (`requests`, `urllib3`, `python-dotenv`) — **kendiliğinden kurulur**: kurulum
   aracı (`install.py`) eksik olanı bulduğu Python'un pip'iyle (`--user`) kurar ve **her `%guncelle` de** aynı denetimi
-  koşar (`install.py --paketler`; config'e yazmaz). Paket sonradan eksik kalırsa `doctor` (ve oturum açılışı) SAP
+  koşar (`install.py --paketler`; config'te yalnız şablonun kendi kancalarını eşitler, bkz. [kancalar.md](kancalar.md)).
+  Paket sonradan eksik kalırsa `doctor` (ve oturum açılışı) SAP
   açıkken WARN verir: aXet'te `%guncelle` yaz ya da `aXet-Kur.cmd`'ye tekrar çift tıkla (terminal yolu: `kur.cmd`).
   İnternet ya da şirket proxy'si engellerse kurulum **durmaz**, sade bir UYARI verir: BT'den bu makine için pip proxy
   ayarını (ya da şirket paket aynasını) iste. "pip bulunamadı" diyorsa Python pip olmadan kurulmuştur: BT'den pip ile

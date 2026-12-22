@@ -4,6 +4,8 @@
 Yazdığı şeyler (yalnız bunlar; kullanıcının diğer ayarları korunur):
   options.context_paths  -> core/00-temel.md, memory/MEMORY.md (+ core/sap  --sap ile)
   options.skills_paths   -> skills (+ skills-sap  --sap ile)
+  hooks                  -> config/kancalar.json'daki kancalar (yalnız aXet.code asgari sürümü karşılıyorsa; SAP kancaları
+                            yalnız --sap ile; `kanca_kurulum.py`). `hooks_enabled` ve kullanıcının kancaları değişmez
   permissions.rules      -> config/permissions.json içeriği (yalnız `bash`; merkezi klonun `edit` yazma koruması
                             2026-09-18'de KALDIRILDI — gerekçe `load_rules` üstündeki not)
 Sonra (kur/güncelle kipinde; --dry-run ve --uninstall'da DEĞİL) `scripts/tarayici_hazirla.py`'yi ayrı süreçte
@@ -22,9 +24,10 @@ Kullanım:
   python scripts/install.py --sap --sap-write   SAP'ye yazma iznini AÇ (yalnız kendi terminalinde; aXet
                                          oturumu bu komutu çalıştıramaz — bash deny kuralı)
   python scripts/install.py --no-sap-write     SAP'ye yazma iznini KAPAT
-  python scripts/install.py --paketler   YALNIZ zorunlu Python paketlerini denetle/kur (Z102; %guncelle her
-                                         güncellemede koşar). Global config'e, SAP yazma bayrağına DOKUNMAZ;
-                                         SAP durumunu config'ten OKUR; çıkış kodu daima 0 (güncellemeyi bozmaz)
+  python scripts/install.py --paketler   zorunlu Python paketlerini denetle/kur, ajanları ve kancaları eşitle (Z102;
+                                         %guncelle her güncellemede koşar). Global config'te YALNIZ şablonun kendi
+                                         `hooks` kayıtları değişebilir; SAP yazma bayrağına DOKUNMAZ; SAP durumunu
+                                         config'ten OKUR; çıkış kodu daima 0 (güncellemeyi bozmaz)
 
 Global config: %XDG_CONFIG_HOME% ya da %USERPROFILE%\\.config altında axet-code\\axet-code.json
 (ölçüldü: `axet-code dirs config`; global ve proje config'i birleşir). Değişiklikten önce yedek alınır.
@@ -333,6 +336,42 @@ def ajan_adimi(sap: bool, kaldir: bool = False, dry_run: bool = False) -> None:
         print(f"AJANLAR: ÖLÇÜLEMEDİ — ajan adımı hata verdi ({type(exc).__name__}: {exc})")
 
 
+def kanca_adimi(cfg: dict, sap: bool, kaldir: bool = False) -> str:
+    """Şablon kancalarını (`config/kancalar.json`) `cfg` içinde eşitler — YAZMAZ, yazan çağırandır. Dönüş: `KANCALAR:`
+    satırı ('' = kanca desteği olmayan kısmi klon). Motor sürümü ölçülemezse kurulu kancalara da dokunulmaz (kaldırma
+    motordan bağımsızdır). Hiçbir sonucu kurulumu DURDURMAZ."""
+    if not (Path(__file__).resolve().parent / "kanca_kurulum.py").exists():
+        return ""
+    onceki = json.dumps(cfg.get("hooks")) if "hooks" in cfg else None
+    try:
+        import ajan_kurulum as ak
+        import kanca_kurulum as kk
+        if kaldir:
+            return f"KANCALAR: {kk.ozet(kk.uygula(cfg, []))}"
+        motor = ak.motor_surumu()
+        if motor is None:
+            return f"KANCALAR: ATLANDI — {kk.motor_mesaji(None, sap)}"
+        rapor = kk.uygula(cfg, kk.istenen(sap, motor))
+        neden = kk.motor_mesaji(motor, sap)
+        return f"KANCALAR: {'ATLANDI' if neden else 'TAMAM'} — {kk.ozet(rapor)}" + (f" · {neden}" if neden else "")
+    except Exception as exc:  # noqa: BLE001 — kurulumu durdurma; yarım değişiklik bırakma
+        cfg.pop("hooks", None)
+        if onceki is not None:
+            cfg["hooks"] = json.loads(onceki)
+        return f"KANCALAR: ÖLÇÜLEMEDİ — kancalara dokunulmadı ({type(exc).__name__}: {exc})"
+
+
+def config_yaz(cfg_file: Path, cfg: dict, metin: str) -> bool:
+    """Yedek alır, yazar, geri okuyup karşılaştırır. False = geri okunan içerik farklı."""
+    cfg_file.parent.mkdir(parents=True, exist_ok=True)
+    if cfg_file.exists():
+        backup = cfg_file.with_name(f"{cfg_file.name}.bak-{datetime.datetime.now():%Y%m%d-%H%M%S}")
+        shutil.copy2(cfg_file, backup)
+        print(f"\nYedek: {backup}")
+    cfg_file.write_text(metin, encoding="utf-8")
+    return json.loads(cfg_file.read_text(encoding="utf-8")) == cfg
+
+
 def tarayici_adimi() -> None:
     """Tarayıcı testini hazırlar (kullanıcı ayrı komut çalıştırmaz — Z60). Ayrı süreçte koşar: çökmesi, zaman aşımı
     ya da ATLANDI/EKSİK sonucu kurulumu DURDURMAZ ve çıkış kodunu değiştirmez; durumu betiğin ilk satırı söyler."""
@@ -506,8 +545,8 @@ def paket_adimi(sap: bool, dry_run: bool = False) -> None:
 
 def paketler_kipi(dry_run: bool) -> int:
     """`--paketler` (Z102): %guncelle her güncellemede koşar — install.py değişmese de eksik zorunlu paket kurulsun
-    (önceden yalnız install.py'nin DEĞİŞTİĞİ yayında koşuyordu). SALT-OKUR kip: global config'i ve SAP yazma bayrağını
-    YAZMAZ, yedek almaz; SAP paketinin açık olup olmadığını config'ten OKUR. Tarayıcı adımını koşmaz (%guncelle onu
+    (önceden yalnız install.py'nin DEĞİŞTİĞİ yayında koşuyordu). Global config'te YALNIZ şablonun kendi `hooks`
+    kayıtlarını eşitler (değişiklik varsa yedekle); başka ayarı ve SAP yazma bayrağını YAZMAZ. SAP paketinin açık olup olmadığını config'ten OKUR. Tarayıcı adımını koşmaz (%guncelle onu
     ayrı adımda koşar). Çıkış kodu DAİMA 0: güncellemeyi hiçbir sonuç durdurmaz; durumu `PAKETLER:` satırı söyler."""
     cfg_file = config_path()
     try:
@@ -529,6 +568,22 @@ def paketler_kipi(dry_run: bool) -> int:
     # açıkken kurar/günceller; SAP kapalıysa dokunmaz (kaldırma kararı install.py'nin tam kipindedir).
     if sap_enabled(cfg):
         ajan_adimi(True, dry_run=dry_run)
+    # Kancalar: motor sonradan yükselirse ya da tablo değişirse %guncelle ile gelir. Şablon bu config'e bağlı değilse
+    # (kurulmamış / kaldırılmış) hiçbir şey yazılmaz.
+    opts = cfg.get("options")
+    if isinstance(opts, dict) and any(is_ours(p) for p in opts.get("context_paths") or []):
+        onceki = json.dumps(cfg, ensure_ascii=False)
+        satir = kanca_adimi(cfg, sap_enabled(cfg))
+        try:
+            if json.dumps(cfg, ensure_ascii=False) != onceki:
+                if dry_run:
+                    satir += " (dry-run: yazılmadı)"
+                elif not config_yaz(cfg_file, cfg, json.dumps(cfg, indent=2, ensure_ascii=False) + "\n"):
+                    satir = f"KANCALAR: HATA — yazılan ayar geri okunduğunda farklı çıktı: {cfg_file}"
+        except (OSError, ValueError) as exc:
+            satir = f"KANCALAR: HATA — ayar dosyası yazılamadı ({type(exc).__name__}: {exc})"
+        if satir:
+            print(f"\naXet kancaları (docs/kancalar.md):\n{satir}")
     return 0
 
 
@@ -543,7 +598,7 @@ def main() -> int:
     ap.add_argument("--dry-run", action="store_true", help="yazmadan sonucu göster")
     ap.add_argument("--uninstall", action="store_true", help="bu reponun eklediklerini kaldır")
     ap.add_argument("--paketler", action="store_true",
-                    help="YALNIZ zorunlu Python paketlerini denetle/kur (config'e yazmaz; %%guncelle her seferinde koşar)")
+                    help="zorunlu Python paketlerini denetle/kur, ajanları ve kancaları eşitle (%%guncelle her seferinde koşar)")
     args = ap.parse_args()
     if args.paketler:
         if args.sap or args.no_sap or args.sap_write or args.no_sap_write or args.uninstall:
@@ -589,6 +644,9 @@ def main() -> int:
     emekli = strip_ours(cfg, rules)
     if not args.uninstall:
         apply_ours(cfg, rules, sap)
+    kanca_satiri = kanca_adimi(cfg, sap, kaldir=args.uninstall)
+    if "hooks" in cfg and not args.uninstall:
+        cfg["hooks"] = cfg.pop("hooks")  # sabit yer: options/permissions yeniden eklenirken sıra değişip boş yazma doğmasın
     new_text = json.dumps(cfg, indent=2, ensure_ascii=False) + "\n"
 
     print(f"Template kökü : {AXET_HOME}")
@@ -604,6 +662,8 @@ def main() -> int:
         print(f"UYARI: eski template kuralının kararı config'te değiştirilmiş, dokunulmadı: {satir}")
     for satir in emekli["kullanici_korunan"]:
         print(f"UYARI: template'in izin veren kuralı yerine config'teki kararın korundu (bilinçliyse sorun yok): {satir}")
+    if kanca_satiri:
+        print(kanca_satiri)
     print("Ortam:")
     for name, info, ok in check_env():
         print(f"  [{'BİLGİ' if ok is None else ('OK' if ok else 'UYARI')}] {name}: {info}")
@@ -635,14 +695,7 @@ def main() -> int:
             tarayici_adimi()
         return 0
 
-    cfg_file.parent.mkdir(parents=True, exist_ok=True)
-    if cfg_file.exists():
-        backup = cfg_file.with_name(f"{cfg_file.name}.bak-{datetime.datetime.now():%Y%m%d-%H%M%S}")
-        shutil.copy2(cfg_file, backup)
-        print(f"\nYedek: {backup}")
-    cfg_file.write_text(new_text, encoding="utf-8")
-
-    if json.loads(cfg_file.read_text(encoding="utf-8")) != cfg:
+    if not config_yaz(cfg_file, cfg, new_text):
         print("HATA: yazılan config geri okunduğunda farklı çıktı.")
         return 1
     print(f"Yazıldı ve geri okunarak doğrulandı: {cfg_file}")
