@@ -7,7 +7,13 @@
 > Etiketler: ✅ tamam · 🟡 kısmi (kod var, canlı doğrulama yok) · ⬜ yapılmadı · ⛔ alınmadı (gerekçeli) · ❓ kullanıcı kararı.
 > Son tam denetim: **2026-10-19** (iki salt-okur ajan, private main `9fe98c8`; Z1–Z193 + §2 + §3) · önceki: 2026-09-14.
 
-## ▶ GÜNCEL (2026-12-15) — uyum turu 9 (kaynak çekirdek `c457161..a6a3c0f`) + bekleyen işler → v0.5.25
+## ▶ GÜNCEL (2026-12-22) — v0.5.26 hazırlığı: çekirdek farkı `a6a3c0f..102db39` + aXet.code 1.6.1 kancaları
+
+Kapsam (kullanıcı onayı 2026-12-22): Z263 · geçici dosya silmede sondaki nokta/boşluk · ekran üreteci · mesaj ve araç kancası · secret-guard · doctor'da proje kancaları · ad kuralı ayrıntıları + 3 ders + 1.6.1 ölçüm kaydı. Kulvarlar: temizlik · ekran · kanca · lider (`rel/v0.5.26`). Public yayın ayrı onay ister.
+
+**Z269 ⬜ (YENİ 2026-12-22, kullanıcı kararı aynı gün: ertelenmez, v0.5.26 İÇİNDE):** kancaya taşınanlar, sırayla: ① ilk mesajda oturum açılış özeti (`session.start` yalnız izler → `response.before`) ② `compact.before` ile yarım işin özette korunması ③ düzenleme sonrası otomatik kontrol (`tool.execute.after` çıktı değiştirme) ④ düzenlemeden önce canlıdan çekme denetimi ⑤ alt ajan brifing kontrolü ⑥ başarısız SAP işleminde bilinen hata önerisi. Ölçüldü: `tool.execute.after` çıktıyı değiştirir ve hatada da ateşler; `tool.execute.before` bağlam iletemez. ② ÖLÇÜLMEDİ (`run` kipinde özetleme tetiklenmedi) → kullanıcının TUI testi. `%guncelle` sürüm kapısı (`min_axet` 1.6.1; eski motorda yazmadan DUR) aynı yayında. Kapılar (yazma kapısı, `deny`, pre-commit) kancaya TAŞINMAZ: hata veren kanca yok sayılıyor. Kapanış: her madde ölçüldü ve uygulandı/iptal edildi.
+
+## (önceki) GÜNCEL (2026-12-15) — uyum turu 9 (kaynak çekirdek `c457161..a6a3c0f`) + bekleyen işler → v0.5.25
 
 0000. ✅ **v0.5.25 YAYINDA 2026-12-15 — private `0d0d831` (PR #122, squash; CI 15/15 yeşil, `main` CI yeşil) → public `ozgurylmz34/axet-template` `d677d46` + etiket `v0.5.25` (`ls-remote` doğrulandı; yayın aracı: BULGU 0, kalem-diff 195 yol · 0 sorun, CI kaydı hepsi_yesil=True 15 takım). Tur: otonom 2026-12-15 (kullanıcı kararları: merge + public yayın · ek kapsam: oturum komutları + dersler, %guncelle akışı, ad alanı ailesi, Z250 · abaplint yükselt · hafıza + ölçülü dal temizliği).** Beş kulvar, entegrasyon dalı `rel/v0.5.25` (her kulvar gerçek merge ile):
    - **Kullanıcı dönüşü sonrası ek kulvarlar (aynı yayın):** N2 Z257 (0.5.25-64, kritik) · G2 Z239 (0.5.25-75) · Ç2 Z259 C2+C3 (0.5.25-44/-45) · P Z249 M1/M4 (0.5.25-27) — her biri bağımsız incelemeden geçti (N2 WARNING · G2 WARNING · Ç2 **BLOCKER** F1 takma ad → düzeltildi, lider sondası 6/6 RED · P WARNING F1 `--cikti` kaynağın üzerine yazıyordu → düzeltildi); durumlar kalemlerin kendi satırında. Çekirdek Issue'ları: #484 (Z261) · #485 (takma ad açığı çekirdek aracında da ölçüldü).

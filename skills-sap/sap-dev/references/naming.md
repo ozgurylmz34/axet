@@ -168,7 +168,7 @@ Yeni alan tiplerken yeni obje yaratmadan önce mevcudu ara:
 1. Released standart data element.
 2. Mevcut Z data element (bu paket ya da ortak paket) — kopya yaratma.
 3. Yoksa yeni Z data element: 4 etiket `master_language`'de ve tam (kesin yasak D). Adı bu standarda uygun
-   **önerebilirsin**; canlıda kontrol et (varsa başka ad), kullanıcı açıkça onaylamadan yaratma (`SKILL.md` §6).
+   **önerebilirsin**; önce canlıda `adt_search_objects` ile tip süzgeçsiz ara (aynı adda her tip çakışmadır; "ulaşılamadı" "yok" değildir → o ad önerilmez), kullanıcı açıkça onaylamadan yaratma (`SKILL.md` §6).
    Standart objeye append alanının adı ise önerilmez; append'i ve o alanın Z DTEL'ini de AI yaratmaz (§4.6, kesin yasak A).
 4. Son çare ilkel tip (`abap.char(n)` …) — tercih edilmez.
 

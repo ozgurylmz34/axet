@@ -3358,6 +3358,54 @@ KLON_GUNCEL = "Klon güncel: bekleyen yayın kalemi yok."
 KLON_GUNCEL_DOSYASIZ = "Klon güncel: bekleyen kalemlerin hiçbiri dosya değişikliği gerektirmiyor."
 
 
+def _surum_uclu(metin) -> tuple[int, int, int] | None:
+    """`1.6.1` · `axet-code version 1.6.1` → (1, 6, 1); eksik parça 0. Çözülemezse None."""
+    m = re.search(r"(?<![\d.])v?(\d+)\.(\d+)(?:\.(\d+))?", str(metin or ""))
+    return (int(m.group(1)), int(m.group(2)), int(m.group(3) or 0)) if m else None
+
+
+def _motor_surumu() -> tuple[int, int, int] | None:
+    """PATH'teki `axet-code -v`. Yok · çalışmıyor · çözülemiyor ⇒ None (ÖLÇÜLEMEDİ, "eski" DEĞİL)."""
+    exe = shutil.which("axet-code")
+    if not exe:
+        return None
+    try:
+        r = _run([exe, "-v"], Path(tempfile.gettempdir()), timeout=30)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return _surum_uclu(r.stdout) if r.returncode == 0 else None
+
+
+def _motor_kapisi(klon: Klon, args) -> tuple[str | None, str | None]:
+    """Bekleyen yayınların istediği en yüksek `min_axet` ↔ kurulu aXet.code. Döner: (DUR sebebi, bilgi).
+
+    `min_axet` kalemde, yoksa yayında okunur. Motor KESİN eskiyse hiçbir şey yazılmadan durulur: yeni yayın
+    eski motorda olmayan özelliklere (kancalar, 1.6.1) dayanır. Motor her koşuda origin'den çıkarıldığı
+    için bu kapı eski şablon kullanan klonda da çalışır. Ölçülemeyen sürüm durdurmaz, söylenir
+    (`install.py` o durumda kancaları kurmaz).
+    """
+    try:
+        b = Baglam(klon, harita_yukle(args.harita))
+        s = bekleyen_kalemler(b)
+        yayinlar = {y["etiket"]: y for y in b.yayinlar.get("yayinlar", [])}
+    except (Dur, BilinmeyenEtkin, OSError, ValueError, KeyError) as e:
+        return None, f"aXet.code sürüm kapısı: ÖLÇÜLEMEDİ ({' '.join(str(e).split())[:200]})"
+    istenen = [_surum_uclu(kalem.get("min_axet") or yayinlar.get(etiket, {}).get("min_axet"))
+               for etiket, kalem in s.kalem_kaydi.values()]
+    asgari = max((i for i in istenen if i), default=None)
+    if asgari is None:
+        return None, None
+    ister = ".".join(map(str, asgari))
+    motor = _motor_surumu()
+    if motor is None:
+        return None, f"aXet.code sürümü: ÖLÇÜLEMEDİ (bu güncelleme en az {ister} ister)"
+    var = ".".join(map(str, motor))
+    if motor < asgari:
+        return (f"aXet.code {var} bu güncelleme için eski (en az {ister} gerekir). Hiçbir dosya değiştirilmedi. "
+                f"Önce aXet.code'u {ister} ya da üstüne güncelleyip yeniden başlat, sonra %guncelle yaz."), None
+    return None, f"aXet.code sürümü: {var} (gereken en az {ister})"
+
+
 def komut_onkontrol(b: Baglam | None, args, klon: Klon) -> int:
     sorunlar, bilgi = [], []
     # 1 — klon kimliği (kur.ps1 Template-Eksikleri ile AYNI liste)
@@ -3401,8 +3449,7 @@ def komut_onkontrol(b: Baglam | None, args, klon: Klon) -> int:
     elif sig.stdout.strip() == "true":
         sorunlar.append("sığ klon (--depth) — taban commit'leri eksik, 3-yollu karşılaştırma "
                         "yapılamaz. `kur.cmd -Sifirla` ya da tam klon gerekir.")
-    # 6 — aXet sürümü
-    bilgi.append("aXet.code sürümü: ÖLÇÜLEMEDİ (okuma yöntemi DOĞRULANMADI — TASARIM §14)")
+    # 6 — aXet.code sürümü: adım 8'de (yalnız bekleyen iş varsa) `_motor_kapisi`
     # 7 — izole TMP repo dışı mı
     tmp = Path(tempfile.gettempdir()).resolve()
     try:
@@ -3422,6 +3469,12 @@ def komut_onkontrol(b: Baglam | None, args, klon: Klon) -> int:
             bilgi.append(f"bekleyen kalem: ÖLÇÜLEMEDİ ({sebep}) — `plan` ölçecek")
         elif not guncel:
             bilgi.append("bekleyen kalem: VAR")
+        if not guncel:
+            dur, not_ = _motor_kapisi(klon, args)
+            if dur:
+                sorunlar.append(dur)
+            if not_:
+                bilgi.append(not_)
 
     for s in bilgi:
         print("  " + s)
@@ -3455,6 +3508,12 @@ def komut_hazirla(b: Baglam | None, args, klon: Klon) -> int:
     if guncel:
         print(satir + " Geri dönüş noktası atılmadı; yapılacak iş yok.")
         return 1
+    dur, not_ = _motor_kapisi(klon, args)   # `onkontrol` atlanmış olsa da yan etkiden önce
+    if dur:
+        print("DUR: " + dur, file=sys.stderr)
+        return 2
+    if not_:
+        print("  " + not_)
     st = klon.git("status", "--porcelain", "--untracked-files=no")
     if st.returncode != 0:
         # Ölçülemeyen durum "temiz" sayılırsa anlık commit atlanır ve geri dönüş etiketi

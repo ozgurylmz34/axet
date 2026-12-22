@@ -1,6 +1,6 @@
 ---
 name: skill-frontmatter-yaml
-description: SKILL.md description'ında tırnaksız ': ' YAML'ı bozar, aXet skill'i sessizce düşürür → '>' blok biçimi + doctor.py
+description: 'SKILL.md description''ında tırnaksız '': '' YAML''ı bozar, aXet skill''i sessizce düşürür → ''>'' blok biçimi + doctor.py'
 type: feedback
 ---
 

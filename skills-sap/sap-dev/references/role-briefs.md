@@ -71,7 +71,7 @@ YAZMA sınıfı — ÇAĞIRMA: adt_post_shell, adt_push_source, adt_activate, ad
 - Transport: alt ajan transport kullanmaz, yaratmaz, önermez.
 - Program TITLE'ı ve standart objeye append alanı adı: sen önermezsin; gerekiyorsa açık kalem olarak yaz.
 - Yeni Z obje adı (DDIC dahil): adlandırma standardına ve paket öneklerine uygun ÖNERİ olarak döndürebilirsin; her adı
-  okuma araçlarıyla canlıda kontrol et (varsa başka ad) ve raporda "ONAY BEKLİYOR" diye işaretle. O adla obje yaratmazsın;
+  canlıda `adt_search_objects` ile tip süzgeçsiz ara (varsa başka ad; "ulaşılamadı" "yok" değildir) ve raporda "ONAY BEKLİYOR" diye işaretle. O adla obje yaratmazsın;
   onayı lider kullanıcıdan alır.
 ```
 

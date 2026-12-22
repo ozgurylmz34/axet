@@ -28,7 +28,7 @@ kanıtla kurulur (`%sap-adt-foundation` → `adt_where_used`, `adt_impact_analys
 | Meşru build-time teyit (ertelenebilir) | Fonksiyonel karar (TS'te kapanır) |
 |---|---|
 | Tasarımı değiştirmez, canlıda doğrulanır | Yanlışsa tasarım/sonuç yanlış olur |
-| DTEL / append adı (kullanıcı verir) | eşleştirme mantığı + **çoklu eşleşme** çözümü |
+| DDIC adı (append alanı: kullanıcı verir · bağımsız Z: canlıda aranıp öneri olarak onaya sunulur) | eşleştirme mantığı + **çoklu eşleşme** çözümü |
 | sürüme bağlı teknik alan adı (ör. anahtar dönüşümünde ön anahtar alanı) | anahtar çözümü **tüm** anahtar alanlarıyla |
 | kütüphane alt metot sözdizimi | veri dönüşümü: tarih / ondalık / önde sıfır (ALPHA) / dolgu |
 | aktivasyonun sahte "OK" vermesi | ölçü birimi dönüşümü ve karşılaştırma |
