@@ -6326,6 +6326,24 @@
       "python tests/run_tests.py -k guncelle_kartlar",
       "python tests/run_tests.py -k test_behavior_manifest"
      ]
+    },
+    {
+     "id": "0.5.26-21",
+     "baslik": "Güncelleme planı hızlandı: git süreç sayısı kayıtlı dosya sayısıyla büyümüyor",
+     "tur": "duzeltme",
+     "kritik": false,
+     "neden": "`%guncelle`'de plan hesabı (ön kontrol, geri dönüş noktası ve plan adımlarında üç kez koşar) her güncellemeden sonra yavaşlıyordu: önceki güncellemelerde uygulanan her dosya için ayrı bir git süreci açılıyordu. Ölçüldü: 546 kayıtlı bir klonda tek plan 1076 git süreci açıyordu (~100 sn); şimdi 202 süreç. Plan sonucu birebir aynı. Yeni bir test, süreç sayısının kayıt sayısıyla birlikte büyümediğini denetliyor. Çok eski bir sürümden (ör. v0.1.0) güncellenen klonda kapanış, birikmiş yüzlerce dosya yolunu git'e tek komut satırıyla verdiği için Windows'un komut satırı sınırına takılıp duruyordu (`WinError 206`); yol listesi artık sınıra sığan parçalara bölünüyor ve `git add` bir parçada başarısız olursa plandaki tüm yolların index'i yine HEAD'e geri alınıyor.",
+     "dosyalar": [
+      "CHANGELOG.md",
+      "guncelle/ci-durum.json",
+      "guncelle/yayinlar.json"
+     ],
+     "gerektirir": [],
+     "test": [
+      "python tests/run_tests.py -k Z224GitSurecButcesi",
+      "python tests/run_tests.py -k Z224YayinDurumu",
+      "python tests/run_tests.py -k test_yayin_surumleri"
+     ]
     }
    ]
   }
