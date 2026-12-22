@@ -77,18 +77,26 @@ def bir_kez(yuk: dict, anahtar: str) -> bool:
 
 
 def eski_durumlari_sil() -> None:
-    """Günde en çok bir kez, 7 günden eski oturum işaretlerini siler (yalnız kendi `oturum/` klasörümüz)."""
+    """Günde en çok bir kez, 7 günden eski oturum işaretlerini siler (yalnız kendi `oturum/` klasörümüz). Silinemeyen klasör
+    atlanır: temizlik, kancanın asıl işini susturmaz."""
     kok = veri_dizini() / "oturum"
     damga = kok / "son-temizlik"
     simdi = time.time()
-    if not kok.is_dir() or (damga.exists() and simdi - damga.stat().st_mtime < 86400):
+    try:
+        if not kok.is_dir() or (damga.exists() and simdi - damga.stat().st_mtime < 86400):
+            return
+        damga.write_text("", encoding="utf-8")
+        klasorler = list(kok.iterdir())
+    except OSError:
         return
-    damga.write_text("", encoding="utf-8")
-    for d in kok.iterdir():
-        if d.is_dir() and not d.is_symlink() and simdi - d.stat().st_mtime > DURUM_OMRU:
-            for f in d.iterdir():
-                f.unlink()
-            d.rmdir()
+    for d in klasorler:
+        try:
+            if d.is_dir() and not d.is_symlink() and simdi - d.stat().st_mtime > DURUM_OMRU:
+                for f in d.iterdir():
+                    f.unlink()
+                d.rmdir()
+        except OSError:
+            continue
 
 
 def sap_projesi(cwd: object) -> Path | None:

@@ -79,7 +79,10 @@
       "yukleme": "config/permissions.json → global config permissions.rules; install.py birleştirir (scripts/install.py `apply_ours`) · config/kancalar.json → global config hooks (scripts/kanca_kurulum.py; aXet.code ≥ 1.6.1)",
       "etkin": "install-sonra-yeni-oturum",
       "esler": ["scripts/install.py", "scripts/kanca_kurulum.py", "tests/test_install.py", "tests/test_kancalar.py"],
-      "test": [{"komut": "python tests/run_tests.py -k install", "cwd": ".", "on_kosul": null}],
+      "test": [
+        {"komut": "python tests/run_tests.py -k install", "cwd": ".", "on_kosul": null},
+        {"komut": "python tests/run_tests.py -k kancalar", "cwd": ".", "on_kosul": null}
+      ],
       "risk": "yuksek",
       "ozel_adim": "python scripts/install.py",
       "kritik_yol": true,
@@ -304,7 +307,10 @@
       "yukleme": "kullanıcı terminalden çalıştırır; global config'i (context_paths, skills_paths, permissions, hooks) yazar; ajan_kurulum.py ve kanca_kurulum.py'yi install.py içe aktarır (özel ajan ve kanca kurulumu)",
       "etkin": "install-sonra-yeni-oturum",
       "esler": ["config/permissions.json", "config/kancalar.json", "core/00-temel.md", "memory/MEMORY.md", "tests/test_install.py", "tests/test_ajan_kurulum.py", "tests/test_kancalar.py"],
-      "test": [{"komut": "python tests/run_tests.py -k install", "cwd": ".", "on_kosul": null}],
+      "test": [
+        {"komut": "python tests/run_tests.py -k install", "cwd": ".", "on_kosul": null},
+        {"komut": "python tests/run_tests.py -k kancalar", "cwd": ".", "on_kosul": null}
+      ],
       "risk": "yuksek",
       "ozel_adim": "python scripts/install.py --dry-run, sonra python scripts/install.py",
       "kritik_yol": true,

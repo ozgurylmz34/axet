@@ -13,6 +13,7 @@ SINIR: motor, hata veren kancayı yok sayıp aracı koşturur. Bu bir güvenlik 
 kuralları ve kural metnidir. Kaynak kodun İÇERİĞİ (ör. standart tabloya doğrudan yazma) burada taranmaz.
 """
 import os
+import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -68,8 +69,10 @@ def url_hedefi(url, unquote):
     if not yol.lower().startswith(kok):
         return [], "adres /sap/bc/adt/ ile başlamıyor"
     p = yol[len(kok):].rstrip("/").split("/")
-    if any(unquote(x) in ("", ".", "..") for x in p):
-        return [], "adres biçimi bozuk"
+    for x in map(unquote, p):
+        # Çözülmüş parçada `/` yalnız `/ACME/CL_X` biçiminde olur; kalan `%` çift kodlamadır.
+        if x in ("", ".") or ".." in x or "\\" in x or "%" in x or ("/" in x and not re.fullmatch(r"/[^/]+/[^/]+", x)):
+            return [], "adres biçimi bozuk"
     kucuk = [x.lower() for x in p]
     if kucuk[0] in ("packages", "cts"):
         return [], "paket ya da transport adresi"
@@ -77,45 +80,58 @@ def url_hedefi(url, unquote):
         n = len(onek)
         if tuple(kucuk[:n]) == onek and len(p) > n:
             ad = unquote(p[n]).upper()
-            if onek == ("programs", "includes") and ad[:2] in ("LZ", "LY"):
-                ad = ad[1:]   # müşteri fonksiyon grubunun include'u: LZFG… → grup ZFG…
-            hedefler = [(ad, "enqu" if "lockobjects" in onek else None)]
-            if onek == ("functions", "groups") and len(p) > n + 2 and kucuk[n + 1] == "fmodules":
-                hedefler.append((unquote(p[n + 2]).upper(), None))
+            hedefler = [(include_adi(ad) if onek == ("programs", "includes") else ad,
+                         "enqu" if "lockobjects" in onek else None)]
+            if onek == ("functions", "groups") and len(p) > n + 2 and kucuk[n + 1] in ("fmodules", "includes"):
+                alt = unquote(p[n + 2]).upper()
+                hedefler.append((include_adi(alt) if kucuk[n + 1] == "includes" else alt, None))
             return hedefler, ""
     return [], "tanınmayan adres türü"
 
 
-def karar(kisa, girdi, politika):
-    """Ret nedeni ('' = karışmaz)."""
+def include_adi(ad):
+    """Müşteri fonksiyon grubunun include'u grup adıyla denetlenir: LZFG… → ZFG…"""
+    return ad[1:] if ad[:2] in ("LZ", "LY") else ad
+
+
+def adsiz_karar(kisa, girdi):
+    """Obje adına bakmadan verilen karar: ret nedeni · '' = karışmaz · None = ada bakılmalı."""
     if kisa in OKUMA or kisa in KARISMAZ:
         return ""
     if kisa in KOSULSUZ_RET:
         return KOSULSUZ_RET[kisa] + " aXet'ten yapılmaz; kullanıcı SAP'de yapar"
     if kisa not in BILINEN:
         return f"abap_{kisa} bu şablonun tanımadığı yeni bir araç; okuma mı yazma mı olduğu bilinmiyor"
+    if kisa == "createobject" and str(girdi.get("objtype") or "").strip().upper().startswith("DEVC"):
+        return "paket yaratma aXet'ten yapılmaz; kullanıcı SAP'de yapar"
+    return None
+
+
+def karar(kisa, girdi, politika):
+    """Hedef adlarına göre ret nedeni ('' = karışmaz)."""
     if kisa in URL_ALANI:
         hedefler, hata = url_hedefi(girdi.get(URL_ALANI[kisa]), politika._unquote)
         if hata:
             return f"yazılacak obje adresten çözülemedi ({hata})"
         if kisa == "activate":
             ad = str(girdi.get("objectName") or "").strip().upper()
-            hedefler.append((ad[1:] if ad[:2] in ("LZ", "LY") else ad, hedefler[0][1]))
+            hedefler.append((include_adi(ad), hedefler[0][1]))
     elif kisa in AD_ALANI:
         hedefler = [(girdi.get(AD_ALANI[kisa]), None)]
     elif kisa == "abapgit_link":
         hedefler = [(girdi.get("packageName"), "paket")]
     else:   # createobject
         tip = str(girdi.get("objtype") or "").strip().upper()
-        if tip.startswith("DEVC"):
-            return "paket yaratma aXet'ten yapılmaz; kullanıcı SAP'de yapar"
-        ust = girdi.get("parentName")
-        if tip == "FUGR/I":
-            hedefler = [(ust, None)]            # include adı gruptan türetilir
-        elif tip == "FUGR/FF":
-            hedefler = [(girdi.get("name"), None), (ust, None)]
+        ad, ust, paket = (str(girdi.get(x) or "").strip().upper() for x in ("name", "parentName", "devclass"))
+        if tip in ("FUGR/I", "FUGR/FF"):        # üst = fonksiyon grubu
+            hedefler = [(ust, None)] + [(paket, "paket")] * bool(paket)
+            if tip == "FUGR/FF":
+                hedefler.append((ad, None))
+            elif len(ad) > 3:                   # kısa ad (TOP, F01) gruptan türetilir; tam ad ayrıca denetlenir
+                hedefler.append((include_adi(ad), None))
         else:
-            hedefler = [(girdi.get("name"), None), (girdi.get("devclass") or ust, "paket")]
+            hedefler = [(ad, "enqu" if tip.startswith("ENQU") else None)]
+            hedefler += [(x, "paket") for x in (paket, ust) if x] or [("", "paket")]
     for ad, tip in hedefler:
         ad = str(ad or "").strip()
         if tip == "paket" and ad.startswith("$"):
@@ -139,12 +155,15 @@ def is_(yuk):
             girdi = json.loads(girdi)
         except ValueError:
             girdi = {}
-    proje = sap_projesi(yuk.get("cwd"))
-    # ad_politikasi projeyi bu değişkenden okur; kancanın kendi çalışma klasörü motorun ayar köküdür, proje değildir.
-    os.environ["AXET_SAP_PROJECT_DIR"] = str(proje or yuk.get("cwd") or os.getcwd())
-    sys.path.insert(0, str(KLON / "skills-sap" / "sap-adt-foundation" / "scripts" / "sapadt" / "lib" / "utils"))
-    import ad_politikasi
-    neden = karar(kisa, girdi if isinstance(girdi, dict) else {}, ad_politikasi)
+    girdi = girdi if isinstance(girdi, dict) else {}
+    neden = adsiz_karar(kisa, girdi)   # önce: ad politikası yüklenemese de koşulsuz yasak reddedilir
+    if neden is None:
+        proje = sap_projesi(yuk.get("cwd"))
+        # ad_politikasi projeyi bu değişkenden okur; kancanın kendi çalışma klasörü motorun ayar köküdür, proje değildir.
+        os.environ["AXET_SAP_PROJECT_DIR"] = str(proje or yuk.get("cwd") or os.getcwd())
+        sys.path.insert(0, str(KLON / "skills-sap" / "sap-adt-foundation" / "scripts" / "sapadt" / "lib" / "utils"))
+        import ad_politikasi
+        neden = karar(kisa, girdi, ad_politikasi)
     if not neden:
         return None
     return {"decision": "block", "reason": (

@@ -21,8 +21,12 @@ katmanlara **ek**tir, onların yerine geçmez.
 | `axet-sablon-sap-hata-ipucu` | araç hata verince | Başarısız SAP betiğinin çıktısına bilinen hata maddesinin yolunu ekler. | SAP projesi |
 | `axet-sablon-ozet-koruma` | konuşma özetlenirken | Yarım iş, ölçüm, karar, değişen dosya ve açık soruların özette korunmasını ister. | her yer |
 
-"SAP projesi" = bulunduğun klasörde ya da üstünde `sap-project.json` olan proje. Kancaların modele verdiği her metin
-`[aXet şablonu kancası: …]` etiketiyle başlar.
+"SAP projesi" = bulunduğun klasörde ya da üstünde `sap-project.json` olan proje. "Dosya düzenleme" = `write`, `edit` ve
+`multiedit` araçları. Kancaların modele verdiği metin `[aXet şablonu kancası: …]` etiketiyle başlar; tek istisna SAP bağlayıcısının
+reddidir, o `Kesin yasak (şablon kancası, ek katman): …` diye başlar.
+
+`axet-sablon-canli-tazelik` yalnız bulunduğun projenin dosyalarına bakar. Canlıyı çekemiyorsan (bağlantı yok ya da obje SAP'de
+silindi) model sana sorar; yerel dosyayı yine de düzenletmek istersen kancayı aşağıdaki gibi kapat.
 
 ## Kurulum ve güncelleme
 
@@ -39,7 +43,8 @@ aXet.code'da komut paletini aç, **Hooks** ekranında kancayı seçip `enter`'a 
 { "hooks_enabled": { "axet-sablon-ders-oneri": false } }
 ```
 
-Kurulum ve `%guncelle` bu tercihini değiştirmez.
+Kurulum ve `%guncelle` bu tercihini değiştirmez. Şablon kancasının kaydında elle yaptığın başka değişiklikler (örneğin `timeout`)
+kalıcı değildir: kurulum ve `%guncelle` kaydı şablondaki hâline döndürür.
 
 ## Projedeki kancalara dikkat
 

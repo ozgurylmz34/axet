@@ -93,9 +93,10 @@ def sahiplik(kayit: object) -> str:
 
 
 def bolum(cfg: dict) -> dict | None:
-    """`hooks` bölümü; yoksa {}. Beklenen biçimde değilse None (dokunulmaz)."""
-    h = cfg.get("hooks", {})
-    return h if isinstance(h, dict) and all(isinstance(v, list) for v in h.values()) else None
+    """`hooks` bölümü; yoksa {}. Beklenen biçimde değilse None (dokunulmaz). `null` boş sayılır: aksi
+    hâlde tek bir null olay, kaldırmada bütün şablon kancalarını ayarda bırakırdı."""
+    h = {} if cfg.get("hooks") is None else cfg["hooks"]
+    return h if isinstance(h, dict) and all(v is None or isinstance(v, list) for v in h.values()) else None
 
 
 def istenen(sap: bool, motor: tuple[int, int, int] | None) -> list[dict]:
@@ -116,7 +117,7 @@ def uygula(cfg: dict, kancalar: list[dict]) -> dict:
     kalan = dict(hedef)
     for olay in list(hooks):
         yeni = []
-        for kayit in hooks[olay]:
+        for kayit in hooks[olay] or []:
             sah = sahiplik(kayit)
             if sah == "kullanici":
                 yeni.append(kayit)
@@ -136,7 +137,7 @@ def uygula(cfg: dict, kancalar: list[dict]) -> dict:
         elif hooks[olay]:
             del hooks[olay]
     for kid, (olay, kayit) in kalan.items():
-        hooks.setdefault(olay, []).append(kayit)
+        hooks[olay] = [*(hooks.get(olay) or []), kayit]
         rapor["eklenen"].append(kid)
     if hooks:
         cfg["hooks"] = hooks

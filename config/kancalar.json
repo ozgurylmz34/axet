@@ -48,7 +48,8 @@
       "aciklama": "SAP'de değiştiği kayıtlı objenin bayat yerel kaynağını düzenletmez, çekme komutunu verir",
       "tools": [
         "write",
-        "edit"
+        "edit",
+        "multiedit"
       ],
       "timeout": 10,
       "sap": true,
@@ -61,7 +62,8 @@
       "aciklama": "Yazılan dosyayı hızlı denetler (JSON/XML/Python, kodlama, SAP kaynak kuralları); bulgu yoksa susar",
       "tools": [
         "write",
-        "edit"
+        "edit",
+        "multiedit"
       ],
       "timeout": 10,
       "sap": false,

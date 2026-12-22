@@ -1,7 +1,7 @@
 ---
 name: basla
 description: >
-  aXet oturumunu açar: oturum özetini (session_brief.py) taze çalıştırır, kimlik satırını yazar, önceki gün sonunun
+  aXet oturumunu açar: oturum özetini (session_brief.py) çalıştırır, kimlik satırını yazar, önceki gün sonunun
   bıraktığı eksikleri, aktif paketin son durumunu ve açık işleri üç kovada (bizde · bekleyen · tetik) raporlar,
   bir sonraki adımı önerir ve kullanıcı seçene kadar durur. Her yeni aXet oturumunun ilk mesajı olarak kullanıcı
   %basla yazar. Kullanıcı "başla", "oturumu aç", "açılış özeti", "neredeyiz", "nerede kaldık" ya da "en son ne
@@ -18,7 +18,10 @@ description: >
 > Açılış **salt okur:** hiçbir işi başlatmaz, hiçbir dosyayı değiştirmez (özetin kendi brief dosyası hariç).
 
 ## How to use this skill
-1. **Özeti çalıştır:** proje `AGENTS.md` "Oturum" bölümündeki `session_brief.py` komutu. Bölüm yoksa
+1. **Özeti al:** bu konuşmada henüz yanıt vermediysen ve bağlamda `[aXet şablonu kancası: oturum özeti]` bloğu özeti
+   taşıyorsa o özeti kullan, komutu çalıştırma (az önce üretildi). Diğer her durumda — oturum ortasında `%basla`, blok
+   yok ya da blok "kendin çalıştır" diyor — taze çalıştır:
+   proje `AGENTS.md` "Oturum" bölümündeki `session_brief.py` komutu. Bölüm yoksa
    `<AXET_HOME>/scripts/session_brief.py`; `<AXET_HOME>` = bu skill klasörünün iki üstü
    (`<AXET_HOME>/skills/basla/SKILL.md`) — yolu buradan türet, varsayma.
    Komutu AYNEN çalıştır: ek argüman ya da zincir (`&&`, `;`) ekleme — birebir biçim izinlidir, başkası onay sorar.
