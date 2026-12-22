@@ -25,7 +25,7 @@ katmanlara **ek**tir, onların yerine geçmez.
 `multiedit` araçları. Kancaların modele verdiği metin `[aXet şablonu kancası: …]` etiketiyle başlar; tek istisna SAP bağlayıcısının
 reddidir, o `Kesin yasak (şablon kancası, ek katman): …` diye başlar.
 
-`axet-sablon-canli-tazelik` yalnız bulunduğun projenin dosyalarına bakar. Canlıyı çekemiyorsan (bağlantı yok ya da obje SAP'de
+`axet-sablon-canli-tazelik` yalnız bulunduğun projenin dosyalarına bakar. Projedeki bir klasör bağının gösterdiği dosya dışarıdaki asıl yoluyla açılırsa susar. Canlıyı çekemiyorsan (bağlantı yok ya da obje SAP'de
 silindi) model sana sorar; yerel dosyayı yine de düzenletmek istersen kancayı aşağıdaki gibi kapat.
 
 ## Kurulum ve güncelleme

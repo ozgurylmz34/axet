@@ -22,6 +22,7 @@ YORUMLU_JSON = re.compile(r"(?:[tj]sconfig(?:\..+)?|\.?devcontainer)\.json$", re
 XML_KODLAMASI = re.compile(rb"\s*<\?xml[^>]*?encoding\s*=\s*[\"'](?!utf-?8[\"'])", re.I)
 SAP_DENETIMLERI = {".abap": ("check_decimal_write_to", "check_amdp_comment_apostrophe", "check_method_param_type_c"),
                    ".bdef": ("check_bdef_backtick",)}
+KAYIP = "metinde bozuk karakter (U+FFFD) var; kodlama kaybı olmuş"
 
 
 def xml_bulgusu(ham):
@@ -37,6 +38,8 @@ def xml_bulgusu(ham):
 
 def genel(yol, ham):
     if yol.suffix.lower() == ".xml" and (ham[:2] in (b"\xff\xfe", b"\xfe\xff") or XML_KODLAMASI.match(ham)):
+        if b"\xef\xbf\xbd" in ham:   # UTF-8 sanılıp okunmuş ve geri yazılmış
+            return [KAYIP]
         return xml_bulgusu(ham)   # kodlamasını kendisi bildiriyor; UTF-8 beklenmez
     try:
         metin = ham.decode("utf-8-sig")
@@ -45,7 +48,7 @@ def genel(yol, ham):
             ".json", ".py", ".md", ".xml", ".js", ".ts", ".properties", ".abap", ".cds") else []
     out = []
     if "\ufffd" in metin:
-        out.append("metinde bozuk karakter (U+FFFD) var; kodlama kaybı olmuş")
+        out.append(KAYIP)
     satirlar = metin.splitlines()
     isaret = [i for i, s in enumerate(satirlar, 1) if s.startswith(("<<<<<<< ", ">>>>>>> "))]
     if isaret:

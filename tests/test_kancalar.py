@@ -530,7 +530,8 @@ class DuzenlemeTest(KancaTest):
                 (self.tmp / ad).write_bytes(icerik if isinstance(icerik, bytes) else icerik.encode("utf-8"))
                 self.assertIsNone(self.sonra(self.tmp / ad))
         for ad, icerik, iz in (("paket.json", yorumlu, "JSON"), ("k.xml", "<a>ş</a>".encode("cp1254"), "UTF-8 değil"),
-                               ("b.xml", '<?xml version="1.0" encoding="windows-1254"?><a>'.encode(), "XML")):
+                               ("b.xml", '<?xml version="1.0" encoding="windows-1254"?><a>'.encode(), "XML"),
+                               ("f.xml", '<?xml version="1.0" encoding="windows-1254"?><a>M\ufffd</a>', "U+FFFD")):
             with self.subTest(ad):
                 (self.tmp / ad).write_bytes(icerik if isinstance(icerik, bytes) else icerik.encode("utf-8"))
                 self.assertIn(iz, self.sonra(self.tmp / ad))
