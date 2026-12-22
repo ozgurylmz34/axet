@@ -7,9 +7,11 @@
 > Etiketler: ✅ tamam · 🟡 kısmi (kod var, canlı doğrulama yok) · ⬜ yapılmadı · ⛔ alınmadı (gerekçeli) · ❓ kullanıcı kararı.
 > Son tam denetim: **2026-10-19** (iki salt-okur ajan, private main `9fe98c8`; Z1–Z193 + §2 + §3) · önceki: 2026-09-14.
 
-## ▶ GÜNCEL (2026-12-22) — v0.5.26 hazırlığı: çekirdek farkı `a6a3c0f..102db39` + aXet.code 1.6.1 kancaları
+## ▶ GÜNCEL (2026-12-22) — v0.5.26 YAYINDA: çekirdek farkı `a6a3c0f..102db39` + aXet.code 1.6.1 kancaları
 
-Kapsam (kullanıcı onayı 2026-12-22): Z263 · geçici dosya silmede sondaki nokta/boşluk · ekran üreteci · mesaj ve araç kancası · secret-guard · doctor'da proje kancaları · ad kuralı ayrıntıları + 3 ders + 1.6.1 ölçüm kaydı. Kulvarlar: temizlik · ekran · kanca · lider (`rel/v0.5.26`). Public yayın ayrı onay ister.
+✅ **v0.5.26 YAYINDA 2026-12-22 — geliştirme deposu `0a99874` (PR #125 + #126, squash; CI 15/15 ve `main` CI yeşil) → public `ozgurylmz34/axet-template` `c0bbec6` + etiket `v0.5.26` (`ls-remote` doğrulandı; yayın aracı: BULGU 0, kalem-diff 72 yol · 0 sorun, CI kaydı hepsi_yesil=True 15 takım).** Etkileşimli ekran testi 6/6. Kalan: tüketicide `%guncelle` doğrulaması · Z270 · ekran üretecinin SAP derlemesi (`canli-test-plani.md` v0.5.26).
+
+Kapsam (kullanıcı onayı 2026-12-22): Z263 · geçici dosya silmede sondaki nokta/boşluk · ekran üreteci · mesaj ve araç kancası · secret-guard · doctor'da proje kancaları · ad kuralı ayrıntıları + 3 ders + 1.6.1 ölçüm kaydı. Kulvarlar: temizlik · ekran · kanca · lider (`rel/v0.5.26`).
 
 **Z269 ✅ v0.5.26 (altı kanca yazıldı; etkileşimli ekran testi 6/6 geçti, ② dahil: `canli-test-plani.md` v0.5.26 "Sonuç") (YENİ 2026-12-22, kullanıcı kararı aynı gün: ertelenmez, v0.5.26 İÇİNDE):** kancaya taşınanlar, sırayla: ① ilk mesajda oturum açılış özeti (`session.start` yalnız izler → `response.before`) ② `compact.before` ile yarım işin özette korunması ③ düzenleme sonrası otomatik kontrol (`tool.execute.after` çıktı değiştirme) ④ düzenlemeden önce canlıdan çekme denetimi ⑤ alt ajan brifing kontrolü ⑥ başarısız SAP işleminde bilinen hata önerisi. Ölçüldü: `tool.execute.after` çıktıyı değiştirir ve hatada da ateşler; `tool.execute.before` bağlam iletemez. ② etkileşimli ekranda ölçüldü (2026-12-22). `%guncelle` sürüm kapısı (`min_axet` 1.6.1; eski motorda yazmadan DUR) aynı yayında. Kapılar (yazma kapısı, `deny`, pre-commit) kancaya TAŞINMAZ: hata veren kanca yok sayılıyor. Kapanış: her madde ölçüldü ve uygulandı/iptal edildi.
 
