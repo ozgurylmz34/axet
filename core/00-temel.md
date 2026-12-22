@@ -1,5 +1,5 @@
 # aXet.code Çekirdek Çalışma Disiplini
-CORE-ID: AXET-CORE-0.10.3
+CORE-ID: AXET-CORE-0.10.4
 
 > Bu dosya `scripts/install.py` ile global config'e (`context_paths`) bağlanır ve **her oturumda** yüklenir.
 > Öncelik sırası: kullanıcının açık talimatı > proje `AGENTS.md` > bu çekirdek > genel alışkanlıkların.
@@ -8,12 +8,12 @@ CORE-ID: AXET-CORE-0.10.3
 ## 0. Oturum açılışı
 - İlk yanıttan ÖNCE bir kez oturum özetini çalıştır: proje `AGENTS.md` "Oturum" bölümündeki `session_brief.py` komutu
   (bölüm yoksa bu çekirdeğin bulunduğu template klonunun `scripts/session_brief.py`'si). Çalıştıramazsan nedenini yaz; özeti tahminle üretme.
-  Bu adım ilk mesajın türünden bağımsızdır: mesaj bir komut, dosya yolu ya da `%skill` olsa da ilk yanıttan önce koşulur.
+  İlk mesaj `%skill` ya da komut olsa da koşulur. Yalnız bağlamında `[aXet şablonu kancası: oturum özeti]` bloğu özeti taşıyorsa yeniden çalıştırma, oradan aktar.
 - Bağlamındaki "AÇILIŞ BRIEF'İ" bloğu (proje `.axet-code/acilis-brief.md`) son özetin kopyasıdır ve her oturumda yüklenir. Özeti bu
   oturumda çalıştıramadıysan onu üretim saatiyle aktar; üretim tarihi bugün değilse `— BAYAT` yaz ve yenilemeyi öner.
 - İlk yanıtının ilk satırı şu olsun ve yalnız bağlamında GÖRDÜĞÜN kimliklerden doldurulsun (göremediğine `YOK` yaz, tahmin etme):
-  `[AXET-CORE-0.10.3 · SAP: <SAP-CORE-ID|YOK> · proje: <PROJECT-ID|YOK> · proje hafızası: <PROJECT-MEMORY-ID|YOK>]`
-  aXet'te yüklemeyi doğrulayan hook yoktur; bu satır tek kanaryadır.
+  `[AXET-CORE-0.10.4 · SAP: <SAP-CORE-ID|YOK> · proje: <PROJECT-ID|YOK> · proje hafızası: <PROJECT-MEMORY-ID|YOK>]`
+  Kancalar çekirdeğin yüklendiğini doğrulamaz; bu satır tek kanaryadır.
 - Ardından özetten en fazla 5 satır aktar: dal/değişiklik uyarısı, template güncelliği, FAIL/WARN, SAP profili, aktif paketin son kaydı, aktif işler ve devir notu. Açık iş varsa hangisiyle devam edileceğini sor; kullanıcı seçmeden işe başlama.
 - **Oturum komutları prosedürdür:** "nerede kaldık / en son ne yaptık" → `%basla` (önceki gün sonunun izi · açık işler üç kovada · önerilen adım);
   "gün sonu / iş listelerini güncelle" → `%gun-sonu` (kaldığın yeri dosyalara yaz, çalışma dalını commit + push et — bu söz o dal için push

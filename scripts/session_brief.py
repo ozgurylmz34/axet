@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Oturum açılış özeti — aXet'te SessionStart hook'u olmadığı için çekirdek §0 bunu ilk yanıttan önce bir kez çalıştırtır.
+"""Oturum açılış özeti — oturum özeti kancası (aXet.code 1.6.1+) ilk mesajda, kanca yoksa çekirdek §0 ilk yanıttan önce çalıştırır.
 
 Basar: git durum çapası (dal, son commit, değişen dosyalar, upstream ileri/geri) · önceki gün sonunun izi (push'suz ya
 da birleşmemiş dal, iş listesinin son commit günü) · template klonu güncel mi ·

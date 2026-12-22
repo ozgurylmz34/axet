@@ -93,6 +93,9 @@ canlı denendi). Durum: tamam · kısmi · eksik · alınmaz.
 | Tur 8 (2026-11-17) yeni/değişen genel dersler | 10 yeni + 4 güncelleme | `memory/` (silme komutu, iş parametresi, kayıt tarihi, sonraki parti, bayt kipi, uygulama testi onayı, dar yeniden inceleme, aralıklı hata bütçesi, işaret önerisi, belge incelemesi iki tur · heredoc 4-5. vaka, deploy kapsamı, kararları önce topla teknik şartlar, yeniden sınıflandırma vaka 3-4) | tamam — Claude'a özgü 6 ders alınmaz (bekçi tabanı, ekran teyidi, infra kardeş kipleri, kapı raporu kaydı → tek satır kuralı brife, seed alanı yorumu, worktree entegrasyon dalı); gün sonu dalı → `%gun-sonu`; "her mesaj Türkçe" çekirdek §12'de VAR; "TS build'den önce" SAP doküman dersi B kulvarına |
 | 2026-12-15 v0.5.25 yeni genel dersler | 5 yeni + 2 atıf güncellemesi | `memory/` (kod-yorumu-kanit-degil, fikir-sorulunca-kanitli-oneri, belge-durum-turunda-tum-statu-ifadeleri, commit-oncesi-index-bos-mu, alt-gorev-dogrulamasi-ise-orantili; kararlari-once-topla + kullanicinin-bildigini-olcme-sor soru biçimi → çekirdek §3) | tamam — ALMA: paralel PR `gh pr update-branch`, referans repo listesi (gerekçe sync-rules-notlari B) |
 | Claude'a özgü (hook, ajan takımı, MCP, statusline …) | ~21 | — | alınmaz |
+
+**Kancalar (v0.5.26, aXet.code 1.6.1+):** dokuz hatırlatma / erken uyarı kancası `config/kancalar.json`'da. Kanca hata verirse iş
+sürer; bu yüzden yukarıdaki telafilerin (yazma kapısı, `deny`, pre-commit) hiçbiri kancaya taşınmadı ve eski motorda aynen çalışır.
 | Proje/tarihsel | ~5 | — | alınmaz |
 
 ## Açık düzeltmeler (bu tablodan)

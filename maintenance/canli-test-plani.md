@@ -411,3 +411,19 @@ ayrıştırılır: skill'i hiç bulmadı mı · buldu ama o bölümü okumadı m
 
 **Sonuç nereye:** tablo bu bölümde doldurulur; IS-LISTESI Z37 satırına özet (✅/❌ sayısı, düşen maddeler ve sebebi)
 lider tarafından yazılır. 2. koşumda da ❌ kalan madde için ayrı kalem açılır.
+
+## v0.5.26 elle testler
+
+**Kancalar — etkileşimli ekran (TUI), aXet.code 1.6.1+** (`run` kipinde ölçülenler ekranda ayrıca görülür):
+
+| # | Adım | Beklenen |
+|---|---|---|
+| 1 | SAP projesinde aXet'i aç, `merhaba` yaz | İlk yanıtta özet satırları; model `session_brief.py`'yi ayrıca çalıştırmaz |
+| 2 | `Rapora müşteri kolonu ekleyelim` yaz | Model iş alım sınıflamasıyla başlar |
+| 3 | Komut paleti → Hooks | Dokuz `axet-sablon-…` kaydı; biri kapatılınca `doctor` "ayarda kapatılmış" der |
+| 4 | Modele bozuk bir `.json` yazdır | "JSON ayrıştırılamıyor" notu modele ulaşır |
+| 5 | Uzun konuşmada özetlemeyi tetikle | Özette yarım iş, kararlar, açık sorular (`compact.before` hiç ölçülmedi) |
+| 6 | `%gun-sonu` → "Sil" | `--sil` ekranda sorar; onayla yalnız listelenenler silinir |
+
+**Ekran üreteci kiti — canlı SAP** (kodu SAP'de derlenmedi): yanlış kip yazılınca ekran yazılmaz · elle yapılmış menü korunur ·
+olmayan ekranda okuma sonucu · metin havuzu yüklenir.

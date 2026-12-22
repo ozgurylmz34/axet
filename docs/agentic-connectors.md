@@ -30,7 +30,7 @@
 | K10 | CLI'de connector yöneten alt komut yok | `axet-code --help` alt komutları: `agent, completion, dirs, help, login, logout, logs, models, projects, run, stats` | ÖLÇÜLDÜ (`--help`) |
 | K11 | Hazır connector kataloğunun içeriği (hangi sistemler; SAP var mı) bilinmiyor | binary'de görülen `connector_gmail`, `connector_googledrive`, `connector_sharepoint`, `connector_outlookemail` gibi adlar gömülü bir LLM SDK'sının sabitleridir; aXet kataloğunun kanıtı DEĞİLDİR | DOĞRULANMADI |
 | K12 | Şirket dokümanlarında Agentic Connectors anlatımı yok | taranan: aXet kurulum/SAP bağlantı rehberi (docx), bulut bağlantı rehberi (md), eklenti README'si (md), iki araç arşivi (zip içerik listesi + metin araması); desen `connector`, `agentic`, `mcp` → connector'ı anlatan bölüm 0. README'lerdeki MCP içeriği başka bir kod asistanının yerel MCP eklentileri içindir | ÖLÇÜLDÜ (tarama; kapsam: bu 5 dosya) |
-| K13 | Yerleşik sistem prompt'u "hooks" ve "slash commands"ı standart özellik olarak sayar | ürün tanımı metni | METİN — hook için ölçüm sonucu **yok**tur (`docs/axet-davranis-olcumleri.md`); ürün metni kanıt değildir |
+| K13 | Yerleşik sistem prompt'u "hooks" ve "slash commands"ı standart özellik olarak sayar | ürün tanımı metni | METİN — kancalar 1.6.1'de ölçüldü, daha eski sürümde yoktu (`docs/axet-davranis-olcumleri.md`); ürün metni kanıt değildir |
 
 ## 3. Nasıl yapılandırılır (kanıttan çıkan akış — DOĞRULANMADI)
 1. `axet-code login` ile giriş (Okta). Giriş yoksa senkron atlanır (K4).
@@ -58,8 +58,8 @@ için adaydır; bunlar da §6 ölçümünden sonra değerlendirilir.
 
 ## 5. Riskler
 1. **Kimlik merkezileşmesi:** müşteri sistemlerinin kimlik bilgisi merkezi platformda saklanır; sözleşme ve KVKK sorusu.
-2. **Kural uygulayamama:** kesin yasaklar ve yazma kapısı connector araçlarında yok; aXet'te hook olmadığı için
-   (ölçüldü) `call_mcp_tool` çağrısını mekanik denetleyen katman da yok.
+2. **Kural uygulayamama:** kesin yasaklar ve yazma kapısı connector araçlarında yok. aXet.code 1.6.1+ kancası `call_mcp_tool`
+   çağrısını görebilir, ama hata verirse çağrı yine koşar; yazma kapısının yerine geçmez (`docs/kancalar.md`).
 3. **Sessiz araç yüzeyi değişimi:** katalog sunucuda değişir; Sync sonrası oturumdaki araçlar değişebilir.
    `doctor.py` ve ölçüm tablosu bunu görmez.
 4. **Veri çıkışı:** connector araç sonuçları model bağlamına ve kurumsal denetime gider; ekran/tablo verisi kişisel veri
