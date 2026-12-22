@@ -1451,7 +1451,7 @@ def check_proje_kancalari(cwd: Path) -> None:
                 olculemeyen.append(f"{yol} (`hooks` nesne değil)")
                 continue
             for olay, liste in hooks.items():
-                for k in liste if isinstance(liste, list) else [liste]:
+                for k in liste if isinstance(liste, list) else [] if liste is None else [liste]:
                     komut = k.get("command") if isinstance(k, dict) else k
                     metin = " ".join(str(komut).split())
                     bulunan.append(f"{yol} · {olay}: {metin[:200]}{'…' if len(metin) > 200 else ''}")
