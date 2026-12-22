@@ -198,7 +198,7 @@ kapanış `KAPANDI — test borcu var: %testler` der ve `doctor` borç sürdük�
 - Kimlik bilgilerini (kullanıcı adı, şifre, token) sohbete **yazma**: prompt'lar kurumsal denetime gider.
 
 ## Bilinen sınırlar
-Ölçümlerin sürümü ve tarihi: [`docs/axet-davranis-olcumleri.md`](docs/axet-davranis-olcumleri.md). Bilmen gerekenler:
+Ölçüldüğü aXet.code sürümü maddede yazılı; yazmıyorsa 1.3.0. Bilmen gerekenler:
 
 - **Bash izninde "Allow for Session" verme.** Tek bir komuta verilen oturum onayı o oturumdaki bütün bash
   komutlarını kapsar; "sor" kuralları da sorulmadan geçer (yasaklar geçerli kalır; ölçüldü 2026-09-18). Her komutu

@@ -6081,18 +6081,6 @@
     },
     {
      "id": "0.5.26-07",
-     "baslik": "aXet.code 1.6.1 davranış ölçümleri: kancalar ve 1.5.3 davranışlarının tekrarı",
-     "tur": "kural",
-     "kritik": false,
-     "neden": "Yeni motor sürümünde kancaların ne yaptığı ve hata verince koruma sağlamadığı ölçülüp yazıldı; proje ayarındaki kancaların güven sorusu olmadan koştuğu belgelendi.",
-     "dosyalar": [
-      "docs/axet-davranis-olcumleri.md"
-     ],
-     "gerektirir": [],
-     "test": []
-    },
-    {
-     "id": "0.5.26-08",
      "baslik": "%guncelle: aXet.code sürümü yeterli değilse güncelleme başlamadan durur",
      "tur": "yetenek",
      "kritik": false,
@@ -6108,7 +6096,7 @@
      ]
     },
     {
-     "id": "0.5.26-09",
+     "id": "0.5.26-08",
      "baslik": "Ekran üreteci kiti: yanlış yazılmış kip artık ekranı yazmıyor, elle yapılmış menüler korunuyor",
      "tur": "duzeltme",
      "kritik": false,
@@ -6134,7 +6122,7 @@
      ]
     },
     {
-     "id": "0.5.26-10",
+     "id": "0.5.26-09",
      "baslik": "Oturum özeti ilk mesajda kendiliğinden hazırlanır",
      "tur": "yetenek",
      "kritik": false,
@@ -6151,7 +6139,7 @@
      ]
     },
     {
-     "id": "0.5.26-11",
+     "id": "0.5.26-10",
      "baslik": "SAP geliştirme isteğinde iş alım hatırlatması",
      "tur": "yetenek",
      "kritik": false,
@@ -6165,7 +6153,7 @@
      ]
     },
     {
-     "id": "0.5.26-12",
+     "id": "0.5.26-11",
      "baslik": "Mesajla ilgili kayıtlı dersler kendiliğinden önerilir",
      "tur": "yetenek",
      "kritik": false,
@@ -6181,7 +6169,7 @@
      ]
     },
     {
-     "id": "0.5.26-13",
+     "id": "0.5.26-12",
      "baslik": "Yerel SAP ABAP bağlayıcısının transport, paket ve standart obje yazmaları reddedilir (ek katman)",
      "tur": "yetenek",
      "kritik": false,
@@ -6195,7 +6183,7 @@
      ]
     },
     {
-     "id": "0.5.26-14",
+     "id": "0.5.26-13",
      "baslik": "SAP'de değiştiği bilinen kaynağın bayat kopyası düzenlenmez",
      "tur": "yetenek",
      "kritik": false,
@@ -6209,7 +6197,7 @@
      ]
     },
     {
-     "id": "0.5.26-15",
+     "id": "0.5.26-14",
      "baslik": "Yazılan dosya anında hızlı denetlenir",
      "tur": "yetenek",
      "kritik": false,
@@ -6223,7 +6211,7 @@
      ]
     },
     {
-     "id": "0.5.26-16",
+     "id": "0.5.26-15",
      "baslik": "Eksik alt ajan brifingi sonuca not düşülür",
      "tur": "yetenek",
      "kritik": false,
@@ -6237,7 +6225,7 @@
      ]
     },
     {
-     "id": "0.5.26-17",
+     "id": "0.5.26-16",
      "baslik": "Başarısız SAP işleminde bilinen hata maddesi önerilir",
      "tur": "yetenek",
      "kritik": false,
@@ -6251,7 +6239,7 @@
      ]
     },
     {
-     "id": "0.5.26-18",
+     "id": "0.5.26-17",
      "baslik": "Uzun konuşma özetlenirken yarım iş ve kararlar korunur",
      "tur": "yetenek",
      "kritik": false,
@@ -6265,7 +6253,7 @@
      ]
     },
     {
-     "id": "0.5.26-19",
+     "id": "0.5.26-18",
      "baslik": "Skill belgelerindeki 'aXet'te hook yok' cümleleri güncellendi",
      "tur": "duzeltme",
      "kritik": false,
@@ -6277,7 +6265,6 @@
       "skills-sap/sap-dev/references/role-briefs.md",
       "skills-sap/sap-intake-triage/references/protocol.md",
       "README.md",
-      "docs/agentic-connectors.md",
       "scripts/project_precommit.py"
      ],
      "gerektirir": [],
@@ -6287,7 +6274,7 @@
      ]
     },
     {
-     "id": "0.5.26-20",
+     "id": "0.5.26-19",
      "baslik": "%skill-audit: projenin aXet ayarındaki kancalar artık ORTA bulgu",
      "tur": "duzeltme",
      "kritik": false,
@@ -6299,7 +6286,7 @@
      "test": []
     },
     {
-     "id": "0.5.26-21",
+     "id": "0.5.26-20",
      "baslik": "aXet kancaları: hatırlatmalar ve hızlı kontroller kendiliğinden çalışır (aXet.code 1.6.1+)",
      "tur": "yetenek",
      "kritik": false,
@@ -6321,6 +6308,7 @@
       "scripts/behavior_manifest.py"
      ],
      "gerektirir": [
+      "0.5.26-09",
       "0.5.26-10",
       "0.5.26-11",
       "0.5.26-12",
@@ -6328,8 +6316,7 @@
       "0.5.26-14",
       "0.5.26-15",
       "0.5.26-16",
-      "0.5.26-17",
-      "0.5.26-18"
+      "0.5.26-17"
      ],
      "test": [
       "python tests/run_tests.py -k kancalar",
