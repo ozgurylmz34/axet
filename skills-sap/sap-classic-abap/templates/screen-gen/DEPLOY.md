@@ -22,7 +22,7 @@
 | 2 | İki DDIC yapı | CLI (yazma) | `adt_struct_create` → `adt_get` → `adt_push_source` → `adt_activate` |
 | 3 | İki tablo tipi | CLI (yazma) · satır tipi düzeltmesi **kullanıcı** | `adt_post_shell` `ttyp` → `adt_activate` → `DD40L.ROWTYPE` (`table-types.md`) · düzeltme SE11 |
 | 4 | Fonksiyon grubu + FM kabuğu + FM kaynağı | CLI (yazma) | `adt_post_shell` `fugr` → `adt_activate` `fugr` → `adt_post_shell` `func` → `adt_get` → `adt_push_source` `func` |
-| 5 | Remote-Enabled Module | **kullanıcı** | SE37 (CLI'de RFC-enable aracı yok) |
+| 5 | Remote-Enabled Module + metin havuzu `M01`–`M07` | **kullanıcı** | SE37 (CLI'de RFC-enable ve fonksiyon grubu metin havuzu aracı yok) |
 | 6 | Aktivasyon doğrulaması | CLI (okuma) | `adt_get`, `adt_sql_query`, `adt_inactive_objects` |
 | 7 | Dört şablon program | CLI (yazma) | `adt_post_shell` → `adt_get` → `adt_push_source` → `adt_activate` |
 | 8 | Ekranları üretme | CLI (yazma) · ara yol **kullanıcı** | Yol 0 `adt_screen_generate` · Yol A SE37 test (DOĞRULANMADI) · Yol B SE51 + SE41 |
@@ -44,7 +44,15 @@ sap_adt_cli.py adt_search_objects --args-json '{"query":"*_TT_SCREEN_*","max_res
 - FM aramasında `object_type` filtresi **verme**: `FUNC` filtresi var olan FM için 0 dönebilir (`references/fugr-fm.md` §4).
 - **Varsa YENİDEN KURMA, onu kullan:** `adt_get {"name":"<bulunan FM>","object_type":"func"}` ile kaynağını ve imzasını OKU
   (imzayı bu kitten varsayma — sürümü farklı olabilir); `adt_sql_query` ile RFC işaretini ölç (Adım 6). Adım 8'e geç.
-  Mevcut şablon programlar varsa onları referans al; kopya aile kurmadan önce kullanıcıya sor.
+- **Bulunan üreteç eski sürüm mü?** Okuduğun kaynakta `ev_rc = 302` geçmiyorsa eskidir: ⓐ yanlış yazılmış `IV_MODE` sessizce `WRITE` olur,
+  ⓑ her `WRITE` hedef programın elle yapılmış menülerini siler. Kullanıcıya bildir ve güncellemeyi öner; kendiliğinden yazma. Onaylarsa
+  önce iki kaynağı kıyasla (üreteçte kuruma özel değişiklik varsa kit onu ezer → kullanıcı karar verir; sistemdeki varsayılan donör
+  `c_def_src_prog` farklıysa ayrıca söyle), sonra Adım 4.3 (kaynak) + Adım 5 (metin havuzu; RFC işaretinin durduğunu Adım 6 ile ölç).
+  Kaynak ortak paketteki **mevcut obje ve tip adlarıyla** gönderilir. Güncellenene kadar menüsü olan programa `WRITE` koşma.
+  Programda menü var mı → `WRITE`'tan **önce** `"mode":"READ"` çağır, `ev_message`'daki `MEN=<n>` değerine bak (eski sürümde de var): `n>0` →
+  menü var. `MEN=0` yalnız aynı satırda `FUN` 0'dan büyükse "menü yok" demektir; hepsi 0 ise GUI durumu yok ya da okunamadı → SE41'de bak.
+  Programa ait satır, istenen ekran yokken de (`screen_not_found`) gelir.
+- Mevcut şablon programlar varsa onları referans al; kopya aile kurmadan önce kullanıcıya sor.
 - Sonuç 0 ise "yok" demeden önce `count`/`ok` alanlarına bak (`ok:false` = ölçülemedi). Kararı kullanıcıyla ver:
   ortak araç kurmak ortak pakete yeni obje demektir.
 
@@ -109,17 +117,31 @@ Açıklamalar kullanıcı onaylı, proje dilinde, ≤ 60 karakter (boş → `ADR
    SE80) → dosyanın tamamını ADT FM editörüne yapıştır → kaydet → aktive et → editörü KAPAT. SE37 klasik editöründe imza
    sekmelerden girilir; satır içi imzanın SE37'ye yapıştırılması **DOĞRULANMADI** → ADT tercih.
 
-## Adım 5 — Remote-Enabled Module (kullanıcı)
+## Adım 5 — Remote-Enabled Module + metin havuzu (kullanıcı)
+### 5.1 RFC işareti
 SE37 → `ZBC000_FM_SCREEN_GEN` → Değiştir → **Özellikler** → İşleme tipi **Uzaktan erişilebilen modül (Remote-Enabled)** →
 kaydet → aktive et → KAPAT. Yaratma XML'inde RFC bayrağı `400` verir; bilinen çalışan yol bu tek tıktır (`fugr-fm.md` §3).
 aXet CLI'de RFC-enable aracı yoktur (`tool-catalog.md` "Olmayan araçlar").
+
+### 5.2 Metin havuzu `M01`–`M07`
+Yalnız `CUA_READ` ve `MENU` kiplerinin mesajlarıdır; `WRITE`/`READ`/`DELETE` bunlarsız da tam çalışır (`screen-gen-kit.md` §3.1). Kurulumun
+parçasıdır; atlanırsa kurulum notuna "metin havuzu eksik" yazılır. `adt_textpool_write` **program** metin havuzu yazar ve adı Z/Y ister;
+fonksiyon grubunun havuzu (`SAPL…`) için kullanılamaz.
+1. SE37 → `ZBC000_FM_SCREEN_GEN` → **Değiştir** → menü **Git → Metin öğeleri** (*Goto → Text Elements*) → **Metin sembolleri**.
+2. `ZBC000_FG_SCREEN_GEN.textpool.txt` içindeki yedi satırı gir: `SEMBOL=metin`, üstündeki `@MaxLength` = en büyük uzunluk. Metinler Türkçedir;
+   proje dili farklıysa metni kullanıcı verir (kesin yasak D).
+3. Kaydet (aynı transport) → **etkinleştir** → KAPAT.
+Menü yolu ve Türkçe menü adları DOĞRULANMADI. Yol tutmazsa SE38 → `SAPLZBC000_FG_SCREEN_GEN` → Metin öğeleri aynı havuzu açar (DOĞRULANMADI).
 
 ## Adım 6 — Aktivasyon doğrulaması (CLI, okuma)
 ```text
 sap_adt_cli.py adt_get --args-json '{"name":"ZBC000_FM_SCREEN_GEN","object_type":"func"}'
 sap_adt_cli.py adt_sql_query --args-json '{"query":"SELECT FUNCNAME, FMODE, PNAME FROM TFDIR WHERE FUNCNAME = '"'"'ZBC000_FM_SCREEN_GEN'"'"'"}'
+sap_adt_cli.py adt_textpool_read --args-json '{"name":"SAPLZBC000_FG_SCREEN_GEN","parts":["symbols"]}'
 sap_adt_cli.py adt_inactive_objects
 ```
+- `adt_textpool_read` (yalnız `s4_private`): `M01`–`M07` dosyadakiyle aynı. Araç program ucunu okur; fonksiyon grubu ana programında çalıştığı
+  **DOĞRULANMADI** → `not_found`/`read_failed` "metin yok" demek değildir, kullanıcı SE37'de bakar.
 - `adt_get func`: `exists:true`, `function_group` = `ZBC000_FG_SCREEN_GEN`, kaynak yereldeki dosyayla aynı (boşluk/satır sonu
   normalize ederek kıyasla). `adt_get` `func` için güvenilmez olabilir → okunamazsa `adt_where_used {"object_type":"func"}`
   ya da ana include `LZBC000_FG_SCREEN_GENUXX` → `…U01` okuması (`fugr-fm.md` §4.1).
@@ -146,8 +168,9 @@ sap_adt_cli.py adt_inactive_objects
 - Yaratma sonrası metadata'dan `masterLanguage` = proje dili (`known-errors-adt.md` K-17).
 - `activation_verified:false` / `readback_verified:null` "tamam" değildir → `adt_inactive_objects` + aktif kaynak okuması.
 - Programlar ekran olmadan da aktive olur (ekran/status çalışma anında aranır) → aktif program ≠ çalışır program; Adım 8–9 şart.
-- **Seçim metinleri** (`S_VBELN`, TEMP4'te `P_DYNNR`): CLI'de metin havuzu aracı yok → kullanıcı SE38 → Metin elemanları →
+- **Seçim metinleri** (`S_VBELN`, TEMP4'te `P_DYNNR`): DDIC'e bağlı etiket için kullanıcı SE38 → Metin elemanları →
   Seçim metinleri → **Sözlük referansı** işaretler (metin DDIC'ten gelir, uydurulmaz) → kaydet → aktive et → KAPAT.
+  `adt_textpool_write` (yalnız `s4_private`) DDIC başvurusu yazmaz, yalnız verilen metni yazar.
 
 ## Adım 8 — Ekranları ve GUI status'ları üretme (CLI; ara yol kullanıcı)
 Çağrı değerleri (ekran başına): `references/screen-gen-kit.md` §4; parametre ↔ argüman eşlemesi ve hata kodları §6.
@@ -176,9 +199,9 @@ verilince gönderir → FM varsayılanı: merge açık, yeniden kurma yok).
 
 Sonucu okuma:
 - `ok:true` yalnız `ev_rc == 0` ve (WRITE'ta) `nav_remap≠OFF`. `ev_message` kırpılmaz; `signals` altındaki `nav_remap`, `cua_merge`,
-  `fields`, `donor`, `dikkat[]` değerlerini `screen-gen-kit.md` §3 tablosuyla kıyasla.
+  `menu`, `fields`, `donor`, `dikkat[]` değerlerini `screen-gen-kit.md` §3 tablosuyla kıyasla.
 - `error: screen_gen_rc` → `ev_rc_band` + `ev_rc_note` (`bilesik` 1-18: rc=2 "ekran zaten var" olabilir, karar kullanıcıyla ·
-  `fields_invalid` 5 · `donor_fetch` 101-113 · `donor_status_missing` 120-130 · `merge_fetch` 202-213 · `dynpro_invalid` 300 · `zy_guard` 301).
+  `fields_invalid` 5 · `donor_fetch` 101-113 · `donor_status_missing` 120-130 · `merge_fetch` 202-213 · `dynpro_invalid` 300 · `zy_guard` 301 · `mode_invalid` 302).
 - `error: nav_remap_off` → çağrı yanlış; ekranı kullanmadan düzelt. `error: soap_fault` → mesajı oku, Adım 5-6 ölçümünü tekrarla.
   `error: ev_rc_missing` → yanıtta `EV_RC` yok; FM imzasını kaynağından kıyasla (Adım 0).
 - `warnings` → ölçülemeyen sinyal ya da açıkça verilmiş yıkıcı argüman; "tamam" sayma.
@@ -190,6 +213,10 @@ tablo editöründen) → çalıştır → `EV_RC` + `EV_MESSAGE`'ı **tamamını
 çıkıp çıkmadığı **ölçülmedi** → ilk denemeyi TEMP1 (tek ekran, buton/alan yok) ile yap, sonucu `%remember` ile kaydet.
 Kontrol: `EV_RC` bandı + `nav_remap=ON(…)` + `cua_merge=…` (`screen-gen-kit.md` §3).
 
+**Hiçbir şey yazmayan ilk deneme (Yol A, isteğe bağlı):** `IV_PROGRAM='ZBC000_YOKPROBE'` (var olmayan Z adı), `IV_MODE='HAYIR'` → `EV_RC=302`
+beklenir (kitte ÖLÇÜLMEDİ). ⚠ Önce Adım 6'daki `adt_get func` ile aktif kaynakta `ev_rc = 302` dalını **gör**: eski sürümde aynı çağrı `WRITE`
+dalına girer. Araç bu değeri göndermez (`invalid_argument`).
+
 **Yol B — Screen Painter + Menu Painter (elle, üreteçsiz):** `references/dynpro-gui-status.md` §2 tarifini ekran başına
 somut değerlerle ver: ekran no, tip Normal, akış `MODULE status_<n>` / `user_command_<n>`, CONTAINER ekranında custom
 control `CC_ALV` (satır/sütun 1/1, boy 200×255, yeniden boyutlanma dikey+yatay açık), status `STAT<n>` (F3 `BACK`,
@@ -199,7 +226,7 @@ alanlar (`screen-gen-kit.md` §4). Kaydet → üret → KAPAT.
 **Başka bir RFC test yolu** (sistemde çalışan başka bir RFC istemcisi) kullanıcıda varsa aynı parametrelerle kullanılabilir —
 bu kitte **denenmedi**.
 
-⛔ `IV_CUA_MERGE` / `cua_merge`'i boş/`-` gönderme (diğer ekranların status'ünü **siler**) · `IV_RECREATE='X'` / `recreate:"X"` ve
+⛔ `IV_CUA_MERGE` / `cua_merge`'i boş/`-` gönderme (diğer ekranların status'ünü ve programın menülerini **siler**) · `IV_RECREATE='X'` / `recreate:"X"` ve
 `IV_MODE='DELETE'` / `mode:"DELETE"` ekranı siler (INSERT düşerse ekran kaybolur) · `IV_PROGRAM` Z/Y dışı → FM'de `EV_RC=301`
 (korumayı **var olmayan** adla dene); Yol 0'da Z/Y dışı `program`/`fm_name` zaten kapıda `ADR_0005_A` ile reddedilir.
 

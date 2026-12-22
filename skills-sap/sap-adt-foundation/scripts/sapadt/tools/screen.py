@@ -33,7 +33,9 @@ FIELD_ORDER = ("CONT_TYPE", "CONT_NAME", "NAME", "TYPE", "FORMAT", "LENGTH", "VI
                "LINE", "COLUMN", "TEXT", "FROM_DICT", "INPUT_FLD", "OUTPUT_FLD",
                "REQU_ENTRY", "POSS_ENTRY", "MATCHCODE", "CONV_EXIT", "REF_FIELD", "GROUP1")
 BUTTON_ORDER = ("FCODE", "TEXT", "ICON", "QUICKINFO", "FKEY")
-MODLAR = ("WRITE", "READ", "DELETE")               # howto §2 #7
+# howto §2 #7. Üretecin CUA_READ/MENU kipleri BİLEREK yok: MENU SAP'ye yazar; eski üreteç sürümü tanımadığı kipi
+# sessizce WRITE sayar. Gerekçe: IMPLEMENTATION.md §14.5.
+MODLAR = ("WRITE", "READ", "DELETE")
 EKRAN_TIPLERI = ("DOCKING", "CONTAINER")            # howto §2 #5
 _TEK_KARAKTER = {                                   # howto §2 #8, #11, #12 (+ §2.2 polarite)
     "recreate": ("X", " "),
@@ -91,18 +93,24 @@ def yanit_ayristir(metin: str) -> dict:
     return out
 
 
-def rc_bandi(rc: int | None, alan_verildi: bool) -> tuple[str, str]:
-    """howto §2.4 bantları → (kod, açıklama). Bantlar ARALIKTIR; sonuç screen rc ile toplanır."""
+def rc_bandi(rc: int | None, alan_verildi: bool, kip: str = "WRITE") -> tuple[str, str]:
+    """howto §2.4 bantları → (kod, açıklama). WRITE bantları ARALIKTIR (screen rc ile toplanır); READ'de rc =
+    `RPY_DYNPRO_READ` sonucu (2 = not_found); DELETE'te üreteç yalnız 0 ya da 300+ döner."""
     if rc is None:
         return "olculemedi", "EV_RC yanıtta yok — sonuç ÖLÇÜLEMEDİ (başarı sayılmaz)."
     if rc == 0:
         return "ok", "Tüm adımlar 0."
-    if rc == 5 and alan_verildi:
+    if kip == "READ" and rc == 2:
+        return "screen_not_found", "Okunacak ekran (ya da program) yok — hiçbir şey yazılmadı; dynpro/program adını denetle."
+    if kip == "READ" and rc < 100:
+        return "read_failed", "Ekran okunamadı (RPY_DYNPRO_READ rc) — hiçbir şey yazılmadı; EV_MESSAGE'ı oku."
+    if kip == "WRITE" and rc == 5 and alan_verildi:
         return "fields_invalid", ("IT_FIELDS ön-doğrulaması — ekran YARATILMADI; kusurlu alan adları "
                                   "EV_MESSAGE'da (howto §4.5).")
-    if 1 <= rc <= 18:
-        return "bilesik", ("Bileşik kod: screen rc (0-10; 2 = ekran zaten var → alan/flow değişiminde "
-                           "recreate='X') + status (0-3) + generate (0-5). EV_MESSAGE'ı oku (howto §2.4).")
+    if kip == "WRITE" and 1 <= rc <= 18:
+        return "bilesik", ("Bileşik kod: screen rc (0-10) + status rc (0-3) + generate rc (0-5). Hangi adım olduğunu "
+                           "EV_MESSAGE'daki `screen(…) rc=`, `status(…) rc=`, `generate rc=` değerleri gösterir; yalnız "
+                           "screen rc=2 'ekran zaten var' demektir (alan/flow değişecekse recreate='X') (howto §2.4).")
     if 101 <= rc <= 113:
         return "donor_fetch", "Donör CUA fetch hatası (100+subrc) + screen rc (howto §2.4)."
     if 120 <= rc <= 130:
@@ -114,12 +122,14 @@ def rc_bandi(rc: int | None, alan_verildi: bool) -> tuple[str, str]:
         return "dynpro_invalid", "IV_DYNPRO 4 hane rakam değil — hiçbir adım koşmadı (howto §2.4)."
     if rc == 301:
         return "zy_guard", "FM'in Z/Y guard'ı: hedef program Z/Y değil — hiçbir adım koşmadı (howto §2.3)."
+    if rc == 302:
+        return "mode_invalid", "FM IV_MODE değerini tanımadı — hiçbir adım koşmadı (howto §2.4)."
     return "bilinmeyen", "Belgelenmiş bant dışında EV_RC — EV_MESSAGE'ı oku."
 
 
 _NAV = re.compile(r"nav_remap=(ON|OFF)\b[^\s;]*", re.I)
 _TOKENLER = {"cua_merge": re.compile(r"cua_merge=\S+"), "fields": re.compile(r"fields=\d+(?:\s+io_default=\d+)?"),
-             "donor": re.compile(r"donor=\S+")}
+             "menu": re.compile(r"menu_kept=\d+\s+stat_menu=\d+"), "donor": re.compile(r"donor=\S+")}
 
 
 def mesaj_sinyalleri(mesaj: str | None) -> dict:
@@ -188,7 +198,7 @@ def adt_screen_generate(
     YAZMA sınıfı (READ modu dahil — FM yazabilen bir üreteçtir). Hedef program ve FM Z/Y olmalı;
     WRITE/DELETE transport ister; WRITE `title` ister (master_language metni, kullanıcıdan).
     Varsayılanlar yıkıcı değildir: `cua_merge`/`recreate` verilmezse FM varsayılanı (merge AÇIK,
-    recreate yok) geçerlidir. `cua_merge=' '|'-'` diğer status/titlebar'ları SİLER; `recreate='X'`
+    recreate yok) geçerlidir. `cua_merge=' '|'-'` diğer status/titlebar'ları ve menüleri SİLER; `recreate='X'`
     ve `mode='DELETE'` ekranı siler — yalnız açıkça verildiğinde gönderilir.
 
     Argümanlar (howto §2): fm_name · program · title · dynpro (4 hane) · screen_type
@@ -247,16 +257,19 @@ def adt_screen_generate(
 
     uyarilar = []
     if tek.get("cua_merge") in (" ", "-"):
-        uyarilar.append("cua_merge KAPALI verildi — programın DİĞER status/titlebar'ları SİLİNİR (howto §5).")
+        uyarilar.append("cua_merge KAPALI verildi — programın DİĞER status/titlebar'ları ve menüleri SİLİNİR (howto §5).")
     if tek.get("recreate") == "X":
         uyarilar.append("recreate='X' — mevcut ekran silinip yeniden kurulur (howto §9).")
     if kip == "DELETE":
-        uyarilar.append("mode=DELETE — ekran silinir (RS_SCRP_DELETE; howto §9).")
+        uyarilar.append("mode=DELETE — ekran silinir (RS_SCRP_DELETE; howto §9). Üreteç silme hatasını BİLDİRMEZ "
+                        "(EV_RC=0 silindiğini kanıtlamaz) → aynı program/dynpro için mode='READ' ile doğrula: "
+                        "ev_rc_band=screen_not_found beklenir (ÖLÇÜLMEDİ). Başka sonuçta silmeyi tekrarlama, SE51'de bak.")
     if any(str(b.get("FKEY", "")).strip() for b in butonlar):
         uyarilar.append("FKEY dolu verildi — howto §3 boş bırakmayı önerir (donör pfk çakışması denenmedi).")
     if kip == "WRITE" and not (src_prog and str(src_prog).strip()):
-        uyarilar.append("src_prog verilmedi → FM'in varsayılan (minimal) donörü; PAI'si BACK/EXIT/CANCEL "
-                        "bekleyen programda butonlar tepkisiz kalabilir (howto §2.1).")
+        uyarilar.append("src_prog verilmedi → FM'in kendi varsayılan donörü (kitte SAPLKKBL/STANDARD; başka bir "
+                        "üreteçte farklı olabilir — o zaman BACK/EXIT/CANCEL tepkisiz kalabilir, howto §2.1). "
+                        "Uygulananı signals.donor gösterir.")
 
     skaler = [("IV_PROGRAM", str(program).strip().upper()), ("IV_DYNPRO", dyn)]
     if title is not None:
@@ -307,7 +320,7 @@ def adt_screen_generate(
     durum = int(getattr(r, "status_code", 0) or 0)
     ayr = yanit_ayristir(getattr(r, "text", "") or "")
     sinyal = mesaj_sinyalleri(ayr["ev_message"])
-    band, not_ = rc_bandi(ayr["ev_rc"], bool(alanlar))
+    band, not_ = rc_bandi(ayr["ev_rc"], bool(alanlar), kip)
     resp = {
         "ok": False, "fm_name": fm, "program": str(program).strip().upper(), "dynpro": dyn, "mode": kip,
         "http_status": durum, "ev_rc": ayr["ev_rc"], "ev_rc_band": band, "ev_rc_note": not_,
@@ -325,6 +338,10 @@ def adt_screen_generate(
         resp["message"] = ("Yanıtta EV_RC yok — sonuç ÖLÇÜLEMEDİ"
                            + (" (yanıt XML değil)" if ayr["parse_error"] else "") + "; başarı sayılmadı.")
         return redact.temizle(resp, _sirlar(adt))
+    # EV_RC≠0 iken de (ör. ekran zaten var, status yazıldı) CUA yazılmış olabilir → rc dalından ÖNCE.
+    if kip == "WRITE" and (sinyal["cua_merge"] or "").startswith("cua_merge=ok") and sinyal["menu"] is None:
+        resp["warnings"].append("Üreteç eski sürüm (yanıtta menu_kept yok) — hedef programın menüleri silinmiş "
+                                "olabilir; SE41'de bak, üreteci güncelle (sap-classic-abap DEPLOY.md Adım 0).")
     if ayr["ev_rc"] != 0:
         resp["error"] = "screen_gen_rc"
         resp["message"] = f"EV_RC={ayr['ev_rc']} ({band}): {not_}"

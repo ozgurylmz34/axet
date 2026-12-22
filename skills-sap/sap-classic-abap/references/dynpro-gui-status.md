@@ -76,7 +76,7 @@ numaralarının ekranla tuttuğunu kontrol eder; runtime davranışını (§7) g
 |---|---|
 | `sta`/`set` | donör status dışındaki satırları sil; status kodunu `STAT<n>` olarak yeniden adlandır |
 | `tit` | tamamen boşalt, yalnız `TIT<n>` (başlıklar status'tan bağımsız → güvenli; yapılmazsa donörün başlıkları programa sızar — ölçülen donörde 16) |
-| `men`/`mtx` (menü) + `but` (toolbar) | boşalt (görünür menü/toolbar gider); `adm-mencode`, `sta-butcode` temizle |
+| `men`/`mtx` (menü) + `but` (toolbar) | boşalt → **donörün** menüsü/toolbar'ı hedefe taşınmaz; `adm-mencode`, `sta-butcode` temizle. Hedef programın **kendi** menüleri merge'de geri yazılır (aşağıda) |
 | **`act`/`actcode`** | ⛔ **KORU.** Temizlenirse BACK/EXIT/CANCEL geçersiz olur → runtime `00256 "Geçerli bir işlev seçin"` (3-4 tur patinaj) |
 | `pfk` | yalnız nav eşlemesi açıkken: `03`→`BACK`, `15`→`EXIT`, `12`→`CANCEL` |
 | `fun` | BACK/EXIT/CANCEL yoksa ekle; tiplerini **normal**e zorla (donörde `EXIT` tip `E` gelir; `AT EXIT-COMMAND` yoksa işlenmez) |
@@ -86,6 +86,9 @@ numaralarının ekranla tuttuğunu kontrol eder; runtime davranışını (§7) g
 **CUA program geneline aittir:** `RS_CUA_INTERNAL_WRITE` programın **tüm** CUA'sını değiştirir (delta değil). Aynı
 programda birden çok ekran varsa önce mevcut CUA okunur, yeni status yanına eklenir (merge). Merge kapalı yazım diğer
 status/başlıkları **siler** — kontrollü karşıt testle ölçüldü (`FUN 186→185`, `BUT 1→0`). Her ekran kendi set kodlarını alır.
+Merge hedefin **menülerini de** kapsamalıdır: `men`/`mtx` geri yazılır, menü varsa `adm-mencode` hedefin değeri olur, yeniden üretilen
+status'ün eski menü çubuğu satırları (`act`) yeni koda taşınır. Yalnız `act` geri yazılırsa var olmayan menüye işaret eden satır kalır.
+Template kiti bunu yapar (izi: `menu_kept=` / `stat_menu=`); kitin önceki sürümü menüleri siliyordu (`screen-gen-kit.md` §3).
 
 **Donör seçimi:**
 - Standart `SAPLKKBL` / `STANDARD` ("Standard for General List Output"): BACK/EXIT içerir, ama büyük bir fonksiyon havuzu
@@ -100,7 +103,7 @@ status/başlıkları **siler** — kontrollü karşıt testle ölçüldü (`FUN 
 **Kaynak ekibin üreteç FM'inin arayüzü (örnek bir uygulama — sistemindeki FM'in imzasını kaynağından oku):**
 hedef program (**Z/Y koruması**: değilse hiçbir şey yazmadan döner; korumayı **var olmayan** bir adla dene, gerçek standart
 programla değil) · ekran no (**tam 4 hane**, değilse hiçbir adım koşmaz) · transport · başlık metni · ekran tipi
-(`DOCKING` / `CONTAINER`) · custom control adı · mod (`WRITE` / `READ` / `DELETE`) · yeniden kur bayrağı · donör program +
+(`DOCKING` / `CONTAINER`) · custom control adı · mod (`WRITE` / `READ` / `DELETE` / `CUA_READ` / `MENU`; listede olmayan değer reddedilir) · yeniden kur bayrağı · donör program +
 status · CUA merge bayrağı (**tanınmayan değer açık bırakır + uyarır**; boş/`-` gerçekten siler) · nav eşlemesi (otomatik /
 zorla aç / zorla kapa) · dönüş kodu + tanı mesajı · toolbar buton tablosu (`FCODE`, `TEXT`, `ICON`, `QUICKINFO`, `FKEY`) ·
 alan tablosu (`RPY_DYFATC` ile aynı alan adları).
@@ -156,7 +159,7 @@ Nav fonksiyonları normal tip + `user_command_<n>`; ESC = F12 = CANCEL. Tip `E` 
 - CUA içeriği RFC ile **okunabilir**: `RS_CUA_INTERNAL_FETCH` `TFDIR-FMODE='R'` (ölçüldü) — `STA FUN MEN MTX ACT BUT PFK SET DOC TIT BIV`
   11 tablo etiketi boş olarak gönderilmek şartıyla. `RS_CUA_INTERNAL*` ailesinde RFC-enabled olan **yalnız `_FETCH`** →
   RFC'den CUA okunur, yazılamaz. (aXet CLI'de genel SOAP-RFC çağrı aracı yok — `adt_screen_generate` yalnız üreteç FM'ini çağırır;
-  üreteçte `mode="READ"` dökümü kullanılabilir; `adt_sql_query` ile `TFDIR` okunabilir.)
+  üreteçte `mode="READ"` dökümü kullanılabilir; tam döküm = `CUA_READ` kipi, araca açık değil — `screen-gen-kit.md` §3.1; `adt_sql_query` ile `TFDIR` okunabilir.)
 - Beklenmeyen sayı çıkınca ilk soru "ne değişti?" değil "**bu sayı neyi sayıyor?**".
 
 ## 7. Runtime — yalnız çalıştırarak görülür
@@ -173,6 +176,7 @@ karakter (ç/ğ/ı/İ/ö/ş/ü) görünümü statik okumayla kanıtlanamaz → g
 | GUI metinleri başka dilde | SOAP-RFC çağrısında `sap-language` yok |
 | Geri/Çıkış çalışmıyor, ekranda `&F…` fcode'ları | donör fcode'ları; `pfk` eşlemesi / donör seçimi (§3) |
 | Diğer ekranların status/başlığı gitti | CUA merge kapalı yazıldı (§3) |
+| Elle yapılmış menü çubuğu yazımdan sonra gitti | üreteç eski sürüm (menü koruması yok) ya da merge kapalı → `screen-gen-kit.md` §3 |
 | ALV pencereyi doldurmuyor | custom control resize bayrakları yok (§4) |
 | Alan ekranında rc=6 | container modu + alan → docking; ya da `element_of='SCREEN'` verilmiş |
 | SOAP cevabında tablo boş, HTTP 200 | `TABLES` etiketleri boş olarak gönderilmemiş |

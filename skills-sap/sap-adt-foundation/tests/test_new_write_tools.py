@@ -623,6 +623,36 @@ class YeniYazmaYollari(unittest.TestCase):
         self.kaydet("D EV_RC yok → ev_rc_missing (başarı sayılmaz)", "ev_rc_missing", r.get("error"),
                     r.get("ok") is False and r.get("error") == "ev_rc_missing")
 
+    def test_D5_ekran_eski_uretec_menu_uyarisi(self):
+        ortak = "nav_remap=ON(F3); cua_merge=ok kept_status=1 kept_title=1"
+        for ad, rc, mesaj, beklenen in (
+                ("eski yanıt (menu_kept yok)", 0, ortak, True),
+                ("eski yanıt, EV_RC=2 (status yine yazıldı)", 2, ortak, True),
+                ("yeni yanıt", 0, ortak + " menu_kept=2 stat_menu=1", False),
+                ("ilk üretim (cua_merge=none)", 0, "nav_remap=ON(F3); cua_merge=none(ilk uretim)", False)):
+            self.kur(lambda c, rc=rc, mesaj=mesaj: self._soap(rc, mesaj))
+            r = self.screen.adt_screen_generate("ZAXET_FM_SCREEN_GEN", "ZAXET_P_EKRAN", title="T", transport=TR,
+                                                src_prog="SAPLKKBL", src_status="STANDARD")
+            var = any("eski sürüm" in w and "SE41" in w for w in r.get("warnings", []))
+            self.kaydet(f"D ekran menü uyarısı: {ad}", beklenen, var, var is beklenen)
+
+    def test_D6_ekran_rc_bandi_kipe_bakar(self):
+        def cagir(rc, mesaj, **kw):
+            self.kur(lambda c: self._soap(rc, mesaj))
+            return self.screen.adt_screen_generate("ZAXET_FM_SCREEN_GEN", "ZAXET_P_EKRAN", **kw)
+        r = cagir(2, "RPY_DYNPRO_READ subrc=2", mode="READ")
+        self.kaydet("D ekran READ EV_RC=2 → ekran yok, recreate önerilmez", "screen_not_found", r.get("ev_rc_band"),
+                    r.get("ok") is False and r.get("ev_rc_band") == "screen_not_found"
+                    and "recreate" not in json.dumps(r, ensure_ascii=False))
+        r = cagir(3, "RPY_DYNPRO_READ subrc=3", mode="READ")
+        self.kaydet("D ekran READ EV_RC=3 → read_failed", "read_failed", r.get("ev_rc_band"), r.get("ev_rc_band") == "read_failed")
+        r = cagir(2, "screen(P/0100) rc=2; status(S) rc=0", title="T", transport=TR)
+        self.kaydet("D ekran WRITE EV_RC=2 → bilesik (kontrol)", "bilesik", r.get("ev_rc_band"),
+                    r.get("ev_rc_band") == "bilesik" and "recreate" in r["ev_rc_note"])
+        r = cagir(0, "Dynpro P/0100 silindi", mode="DELETE", transport=TR)
+        self.kaydet("D ekran DELETE → READ ile doğrula uyarısı", "uyarı var", r.get("warnings"),
+                    any("mode='READ'" in w and "screen_not_found" in w for w in r["warnings"]))
+
     def test_D3_ekran_ag_oncesi_redler(self):
         adt, _ = self.kur(lambda c: AssertionError("ağ"))
         s = self.screen.adt_screen_generate
@@ -634,6 +664,8 @@ class YeniYazmaYollari(unittest.TestCase):
             ("WRITE title yok", s("ZAXET_FM", "ZAXET_P", transport=TR), "ADR_0005_D"),
             ("dynpro 100", s("ZAXET_FM", "ZAXET_P", title="T", transport=TR, dynpro="100"), "invalid_argument"),
             ("mode uydurma", s("ZAXET_FM", "ZAXET_P", mode="SIL", transport=TR), "invalid_argument"),
+            ("mode MENU (üreteç kipi, araca açık değil)", s("ZAXET_FM", "ZAXET_P", title="T", mode="menu", transport=TR), "invalid_argument"),
+            ("mode CUA_READ", s("ZAXET_FM", "ZAXET_P", mode="CUA_READ"), "invalid_argument"),
             ("recreate Q", s("ZAXET_FM", "ZAXET_P", title="T", transport=TR, recreate="Q"), "invalid_argument"),
             ("CONTAINER + fields", s("ZAXET_FM", "ZAXET_P", title="T", transport=TR, screen_type="container",
                                      fields=[{"NAME": "X"}]), "invalid_argument"),
