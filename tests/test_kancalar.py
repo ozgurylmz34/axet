@@ -480,6 +480,19 @@ class OturumOzetiTest(KancaTest):
         self.assertIn("bitmedi. Oturum özetini kendin çalıştır", c)
         self.assertLess(sure, 6)
 
+    def test_uzun_ozette_hicbir_bolum_dusmez(self):
+        """Sondan kesmek sağlık, SAP ve iş listesini düşürüyordu; model boşluğu eski özetten dolduruyordu."""
+        import oturum_ozeti as oo
+        self.assertEqual(oo.kisalt("KISA:\n  a"), "KISA:\n  a")
+        uzun = "\n".join(["DURUM ÇAPASI (git):", "  dal: main", "", "TEMPLATE:"] +
+                         [f"  WARN kalem {i} " + "x" * 90 for i in range(150)] +
+                         ["", "SAĞLIK:", "  FAIL: " + "y" * 900, "", "SAP:", "  profil: s4_private/2025", "",
+                          "İŞ LİSTESİ:", "  Aktif işler: 3"])
+        k = oo.kisalt(uzun)
+        self.assertLessEqual(len(k), oo.AZAMI)
+        for parca in ("dal: main", "WARN kalem 0 ", "satır daha", "FAIL: yyy", "profil: s4_private/2025", "Aktif işler: 3"):
+            self.assertIn(parca, k)
+
     def test_ozet_betigi_hata_verirse_soylenir(self):
         import oturum_ozeti as oo
         self.yaz(self.tmp / "AGENTS.md", "session_brief.py\n")
