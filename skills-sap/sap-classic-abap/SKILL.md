@@ -88,7 +88,8 @@ description: >
   Painter (SE51) + Menu Painter (SE41) adımlarını somut değerlerle tarif et.
 - **Üreteç kiti:** sistemde üreteç yoksa ve ortak araç kurulması kullanıcıca onaylanırsa `templates/screen-gen/` (yapılar,
   tablo tipleri, fonksiyon grubu, `ZBC000_FM_SCREEN_GEN`) → sıra ve kim-ne-yapar `templates/screen-gen/DEPLOY.md` (yapılar, tablo
-  tipi kabukları, FUGR/FM, programlar ve ekran üretimi CLI; paket ve RFC işareti kullanıcı). Parametreler, `EV_RC`/`nav_remap=ON`
+  tipi kabukları, FUGR/FM, programlar ve ekran üretimi CLI; paket, RFC işareti ve FUGR metin havuzu kullanıcı). Sistemdeki üreteç eskiyse
+  (`ev_rc = 302` yok) `WRITE` programın menülerini siler → `DEPLOY.md` Adım 0. Parametreler, `EV_RC`/`nav_remap=ON`
   sinyali, şablon başına çağrı değerleri → `references/screen-gen-kit.md`. Kit SAP'de derlenmedi (DOĞRULANMADI).
 - **Kullanıcıdan:** ekran numarası, başlık/status metinleri, buton fcode+metinleri, DDIC yapısı ve alan adları.
 - **Doğrula:** program ↔ ekran numaraları (`STAT<n>`/`TIT<n>`/`status_<n>`) tutarlı; `act` korunmuş; runtime'da `00256`/`00264`
@@ -122,11 +123,11 @@ description: >
 | `references/checklists.md` | klasik dialog programı ön kontrol listesi (5 faz) |
 | `references/known-errors-classic.md` | belirti → dosya/bölüm indeksi |
 | `%sap-dev` → `references/clean-abap.md` | ABAP stili (yalnız yeni/değişen satır): Clean ABAP + OO alt kümesi, CLN-nn / OO-n; kapı değil, incelemede `ÖNERİ`; bu skill'in kuralları (ALV satır içi, include yapısı) önceliklidir — ayıklananlar §1 |
-| `references/screen-gen-kit.md` | ekran üreteci kiti: 16 parametre, `EV_RC` bantları + `nav_remap=ON` sinyali, dört şablonun üreteç çağrıları, hangi şablondan başla, kite özgü tuzaklar, kaynaktan fark |
+| `references/screen-gen-kit.md` | ekran üreteci kiti: 16 parametre, `EV_RC` bantları + `nav_remap=ON` sinyali, menü koruması, `CUA_READ`/`MENU` kipleri, dört şablonun üreteç çağrıları, hangi şablondan başla, kite özgü tuzaklar, kaynaktan fark |
 | `templates/classic-alv-list.prog.abap` | ALV liste programı **iskeleti** (tek gövde gösterir; gerçek programda include'lara bölünür) |
 | `templates/classic-dynpro-dialog.prog.abap` | tek kayıtlık modal diyalog ekranı şablonu |
 | `templates/alv-temp1-docking.prog.abap` · `alv-temp2-custom-container` · `alv-temp3-split-master-detail` · `alv-temp4-screen-gen-demo` | `ZBC000_P_ALV_TEMP1..4`: ekranı üreteçle üretilmiş **çalışır tek gövde demolar** (docking · custom container · split · buton + alan + çok ekran) |
-| `templates/screen-gen/` | kurulabilir üreteç kiti: iki yapı DDL, `table-types.md`, FUGR ana program + TOP, `ZBC000_FM_SCREEN_GEN.func.abap`, `DEPLOY.md` (sıra + CLI/kullanıcı dağılımı) |
+| `templates/screen-gen/` | kurulabilir üreteç kiti: iki yapı DDL, `table-types.md`, FUGR ana program + TOP, `ZBC000_FM_SCREEN_GEN.func.abap`, metin havuzu `ZBC000_FG_SCREEN_GEN.textpool.txt`, `DEPLOY.md` (sıra + CLI/kullanıcı dağılımı) |
 | `scripts/scaffold_classic_program.py` | yerel program + include iskeleti ve CLI sırası (SAP'ye yazmaz) |
 
 ## Rules

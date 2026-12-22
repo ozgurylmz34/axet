@@ -634,6 +634,8 @@ class YeniYazmaYollari(unittest.TestCase):
             ("WRITE title yok", s("ZAXET_FM", "ZAXET_P", transport=TR), "ADR_0005_D"),
             ("dynpro 100", s("ZAXET_FM", "ZAXET_P", title="T", transport=TR, dynpro="100"), "invalid_argument"),
             ("mode uydurma", s("ZAXET_FM", "ZAXET_P", mode="SIL", transport=TR), "invalid_argument"),
+            ("mode MENU (üreteç kipi, araca açık değil)", s("ZAXET_FM", "ZAXET_P", title="T", mode="menu", transport=TR), "invalid_argument"),
+            ("mode CUA_READ", s("ZAXET_FM", "ZAXET_P", mode="CUA_READ"), "invalid_argument"),
             ("recreate Q", s("ZAXET_FM", "ZAXET_P", title="T", transport=TR, recreate="Q"), "invalid_argument"),
             ("CONTAINER + fields", s("ZAXET_FM", "ZAXET_P", title="T", transport=TR, screen_type="container",
                                      fields=[{"NAME": "X"}]), "invalid_argument"),

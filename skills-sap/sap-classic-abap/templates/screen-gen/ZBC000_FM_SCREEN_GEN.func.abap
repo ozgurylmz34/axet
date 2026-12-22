@@ -28,8 +28,9 @@ FUNCTION zbc000_fm_screen_gen
 * ZBC000_S_SCREEN_BUTTON, ZBC000_S_SCREEN_FIELD.
 * DOĞRULANMADI: bu kopya SAP'de derlenmedi / canlı çalıştırılmadı. Kaynak
 * ekipte canlı çalışan sürümden yalnız obje adları, varsayılan donör
-* (c_def_src_prog + IV_SRC_STATUS varsayılanı), bir mesaj metnindeki karar
-* atfı ve yorumlar değiştirildi (references/screen-gen-kit.md §8).
+* (sabitler, IV_SRC_STATUS varsayılanı, DONÖR COZUMLEMESI), bir mesaj
+* metnindeki karar atfı ve yorumlar farklıdır (references/screen-gen-kit.md §8).
+* TEXT-m01..m07 fonksiyon grubunun metin havuzundadır; dosya ZBC000_FG_SCREEN_GEN.textpool.txt.
 *======================================================================
 * PARAMETRE NOTLARI (imza blogunun ICINE yorum konmaz — ADT'nin imza
 * ayristiricisiyla test edilmedigi icin bilerek disarida tutuldu).
@@ -93,7 +94,9 @@ FUNCTION zbc000_fm_screen_gen
 * ver (remap o donörde OTOMATIK kapali kalir -- bkz. IV_NAV_REMAP).
 * HER SEY IV_DYNPRO'ya gore DINAMIK: screen no + flow modulleri (status_<n>/user_command_<n>)
 * + status (STAT<n>) + title (TIT<n>). Farkli ekran icin FM kodu DEGISMEZ. IV_MODE:
-* WRITE (uret) / READ (oku) / DELETE (sil).
+* WRITE (uret) / READ (oku) / DELETE (sil) / CUA_READ (CUA dokumu) / MENU (tek status'a
+* menu ekle). Deger BUYUK HARFE normalize edilir, bos = WRITE; listede OLMAYAN deger
+* HICBIR SEY YAPMADAN EV_RC=302 doner (eskiden sessizce WRITE'a duserdi).
 * classrun bu iki adimi YAPAMAZ (dialog sart -> "Session Timed Out"). Recete:
 * references/screen-gen-kit.md · references/dynpro-gui-status.md.
 * IT_BUTTONS (TABLES, opsiyonel): cagiran OZEL app-toolbar butonlari verirse status'a
@@ -119,10 +122,12 @@ FUNCTION zbc000_fm_screen_gen
 *   kullanilir, donör SECIMI icin DEGIL.
     c_legacy_prog   TYPE scrhprog         VALUE 'SAPLKKBL',
     c_legacy_status TYPE rsmpe_sta-code   VALUE 'STANDARD',
-*   Varsayilan donör (IV_SRC_PROG bos gelirse atanir). Kit farki: kaynakta bir
-*   musteri programi idi; burada her sistemde bulunan standart SAPLKKBL.
-*   IV_SRC_STATUS varsayilani 'STANDARD' ile birlikte legacy donörü verir.
-    c_def_src_prog  TYPE scrhprog         VALUE 'SAPLKKBL',
+*   Varsayilan donör ikilisi (IV_SRC_PROG bos gelirse atanir). Kit farki: kaynakta bir
+*   musteri programi idi; burada her sistemde bulunan standart SAPLKKBL/STANDARD.
+*   Status yalniz IV_SRC_STATUS BOS geldiyse c_def_src_status olur (cagiranin verdigi
+*   status degistirilmez; o donörde yoksa EV_RC=120 ile gurultulu doner).
+    c_def_src_prog   TYPE scrhprog        VALUE 'SAPLKKBL',
+    c_def_src_status TYPE rsmpe_sta-code  VALUE 'STANDARD',
 *   Dynpro'nun KENDISI = "kok container". Tipi icin 3 esdeger deger mesru gorunuyor
 *   (' ' | 'DYNPRO' | 'SCREEN'), adi 'SCREEN'. Dayanak: type-pool RPYTY
 *   (rpyty_dynp_ctype-root/-dynpro/-screen) + LSIFPTOP CONT_SCREEN_NAME.
@@ -132,8 +137,11 @@ FUNCTION zbc000_fm_screen_gen
 *   IT_FIELDS ile canli alan ekrani uretilerek olculdu ve kabul edildi.
 *   Hata modu GURULTULU: rc=6 (illegal_field_value) veya rc=7 (field_not_allowed)
 *   gelirse sirasiyla ' ' ve 'DYNPRO' denenir -> sessiz bozulma yok.
-    c_cont_root  TYPE scrctype        VALUE 'SCREEN',
-    c_cont_rname TYPE scrcname        VALUE 'SCREEN'.
+    c_cont_root     TYPE scrctype        VALUE 'SCREEN',
+    c_cont_rname    TYPE scrcname        VALUE 'SCREEN',
+*   Menu satiri referans tipi "fonksiyon" (RSMPECON con_inttype_function = 'F';
+*   'M' = alt menu, 'S' = ayrac). MENU kipi ve WRITE menu korumasi kullanir.
+    c_men_ref_fun   TYPE rsmpe_men-ref_type VALUE 'F'.
 * CUA MERGE: CUA program GENELINE aittir ve RS_CUA_INTERNAL_WRITE
 * programin TUM CUA'sini degistirir (delta DEGIL). Bu yuzden FM, yazmadan once
 * hedef programin MEVCUT CUA'sini okuyup yeni status'un yanina EKLER -> ayni
@@ -147,27 +155,27 @@ FUNCTION zbc000_fm_screen_gen
   DATA: l_status TYPE rsmpe_sta-code,
         l_tit    TYPE rsmpe_tit-code.
 
-  DATA: ls_header TYPE rpy_dyhead,
-        lt_cont   TYPE dycatt_tab,
-        lt_f2c    TYPE dyfatc_tab,
-        lt_flow   TYPE STANDARD TABLE OF rpy_dyflow,
-        ls_flow   TYPE rpy_dyflow,
-        l_screen_rc TYPE i,
-        l_stat_rc   TYPE i,
-        l_gen_rc    TYPE i,
-        adm  TYPE rsmpe_adm,
-        sta  TYPE STANDARD TABLE OF rsmpe_stat,
-        fun  TYPE STANDARD TABLE OF rsmpe_funt,
-        men  TYPE STANDARD TABLE OF rsmpe_men,
-        mtx  TYPE STANDARD TABLE OF rsmpe_mnlt,
-        act  TYPE STANDARD TABLE OF rsmpe_act,
-        but  TYPE STANDARD TABLE OF rsmpe_but,
-        pfk  TYPE STANDARD TABLE OF rsmpe_pfk,
-        sett TYPE STANDARD TABLE OF rsmpe_staf,
-        doc  TYPE STANDARD TABLE OF rsmpe_atrt,
-        tit  TYPE STANDARD TABLE OF rsmpe_titt,
-        biv  TYPE STANDARD TABLE OF rsmpe_buts,
-        l_trkey TYPE trkey,
+  DATA: ls_header      TYPE rpy_dyhead,
+        lt_cont        TYPE dycatt_tab,
+        lt_f2c         TYPE dyfatc_tab,
+        lt_flow        TYPE STANDARD TABLE OF rpy_dyflow,
+        ls_flow        TYPE rpy_dyflow,
+        l_screen_rc    TYPE i,
+        l_stat_rc      TYPE i,
+        l_gen_rc       TYPE i,
+        adm            TYPE rsmpe_adm,
+        sta            TYPE STANDARD TABLE OF rsmpe_stat,
+        fun            TYPE STANDARD TABLE OF rsmpe_funt,
+        men            TYPE STANDARD TABLE OF rsmpe_men,
+        mtx            TYPE STANDARD TABLE OF rsmpe_mnlt,
+        act            TYPE STANDARD TABLE OF rsmpe_act,
+        but            TYPE STANDARD TABLE OF rsmpe_but,
+        pfk            TYPE STANDARD TABLE OF rsmpe_pfk,
+        sett           TYPE STANDARD TABLE OF rsmpe_staf,
+        doc            TYPE STANDARD TABLE OF rsmpe_atrt,
+        tit            TYPE STANDARD TABLE OF rsmpe_titt,
+        biv            TYPE STANDARD TABLE OF rsmpe_buts,
+        l_trkey        TYPE trkey,
 *       MEVCUT (hedef programin) CUA'si — MERGE icin AYRI tablolara okunur.
 *       ⚠ AYRI olmak ZORUNDA: RS_CUA_INTERNAL_FETCH ilk isi olarak cikti
 *       tablolarini REFRESH eder [KANIT: RS_CUA_INTERNAL_FETCH:63] -> donörden
@@ -189,30 +197,30 @@ FUNCTION zbc000_fm_screen_gen
 *           REPLACE eder = bu FM'in var olma sebebi olan SESSIZ CUA KAYBI.
 *           O durumda cagiran tarafta REFRESH ZORUNLU.
 *         [olculdu; standart kaynak SADECE OKUNDU]
-        o_adm  TYPE rsmpe_adm,
-        o_sta  TYPE STANDARD TABLE OF rsmpe_stat,
-        o_fun  TYPE STANDARD TABLE OF rsmpe_funt,
-        o_men  TYPE STANDARD TABLE OF rsmpe_men,
-        o_mtx  TYPE STANDARD TABLE OF rsmpe_mnlt,
-        o_act  TYPE STANDARD TABLE OF rsmpe_act,
-        o_but  TYPE STANDARD TABLE OF rsmpe_but,
-        o_pfk  TYPE STANDARD TABLE OF rsmpe_pfk,
-        o_sett TYPE STANDARD TABLE OF rsmpe_staf,
-        o_doc  TYPE STANDARD TABLE OF rsmpe_atrt,
-        o_tit  TYPE STANDARD TABLE OF rsmpe_titt,
-        o_biv  TYPE STANDARD TABLE OF rsmpe_buts,
+        o_adm          TYPE rsmpe_adm,
+        o_sta          TYPE STANDARD TABLE OF rsmpe_stat,
+        o_fun          TYPE STANDARD TABLE OF rsmpe_funt,
+        o_men          TYPE STANDARD TABLE OF rsmpe_men,
+        o_mtx          TYPE STANDARD TABLE OF rsmpe_mnlt,
+        o_act          TYPE STANDARD TABLE OF rsmpe_act,
+        o_but          TYPE STANDARD TABLE OF rsmpe_but,
+        o_pfk          TYPE STANDARD TABLE OF rsmpe_pfk,
+        o_sett         TYPE STANDARD TABLE OF rsmpe_staf,
+        o_doc          TYPE STANDARD TABLE OF rsmpe_atrt,
+        o_tit          TYPE STANDARD TABLE OF rsmpe_titt,
+        o_biv          TYPE STANDARD TABLE OF rsmpe_buts,
 *       MEVCUT CUA fetch sonucu. DORT AYRI DURUM -- birbirine KARISTIRMA:
 *         -1 = merge adimina HIC girilmedi (donör fetch basarisiz -> status adimi kosmadi)
 *          0 = mevcut CUA okundu, merge edildi
 *          1 = programin HENUZ CUA'si yok (not_found) -> merge ATLANDI, normal ilk uretim
 *         >1 = fetch HATASI -> asagida ERKEN CIKIS (yazilsaydi mevcut CUA silinirdi)
-        l_merge_rc  TYPE i,
-        l_merge_sta TYPE i,              " korunan YABANCI status sayisi (rapor)
-        l_merge_tit TYPE i,              " korunan YABANCI titlebar sayisi (rapor)
-        l_f2c_bad  TYPE string,          " on-dogrulamada takilan IT_FIELDS satirlari
-        l_ftype    TYPE scrntype,        " ETKIN alan tipi (bos ise default TEMPLATE)
-        l_io_def   TYPE i,               " I/O default'u UYGULANAN alan sayisi (raporlanir)
-        l_devcl_miss TYPE abap_bool,     " TADIR'da program kaydi YOK -> tr_key-devclass bos
+        l_merge_rc     TYPE i,
+        l_merge_sta    TYPE i,              " korunan YABANCI status sayisi (rapor)
+        l_merge_tit    TYPE i,              " korunan YABANCI titlebar sayisi (rapor)
+        l_f2c_bad      TYPE string,          " on-dogrulamada takilan IT_FIELDS satirlari
+        l_ftype        TYPE scrntype,        " ETKIN alan tipi (bos ise default TEMPLATE)
+        l_io_def       TYPE i,               " I/O default'u UYGULANAN alan sayisi (raporlanir)
+        l_devcl_miss   TYPE abap_bool,     " TADIR'da program kaydi YOK -> tr_key-devclass bos
         l_legacy_donor TYPE abap_bool,   " donör = SAPLKKBL/STANDARD mi (canlidan korundu)
         l_nav_remap    TYPE abap_bool,   " F3/Sh+F3/F12 -> BACK/EXIT/CANCEL uygulanacak mi
         l_setcode_miss TYPE string,      " donör status'te pfk/act set kodu YOK -> raporlanir
@@ -228,7 +236,20 @@ FUNCTION zbc000_fm_screen_gen
 *       alip da parametresinin taninmadigini ogrenemezse ikinci denemeyi ayni yanlisla
 *       yapar. Tek yerde kurulur, her cikis yolunda EV_MESSAGE'a eklenir.
         l_arg_diag     TYPE string,      " taninmayan giris uyarilari (tum cikis yollari)
-        l_prog_up      TYPE scrhprog.    " to_upper( IV_PROGRAM ) — Z/Y guard'i icin
+        l_prog_up      TYPE scrhprog,    " to_upper( IV_PROGRAM ) — Z/Y guard'i icin
+        l_mode         TYPE char10,      " to_upper( IV_MODE ), bos -> 'WRITE'
+*       --- WRITE MENU KORUMASI — yalniz l_merge_rc = 0 dalinda dolar ---
+        l_old_actcode  TYPE rsmpe_stat-actcode, " yeniden uretilen STAT<n>'in ESKI menu cubugu kodu
+        l_menu_kept    TYPE i,           " geri yazilan hedef menu sayisi (farkli men-code)
+        l_stat_menu    TYPE i,           " STAT<n> menu cubugunda korunan menu sayisi
+        l_menu_clash   TYPE i,           " donör/buton act satiri hedef menusune denk geldi
+        l_menu_funmiss TYPE i,           " fonksiyon menu satiri, fun'da karsiligi yok
+        l_menu_full    TYPE i,           " act no 99'u astigi icin tasinamayan menu
+        l_m_max        TYPE i,           " ACT<n> icindeki en buyuk sayisal act-no
+        l_m_no         TYPE i,
+        l_keep_no      TYPE n LENGTH 2,
+        lt_m_keep      TYPE STANDARD TABLE OF rsmpe_act WITH EMPTY KEY,
+        lt_m_menus     TYPE HASHED TABLE OF rsmpe_men-code WITH UNIQUE KEY table_line.
 
   CLEAR: ev_rc, ev_message.
 
@@ -262,8 +283,29 @@ FUNCTION zbc000_fm_screen_gen
     RETURN.
   ENDIF.
 
+*--- IV_MODE NORMALIZASYONU + BEYAZ LISTE ---------------------------
+* Eski davranis: dallar 'CUA_READ'/'MENU'/'READ'/'DELETE' ile BUYUK HARF karsilastirip
+* digerlerini sessizce WRITE'a dusuruyordu -> 'cua_read' ya da 'reda' gibi bir OKUMA
+* istegi hedef programa dynpro + CUA YAZIYORDU (rc=0). Artik: BUYUK HARFE normalize
+* edilir (IV_MODE'un kendisi degismez), bos = WRITE (DEFAULT 'WRITE' ile ayni sonuc),
+* listede olmayan deger HICBIR ADIM KOSMADAN EV_RC=302 ile reddedilir.
+* EV_RC bandi: 302 = giris parametresi gecersiz (300 IV_DYNPRO / 301 IV_PROGRAM ile ayni
+* bant; tek basina doner).
+  l_mode = to_upper( iv_mode ).
+  IF l_mode IS INITIAL.
+    l_mode = 'WRITE'.
+  ENDIF.
+  IF l_mode <> 'WRITE' AND l_mode <> 'READ' AND l_mode <> 'DELETE'
+     AND l_mode <> 'CUA_READ' AND l_mode <> 'MENU'.
+    ev_rc = 302.
+    ev_message = |IV_MODE gecersiz ('{ iv_mode }') -- HICBIR SEY YAPILMADI. | &&
+                 |Gecerli kipler: WRITE / READ / DELETE / CUA_READ / MENU (bos = WRITE). | &&
+                 |Taninmayan kip eskiden sessizce yazici WRITE'a dusuyordu.|.
+    RETURN.
+  ENDIF.
+
 * L_MERGE_RC baslangici -1 = "merge adimina HIC girilmedi". 0 OLAMAZ: 0'in anlami
-* "mevcut CUA okundu ve merge edildi"dir -> donör fetch'i basarisiz olup (satir ~444)
+* "mevcut CUA okundu ve merge edildi"dir -> donör fetch'i basarisiz olup (asagida)
 * status adimina hic girilmediginde sonuc mesaji merge hic kosmadigi halde
 * `cua_merge=ok kept_status=0` derdi (kanitsiz guven). Uc durum artik ayirt edilir.
   l_merge_rc = -1.
@@ -311,8 +353,14 @@ FUNCTION zbc000_fm_screen_gen
 *--- DONÖR COZUMLEMESI -------------------------------------------------------
 * IV_SRC_PROG bos gelirse varsayilan donör (c_def_src_prog) atanir. Blok HER dala
 * (READ/DELETE dahil) ulasabilsin diye IV_DYNPRO dogrulamasindan ONCE durur.
+* IV_SRC_STATUS'un imza varsayilani zaten 'STANDARD'dir; ic IF yalniz ACIKCA BOS
+* gonderilen status'u (RFC'de bos etiket) tamamlar. EV_MESSAGE `donor=` token'i
+* uygulanan ikiliyi gosterir.
   IF iv_src_prog IS INITIAL.
     iv_src_prog = c_def_src_prog.
+    IF iv_src_status IS INITIAL.
+      iv_src_status = c_def_src_status.
+    ENDIF.
   ENDIF.
   l_legacy_donor = COND abap_bool( WHEN iv_src_prog = c_legacy_prog AND iv_src_status = c_legacy_status
                                      THEN abap_true ELSE abap_false ).
@@ -334,7 +382,7 @@ FUNCTION zbc000_fm_screen_gen
 * Butcode asagida |B{ iv_dynpro+1(3) }| ile uretilir. SCRFDYNNR CHAR 4'tur ve cagiran
 * SOLA DAYALI '300' verirse alan '300 ' olur -> +1(3) = '00 ' -> '400 ' ile AYNI
 * butcode ('B00 ') -> iki ekran ayni app-toolbar'i paylasir = bu FM'de zaten bir kez
-* duzeltilen toolbar-cakismasi sinifinin ta kendisi (satir ~458). Ayrica status/titlebar
+* duzeltilen toolbar-cakismasi sinifinin ta kendisi (asagidaki butcode notu). Ayrica status/titlebar
 * adlari (STAT300) dynpro'nun gercek adiyla (0300) uyusmaz.
 * SESSIZ NORMALIZASYON YERINE GURULTULU RED secildi -- gerekce:
 *   (a) IV_DYNPRO ~20 yerde kullaniliyor (flow modul adlari, ls_header-screen, STAT/TIT,
@@ -356,9 +404,171 @@ FUNCTION zbc000_fm_screen_gen
   l_status = |STAT{ iv_dynpro }|.
   l_tit    = |TIT{ iv_dynpro }|.
 
+*--- CUA_READ/MENU: mevcut menüsüz tek status için açık, eklemeli işlem --------
+* MENU ekranı yeniden üretmez. WRITE, hedefte var olan menüleri (bu kiple eklenen
+* ya da SE41'de yapılan) korur — bkz. "MENU KORUMASI" blokları.
+* Referans tipleri RSMPECON ve SMPI/GEN_ACT/GEN_MEN kaynaklarından doğrulandı.
+  IF l_mode = 'CUA_READ' OR l_mode = 'MENU'.
+    CALL FUNCTION 'RS_CUA_INTERNAL_FETCH'
+      EXPORTING
+        program         = iv_program
+        language        = sy-langu
+        state           = 'A'
+      IMPORTING
+        adm             = adm
+      TABLES
+        sta             = sta
+        fun             = fun
+        men             = men
+        mtx             = mtx
+        act             = act
+        but             = but
+        pfk             = pfk
+        set             = sett
+        doc             = doc
+        tit             = tit
+        biv             = biv
+      EXCEPTIONS
+        not_found       = 1
+        unknown_version = 2
+        OTHERS          = 3.
+    IF sy-subrc <> 0.
+      ev_rc = 310 + sy-subrc.
+      ev_message = |{ TEXT-m01 } ({ ev_rc }).|.
+      RETURN.
+    ENDIF.
+    IF l_mode = 'CUA_READ'.
+      CALL TRANSFORMATION id SOURCE adm = adm sta = sta fun = fun men = men mtx = mtx
+                                    act = act but = but pfk = pfk sett = sett doc = doc tit = tit biv = biv
+                             RESULT XML ev_message.
+      RETURN.
+    ENDIF.
+    IF iv_transport IS INITIAL OR iv_title IS INITIAL OR lines( sta ) <> 1
+       OR men IS NOT INITIAL OR mtx IS NOT INITIAL OR act IS NOT INITIAL.
+      ev_rc = 314.
+      ev_message = TEXT-m02.
+      RETURN.
+    ENDIF.
+* Menu adi: IV_TITLE DEFAULT 'Liste' oldugu icin yukaridaki IS INITIAL
+* kontrolu parametre hic verilmediginde ATESLENMEZ ve menu sessizce "Liste" adini alir.
+* Menu metni RSMPE_MNLT-TEXT = GUI_TEXT CHAR 40 (DD04L); 40'tan uzun ad SESSIZCE
+* kesilirdi. Ikisi de yazmadan reddedilir. Bilincli sinir: menuye bilerek "Liste" adi
+* verilemez (varsayilandan ayirt edilemez). EV_RC=318 (MENU bandi 310-323'te bos kod).
+    IF iv_title = 'Liste' OR strlen( iv_title ) > 40.
+      ev_rc = 318.
+      ev_message = |MENU: menu adi gecersiz ('{ iv_title }', { strlen( iv_title ) } kr) -- | &&
+                   |HICBIR SEY YAZILMADI. IV_TITLE acikca verilmeli (varsayilan 'Liste' | &&
+                   |kabul edilmez) ve en cok 40 karakter olmali.|.
+      RETURN.
+    ENDIF.
+    READ TABLE sta ASSIGNING FIELD-SYMBOL(<menu_status>) INDEX 1.
+    IF sy-subrc <> 0 OR <menu_status>-code <> l_status.
+      ev_rc = 315.
+      ev_message = |{ TEXT-m03 } ({ l_status }).|.
+      RETURN.
+    ENDIF.
+* Çağrıda verilen mevcut request, raporu zaten taşımalıdır. Yeni TR yaratılmaz.
+    SELECT SINGLE @abap_true FROM e071 AS object INNER JOIN e070 AS task ON task~trkorr = object~trkorr
+      WHERE ( task~trkorr = @iv_transport OR task~strkorr = @iv_transport ) AND task~trstatus = 'D'
+        AND object~pgmid = 'R3TR' AND object~object = 'PROG' AND object~obj_name = @iv_program
+      INTO @DATA(lv_menu_registered).
+    IF lv_menu_registered <> abap_true.
+      ev_rc = 316.
+      ev_message = TEXT-m04.
+      RETURN.
+    ENDIF.
+    DATA lv_menu_code TYPE rsmpe_men-code.
+    DATA lv_menu_act TYPE rsmpe_act-code.
+* Sayac TYPE i: eskiden NUMC 2'ydi ve 99'dan sonra 00'a donuyordu; sinir
+* kontrolu dongu SONRASINDA oldugu icin 100+ fonksiyonlu status'ta sayac 0..15'e
+* dusup kontrolu GECEBILIRDI. Artik 16. fonksiyonda donguden cikilir; men-no (CHAR 2)
+* yalniz 1..15 araligindaki sayactan NUMC uzerinden doldurulur.
+    DATA lv_menu_cnt TYPE i.
+    DATA lv_menu_no TYPE n LENGTH 2.
+    lv_menu_code = |MENU{ iv_dynpro }|.
+    lv_menu_act = |ACT{ iv_dynpro }|.
+    DATA lt_menu_enabled TYPE HASHED TABLE OF rsmpe_staf WITH UNIQUE KEY status function.
+    lt_menu_enabled = CORRESPONDING #( sett ).
+    DATA lt_menu_seen TYPE HASHED TABLE OF rsmpe_funt-code WITH UNIQUE KEY table_line.
+    LOOP AT fun ASSIGNING FIELD-SYMBOL(<menu_function>).
+      CHECK line_exists( lt_menu_enabled[ status = l_status function = <menu_function>-code ] ).
+      INSERT <menu_function>-code INTO TABLE lt_menu_seen.
+      CHECK sy-subrc = 0.
+      lv_menu_cnt = lv_menu_cnt + 1.
+      IF lv_menu_cnt > 15.
+        EXIT.
+      ENDIF.
+      lv_menu_no = lv_menu_cnt.
+      APPEND VALUE #( code = lv_menu_code no = lv_menu_no ref_type = c_men_ref_fun
+                      ref_code = <menu_function>-code ref_no = <menu_function>-textno ) TO men.
+    ENDLOOP.
+    IF lv_menu_cnt = 0 OR lv_menu_cnt > 15.
+      ev_rc = 317.
+      ev_message = TEXT-m05.
+      RETURN.
+    ENDIF.
+    APPEND VALUE #( code = lv_menu_code text_type = 'S' text = iv_title path = 'R' ) TO mtx.
+    APPEND VALUE #( code = lv_menu_act no = '01' menucode = lv_menu_code ) TO act.
+    <menu_status>-actcode = lv_menu_act.
+    l_trkey-obj_type = 'PROG'.
+    l_trkey-obj_name = iv_program.
+    l_trkey-sub_type = 'CUAD'.
+    l_trkey-sub_name = iv_program.
+    CALL FUNCTION 'RS_CUA_INTERNAL_WRITE'
+      EXPORTING
+        program      = iv_program
+        language     = sy-langu
+        tr_key       = l_trkey
+        adm          = adm
+        state        = 'A'
+      TABLES
+        sta          = sta
+        fun          = fun
+        men          = men
+        mtx          = mtx
+        act          = act
+        but          = but
+        pfk          = pfk
+        set          = sett
+        doc          = doc
+        tit          = tit
+        biv          = biv
+      EXCEPTIONS
+        not_found    = 1
+        invalid_data = 2
+        OTHERS       = 3.
+    IF sy-subrc <> 0.
+      ev_rc = 320 + sy-subrc.
+      ev_message = |{ TEXT-m06 } ({ ev_rc }).|.
+      RETURN.
+    ENDIF.
+    CALL FUNCTION 'RS_CUA_GENERATE'
+      EXPORTING
+        objectname           = iv_program
+        without_messages     = 'X'
+      EXCEPTIONS
+        not_excecuted        = 1
+        object_not_found     = 2
+        object_not_specified = 3
+        permission_failure   = 4
+        OTHERS               = 5.
+    ev_rc = sy-subrc.
+* M07 = "Menü eklendi; fonksiyon sayısı" -> ardindan SAYI gelir (eskiden baslik
+* geliyordu: "...fonksiyon sayısı: Rapor, 05"). Generate basarisizsa menu tanimda
+* vardir ama calisma zamaninda gorunmeyebilir -> mesaj "Menü eklendi" diye BASLAMAZ.
+    IF ev_rc = 0.
+      ev_message = |{ TEXT-m07 }: { lv_menu_cnt } ({ iv_title }); generate=0.|.
+    ELSE.
+      ev_message = |MENU: CUA yazildi ama RS_CUA_GENERATE basarisiz (generate={ ev_rc }) -- | &&
+                   |menu '{ iv_title }' ({ lv_menu_cnt } fonksiyon) tanimda var, calisma | &&
+                   |zamaninda gorunmeyebilir. SE41'de programin GUI arayuzunu uretin.|.
+    ENDIF.
+    RETURN.
+  ENDIF.
+
 *--- IV_MODE='READ': mevcut Dynpro'nun container/alan/size verisini OKU (yazma yok) --
 * (Manuel SE51 duzeltmelerinden sonra gercek konum/boyutu ogrenmek icin.)
-  IF iv_mode = 'READ'.
+  IF l_mode = 'READ'.
     CALL FUNCTION 'RPY_DYNPRO_READ'
       EXPORTING
         progname              = iv_program
@@ -400,10 +610,24 @@ FUNCTION zbc000_fm_screen_gen
     ENDIF.
 *   CUA titlebar'larini da oku (donör artigi temizligini dogrulamak icin)
     CALL FUNCTION 'RS_CUA_INTERNAL_FETCH'
-      EXPORTING program = iv_program language = sy-langu state = 'A'
-      TABLES sta = sta fun = fun men = men mtx = mtx act = act
-             but = but pfk = pfk set = sett doc = doc tit = tit biv = biv
-      EXCEPTIONS OTHERS = 0.
+      EXPORTING
+        program  = iv_program
+        language = sy-langu
+        state    = 'A'
+      TABLES
+        sta      = sta
+        fun      = fun
+        men      = men
+        mtx      = mtx
+        act      = act
+        but      = but
+        pfk      = pfk
+        set      = sett
+        doc      = doc
+        tit      = tit
+        biv      = biv
+      EXCEPTIONS
+        OTHERS   = 0.
     ev_message = ev_message && | TITLES={ lines( tit ) }:|.
     LOOP AT tit INTO DATA(ls_tt).
       ev_message = ev_message && | { ls_tt-code }|.
@@ -466,7 +690,7 @@ FUNCTION zbc000_fm_screen_gen
 * DIKKAT: bu dal RS_SCRP_DELETE cagirir ve hedef programdaki ekrani GERCEKTEN SILER
 * (flow logic + container + alanlar dahil). "(yazma yok)" ifadesi YALNIZ READ dali
 * icin dogrudur; buraya yanlislikla kopyalanmisti -- DELETE zararsiz DEGILDIR.
-  IF iv_mode = 'DELETE'.
+  IF l_mode = 'DELETE'.
     CALL FUNCTION 'RS_SCRP_DELETE'
       EXPORTING
         dynnr           = iv_dynpro
@@ -751,7 +975,9 @@ FUNCTION zbc000_fm_screen_gen
 *       donör fetch HATASI : 100+subrc(1..3) + 0..10 -> 101..113
 *       donör status YOK   : 120           + 0..10 -> 120..130   (bu dal)
 *       merge fetch HATASI : 200+subrc(2..3) + 0..10 -> 202..213
-*       giris parametresi  : 300 (tek basina; hicbir adim kosmadi)
+*       giris parametresi  : 300 IV_DYNPRO / 301 IV_PROGRAM / 302 IV_MODE (tek basina;
+*                            hicbir adim kosmadi)
+*       MENU / CUA_READ    : 311..323 (bu bantlarin disinda, ayri dal; 318 = menu adi)
 *     Taban 110 SECILEMEZ: 110..120 araligi donör-fetch bandinin ustune biner
 *     (ornek: ev_rc=111 hem "donör fetch rc=1 + screen rc=10" hem "donör status
 *     yok + screen rc=1" olurdu) -> EV_RC'ye bakan yanlis teshis koyar. 120 ayrik.
@@ -902,6 +1128,10 @@ FUNCTION zbc000_fm_screen_gen
 *   ve fun/pfk/set KORUNUR -> fonksiyonlar gecerli kalir (00256 YOK). Onceki patinaj
 *   act'i de temizlemekti -> fonksiyonlar gecersiz -> 00256. ALV grid'in KENDI toolbar'i
 *   ayri (CL_GUI_ALV_GRID), etkilenmez.
+*   ⚠ Bu REFRESH yalniz DONÖRÜN menulerini atar (donör menusu hedefe
+*     TASINMAZ). HEDEF programin kendi menuleri (MENU kipiyle ya da SE41'de elle
+*     eklenmis) asagidaki CUA MERGE blogunda o_men/o_mtx + o_adm-mencode ile GERI
+*     yazilir -> merge acikken WRITE artik hedefin menu cubugunu SILMEZ.
     REFRESH: men, mtx, but.
     CLEAR adm-mencode.
 
@@ -1095,6 +1325,28 @@ FUNCTION zbc000_fm_screen_gen
       RETURN.
     ENDIF.
     IF l_merge_rc = 0.
+*     (a0) MENU KORUMASI ON-OKUMA -- (a)'daki DELETE'lerden ONCE olmak
+*          ZORUNDA: yeniden uretilen STAT<n>'in eski menu cubugu kodu o_sta'dan,
+*          o cubugun satirlari o_act'tan okunur; eski kod ACT<n> ise (a) onlari siler.
+*          Eski kod ACT<n> olmayabilir (SE41'de elle baglanmis cubuk, ornek '000001')
+*          -> sabit ACT<n> varsayilmaz, o_sta'dan okunur.
+*          Yalniz HEDEFTE VAR OLAN bir menuye (o_men) isaret eden satirlar alinir:
+*          donörden gelmis act satirlarinin menuleri yukarida REFRESH edildigi icin
+*          zaten hic cozulmuyordu; onlari tasimak menu degil sarkik referans tasimak olur.
+      READ TABLE o_sta INTO DATA(ls_m_old) WITH KEY code = l_status.
+      IF sy-subrc = 0.
+        l_old_actcode = ls_m_old-actcode.
+      ENDIF.
+      IF l_old_actcode IS NOT INITIAL.
+        LOOP AT o_act INTO DATA(ls_m_oact)
+             WHERE code = l_old_actcode AND menucode IS NOT INITIAL.
+          IF line_exists( o_men[ code = ls_m_oact-menucode ] ).
+            APPEND ls_m_oact TO lt_m_keep.
+          ENDIF.
+        ENDLOOP.
+        SORT lt_m_keep BY no.
+      ENDIF.
+
 *     (a) BIZE ait olani mevcuttan cikar -> yeniden uretimde cogaltma olmaz.
       DELETE o_sta  WHERE code   = l_status.
       DELETE o_sett WHERE status = l_status.
@@ -1159,10 +1411,82 @@ FUNCTION zbc000_fm_screen_gen
           APPEND ls_m_biv TO biv.
         ENDIF.
       ENDLOOP.
-*     ⛔ men/mtx BILEREK MERGE EDILMEZ: bu FM menu cubugu URETMEZ ve `adm-mencode`
-*       CLEAR edilir (yukaridaki "TOOLBAR/MENU TEMIZLIGI") -> geri eklenen menuler
-*       REFERANSSIZ kalirdi. Elle yapilmis menu cubugu olan bir programda bu FM
-*       menuyu kaldirir; bu ONCEDEN BERI boyleydi, merge onu DEGISTIRMEZ.
+*     (c) MENU KORUMASI (eski "men/mtx BILEREK MERGE EDILMEZ" kurali
+*         KALDIRILDI). Eskiden hedefin menuleri hic geri yazilmiyordu: MENU kipiyle ya
+*         da SE41'de elle eklenmis menu cubugu her WRITE'ta SESSIZCE siliniyordu (rc=0);
+*         yabanci status'larin act satirlari ise geri eklendigi icin VAR OLMAYAN menuye
+*         isaret ediyordu (LSMPIF03 check_adm bunu yakalamaz). Canli vaka (kaynak
+*         ekip): MENU kipiyle menu eklenmis bir rapor (RSMPTEXTS M/MENU0100).
+*     (c1) Hedefin TUM menuleri + metinleri aynen geri yazilir. men/mtx bu noktada
+*          BOSTUR (yukarida REFRESH; WRITE yolunda baska hicbir adim doldurmaz) ->
+*          anahtar cakismasi olamaz, APPEND LINES birebir kopyadir. Alt menuler
+*          (ref_type 'M') da o_men icinde oldugu icin birlikte gelir.
+      APPEND LINES OF o_men TO men.
+      APPEND LINES OF o_mtx TO mtx.
+      LOOP AT o_men INTO DATA(ls_m_men).
+        INSERT ls_m_men-code INTO TABLE lt_m_menus.
+      ENDLOOP.
+      l_menu_kept = lines( lt_m_menus ).
+*     (c2) Menu sayaci HEDEFIN degeri olur (donörunku ya da bos degil): adm-mencode
+*          SE41'in menu index kodlari (6 hane rakam) icin tuttugu sayactir (LSMPIF03
+*          check_intcode/check_adm yorumlari); hedefin menuleri kodlariyla korundugu
+*          icin sayac da hedefinki olmali. SE41'in bos sayacla ne uretecegi
+*          OLCULMEDI -- bu yuzden tahmin edilen degil hedefin KENDI degeri yazilir. LSMPIF03
+*          check_adm adm doluysa yalniz actcode/mencode/pfkcode'un rakam-ya-da-bosluk
+*          oldugunu sinar; uymazsa RS_CUA_INTERNAL_WRITE EXPORT'tan ONCE invalid_data
+*          verir (hicbir sey yazilmaz, EV_RC'de gorunur) -> sessiz bozulma yolu yok.
+*          Yalniz hedefte menu VARSA: menusuz programda adm bugunku gibi (mencode BOS)
+*          kalir -> menusuz hedefler icin WRITE'in yazdigi veri BIREBIR degismez.
+      IF o_men IS NOT INITIAL.
+        adm-mencode = o_adm-mencode.
+      ENDIF.
+*     (c3) Yeniden uretilen STAT<n>'in eski menu cubugu yeni ACT<n>'e tasinir. Yeni
+*          ACT<n> donör/IT_BUTTONS satirlarini zaten tasir (anahtar code+no) -> korunan
+*          menuler en buyuk sayisal no'nun USTUNE, eski sirasiyla eklenir. Ayni menu
+*          zaten cubuktaysa tekrar eklenmez. CUA_BUTNO CHAR 2 -> en cok 99.
+      CLEAR l_m_max.
+      LOOP AT act INTO DATA(ls_m_cact) WHERE code = l_actcode.
+        IF ls_m_cact-no CO '0123456789'.
+          l_m_no = ls_m_cact-no.
+          IF l_m_no > l_m_max.
+            l_m_max = l_m_no.
+          ENDIF.
+        ENDIF.
+*       Donör/buton act satiri HEDEF menusune denk geliyorsa (ornek: SAPLKKBL act'i
+*       kendi index menu kodlarini tasir, hedefte ayni kodlu SE41 menusu olabilir)
+*       STAT<n> o hedef menusunu gosterir. Satir SILINMEZ (act temizligi 00256
+*       dersine aykiri) -- yalniz sayilir ve EV_MESSAGE'da DIKKAT olarak gorunur.
+        IF line_exists( lt_m_menus[ table_line = ls_m_cact-menucode ] )
+           AND NOT line_exists( lt_m_keep[ menucode = ls_m_cact-menucode ] ).
+          l_menu_clash = l_menu_clash + 1.
+        ENDIF.
+      ENDLOOP.
+      LOOP AT lt_m_keep INTO DATA(ls_m_keep).
+        IF line_exists( act[ code = l_actcode menucode = ls_m_keep-menucode ] ).
+          l_stat_menu = l_stat_menu + 1.
+          CONTINUE.
+        ENDIF.
+        l_m_max = l_m_max + 1.
+        IF l_m_max > 99.
+          l_menu_full = l_menu_full + 1.
+          CONTINUE.
+        ENDIF.
+        l_keep_no = l_m_max.
+        APPEND VALUE #( code = l_actcode no = l_keep_no menucode = ls_m_keep-menucode ) TO act.
+        l_stat_menu = l_stat_menu + 1.
+      ENDLOOP.
+*     (c4) Menu -> fonksiyon butunlugu. fun program genelidir ve o_fun yukarida
+*          (code,textno) anahtariyla birlestirildi -> hedef CUA'si tutarliysa her
+*          fonksiyon menu satiri burada cozulur (yapi geregi). Yine de SAYILIR:
+*          eksik varsa satir silinmez (kullanicinin menusu degistirilmez), DIKKAT yazilir.
+*          ⚠ DOGRULANMADI: korunan menu, yeniden uretilen STAT<n>'in SET'inde
+*          olmayan bir fonksiyona isaret edebilir (donör degistiyse). Calisma zamaninda
+*          o girisin nasil gorundugu (pasif/gizli) bu turda OLCULMEDI.
+      LOOP AT men INTO DATA(ls_m_ref) WHERE ref_type = c_men_ref_fun.
+        IF NOT line_exists( fun[ code = ls_m_ref-ref_code textno = ls_m_ref-ref_no ] ).
+          l_menu_funmiss = l_menu_funmiss + 1.
+        ENDIF.
+      ENDLOOP.
     ENDIF.
 
 *   DEVCLASS = HEDEF PROGRAMIN gercek paketi; SABIT OLAMAZ. Eskiden ortak paketin
@@ -1275,6 +1599,26 @@ FUNCTION zbc000_fm_screen_gen
   IF l_merge_rc = 0.
     ev_message = ev_message && |; cua_merge=ok kept_status={ l_merge_sta }| &&
                                | kept_title={ l_merge_tit }|.
+*   MENU KORUMASI izi: menu_kept = geri yazilan hedef menu sayisi,
+*   stat_menu = { l_status } menu cubugunda korunan menu sayisi. Sorunlar SESSIZ kalmaz.
+    ev_message = ev_message && | menu_kept={ l_menu_kept } stat_menu={ l_stat_menu }|.
+    IF l_menu_clash > 0.
+      ev_message = ev_message && |; DIKKAT: { l_status } menu cubugunda donör/buton| &&
+                                 | kaynakli { l_menu_clash } satir hedef programin ayni| &&
+                                 | kodlu menusune denk geldi (o menu bu status'ta da| &&
+                                 | gorunur) -- SE41'de kontrol edin|.
+    ENDIF.
+    IF l_menu_full > 0.
+      ev_message = ev_message && |; DIKKAT: { l_menu_full } menu { l_status } menu| &&
+                                 | cubuguna TASINAMADI (act no 99 siniri) -- menu tanimi| &&
+                                 | korundu, cubuga SE41'de elle baglayin|.
+    ENDIF.
+    IF l_menu_funmiss > 0.
+      ev_message = ev_message && |; DIKKAT: { l_menu_funmiss } menu satiri fun'da| &&
+                                 | karsiligi olmayan fonksiyona isaret ediyor (hedef CUA| &&
+                                 | onceden tutarsizdi; satirlar degistirilmedi) -- SE41'de| &&
+                                 | kontrol edin|.
+    ENDIF.
   ELSEIF l_merge_rc = 1.
     ev_message = ev_message && |; cua_merge=none(programin onceden CUA'si yoktu| &&
                                | -- ilk uretim, normal)|.

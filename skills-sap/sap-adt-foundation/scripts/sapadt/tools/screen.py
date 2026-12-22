@@ -33,7 +33,9 @@ FIELD_ORDER = ("CONT_TYPE", "CONT_NAME", "NAME", "TYPE", "FORMAT", "LENGTH", "VI
                "LINE", "COLUMN", "TEXT", "FROM_DICT", "INPUT_FLD", "OUTPUT_FLD",
                "REQU_ENTRY", "POSS_ENTRY", "MATCHCODE", "CONV_EXIT", "REF_FIELD", "GROUP1")
 BUTTON_ORDER = ("FCODE", "TEXT", "ICON", "QUICKINFO", "FKEY")
-MODLAR = ("WRITE", "READ", "DELETE")               # howto §2 #7
+# howto §2 #7. Üretecin CUA_READ/MENU kipleri BİLEREK yok: MENU SAP'ye yazar; eski üreteç sürümü tanımadığı kipi
+# sessizce WRITE sayar. Gerekçe: IMPLEMENTATION.md §14.5.
+MODLAR = ("WRITE", "READ", "DELETE")
 EKRAN_TIPLERI = ("DOCKING", "CONTAINER")            # howto §2 #5
 _TEK_KARAKTER = {                                   # howto §2 #8, #11, #12 (+ §2.2 polarite)
     "recreate": ("X", " "),
@@ -114,12 +116,14 @@ def rc_bandi(rc: int | None, alan_verildi: bool) -> tuple[str, str]:
         return "dynpro_invalid", "IV_DYNPRO 4 hane rakam değil — hiçbir adım koşmadı (howto §2.4)."
     if rc == 301:
         return "zy_guard", "FM'in Z/Y guard'ı: hedef program Z/Y değil — hiçbir adım koşmadı (howto §2.3)."
+    if rc == 302:
+        return "mode_invalid", "FM IV_MODE değerini tanımadı — hiçbir adım koşmadı (howto §2.4)."
     return "bilinmeyen", "Belgelenmiş bant dışında EV_RC — EV_MESSAGE'ı oku."
 
 
 _NAV = re.compile(r"nav_remap=(ON|OFF)\b[^\s;]*", re.I)
 _TOKENLER = {"cua_merge": re.compile(r"cua_merge=\S+"), "fields": re.compile(r"fields=\d+(?:\s+io_default=\d+)?"),
-             "donor": re.compile(r"donor=\S+")}
+             "menu": re.compile(r"menu_kept=\d+\s+stat_menu=\d+"), "donor": re.compile(r"donor=\S+")}
 
 
 def mesaj_sinyalleri(mesaj: str | None) -> dict:
@@ -188,7 +192,7 @@ def adt_screen_generate(
     YAZMA sınıfı (READ modu dahil — FM yazabilen bir üreteçtir). Hedef program ve FM Z/Y olmalı;
     WRITE/DELETE transport ister; WRITE `title` ister (master_language metni, kullanıcıdan).
     Varsayılanlar yıkıcı değildir: `cua_merge`/`recreate` verilmezse FM varsayılanı (merge AÇIK,
-    recreate yok) geçerlidir. `cua_merge=' '|'-'` diğer status/titlebar'ları SİLER; `recreate='X'`
+    recreate yok) geçerlidir. `cua_merge=' '|'-'` diğer status/titlebar'ları ve menüleri SİLER; `recreate='X'`
     ve `mode='DELETE'` ekranı siler — yalnız açıkça verildiğinde gönderilir.
 
     Argümanlar (howto §2): fm_name · program · title · dynpro (4 hane) · screen_type
@@ -247,7 +251,7 @@ def adt_screen_generate(
 
     uyarilar = []
     if tek.get("cua_merge") in (" ", "-"):
-        uyarilar.append("cua_merge KAPALI verildi — programın DİĞER status/titlebar'ları SİLİNİR (howto §5).")
+        uyarilar.append("cua_merge KAPALI verildi — programın DİĞER status/titlebar'ları ve menüleri SİLİNİR (howto §5).")
     if tek.get("recreate") == "X":
         uyarilar.append("recreate='X' — mevcut ekran silinip yeniden kurulur (howto §9).")
     if kip == "DELETE":
@@ -255,8 +259,9 @@ def adt_screen_generate(
     if any(str(b.get("FKEY", "")).strip() for b in butonlar):
         uyarilar.append("FKEY dolu verildi — howto §3 boş bırakmayı önerir (donör pfk çakışması denenmedi).")
     if kip == "WRITE" and not (src_prog and str(src_prog).strip()):
-        uyarilar.append("src_prog verilmedi → FM'in varsayılan (minimal) donörü; PAI'si BACK/EXIT/CANCEL "
-                        "bekleyen programda butonlar tepkisiz kalabilir (howto §2.1).")
+        uyarilar.append("src_prog verilmedi → FM'in kendi varsayılan donörü (kitte SAPLKKBL/STANDARD; başka bir "
+                        "üreteçte farklı olabilir — o zaman BACK/EXIT/CANCEL tepkisiz kalabilir, howto §2.1). "
+                        "Uygulananı signals.donor gösterir.")
 
     skaler = [("IV_PROGRAM", str(program).strip().upper()), ("IV_DYNPRO", dyn)]
     if title is not None:

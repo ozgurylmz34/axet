@@ -29,7 +29,7 @@
 | CLC-SCR1 | Ekran + `STAT<n>` + `TIT<n>` üretildi (üreteç FM ya da elle); classrun ile denenmedi | BLOCKER | `dynpro-gui-status.md` §0–§2 |
 | CLC-SCR2 | Container: ekran 200×255, `element_of` boş, `c_resize_v/h='X'`, min 1/1 | BLOCKER | §4 |
 | CLC-SCR3 | Split = tek custom control + `cl_gui_splitter_container` | WARNING | `alv-report.md` §6 |
-| CLC-SCR4 | Menü/toolbar temiz; `act` korundu (`00256`) | WARNING | §3 |
+| CLC-SCR4 | Donörün menü/toolbar'ı taşınmadı; `act` korundu (`00256`); programın kendi menüleri yazımdan sonra duruyor (`menu_kept`) | WARNING | §3 |
 | CLC-SCR5 | BACK/EXIT/CANCEL + ESC çalışır; status üretildi (`00264`); BACK/CANCEL → `LEAVE TO SCREEN 0`, EXIT → `LEAVE PROGRAM` | BLOCKER | §3, `alv-report.md` §5 |
 | CLC-SCR6 | Üreteç yolunda donör açıkça verildi ve tanı mesajında nav eşlemesi "açık" görüldü | BLOCKER | §3 |
 | AX-CLC-SCR-01 | PAI'de `CLEAR` ok-code / `sy-ucomm`; her toolbar fcode'u için `CASE` dalı | BLOCKER | `alv-report.md` §5 |

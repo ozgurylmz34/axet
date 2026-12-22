@@ -351,12 +351,15 @@ True (önce ddls/dtel/doma/tabl/fugr/srvd/ttyp/ddlx/dcl/package da True'ydu ve b
   tanınmayan `fields`/`buttons` alanı yasak → `invalid_argument` (çıkış 3) ya da guardrail (çıkış 2).
 - Yıkıcı yollar yalnız açık argümanla gönderilir (`recreate`, `cua_merge`, `mode=DELETE` verilmezse istekte yok) ve `warnings`'e yazılır;
   hedef Z/Y şartı her modda (kapı + araç).
-- Yanıt: `EV_RC`, `EV_MESSAGE` (**kırpılmaz**), `signals` (`nav_remap` ON/OFF, `cua_merge=…`, `fields=…`, `donor=…`, `DIKKAT:` satırları).
+- Yanıt: `EV_RC`, `EV_MESSAGE` (**kırpılmaz**), `signals` (`nav_remap` ON/OFF, `cua_merge=…`, `menu_kept=… stat_menu=…`, `fields=…`, `donor=…`, `DIKKAT:` satırları).
   `ok` = HTTP 200 ∧ fault yok ∧ `EV_RC == 0` ∧ (WRITE ise `nav_remap≠OFF`). Bantlar: `bilesik` (1-18; 5+fields → `fields_invalid`) ·
-  `donor_fetch` 101-113 · `donor_status_missing` 120-130 · `merge_fetch` 202-213 · `dynpro_invalid` 300 · `zy_guard` 301 → `screen_gen_rc`.
+  `donor_fetch` 101-113 · `donor_status_missing` 120-130 · `merge_fetch` 202-213 · `dynpro_invalid` 300 · `zy_guard` 301 · `mode_invalid` 302 → `screen_gen_rc`.
   `nav_remap=OFF` → `nav_remap_off`; sinyal yoksa `warnings` ("ÖLÇÜLEMEDİ"). EV_RC yok → `ev_rc_missing`.
 - **Karar — `EV_RC≠0` daima `ok:false`:** bileşik bantta rc=2 "ekran zaten var" olabilir ve kaynak kılavuz bunu normal akışta gösterir;
   araç yine başarı saymaz (bant + not döner, karar kullanıcının). Gevşek yön seçilmedi.
+- **Karar — `CUA_READ` ve `MENU` kipleri araca açılmadı (2026-12-22):** `MENU` SAP'ye yazar ve varsayılan donörle üretilen ekranda koşulu tutmaz
+  (`EV_RC=314`); `CUA_READ` dökümünün işini `READ` görür. `mode` beyaz listesi ağdan önce `invalid_argument` verir, böylece eski üretecin
+  tanımadığı kipi `WRITE` sayması araçtan tetiklenemez.
 - Sınıf: **yazma** (READ modu dahil; FM yazabilen bir üreteçtir).
 - Sızıntı: yanıt ve istisna mesajları `redact.temizle(bilinen_sirlar + host_sirlari(.conn_adt URL + istemci URL))` ile arındırılır; CLI de ayrıca arındırır.
 
