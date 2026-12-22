@@ -1214,6 +1214,13 @@ def komut_plan(b: Baglam, args) -> int:
     if mesaj:
         print(mesaj)
         return 1
+    # Yarım kalmış tur (`devam`, bu turun etiketi) 2-3. adımları atlar; arada çıkan yayın da kapıdan geçsin.
+    dur, not_ = _motor_kapisi(k, args)
+    if dur:
+        print("DUR: " + dur, file=sys.stderr)
+        return 2
+    if not_:
+        print("  " + not_)
     _yaz_json(k.durum_dizini / "plan.json", plan)
     # K2: durum.json döngü-kapsamlıdır ama SİLİNMEZ (bkz. `_plan_muhru`) → bu turun damgasını
     # taşır. Önceki turun kayıtları KORUNUR; kapanış damgaya bakarak "bu tur ölçüldü mü"
@@ -3359,27 +3366,37 @@ KLON_GUNCEL_DOSYASIZ = "Klon güncel: bekleyen kalemlerin hiçbiri dosya değiş
 
 
 def _surum_uclu(metin) -> tuple[int, int, int] | None:
-    """`1.6.1` · `axet-code version 1.6.1` → (1, 6, 1); eksik parça 0. Çözülemezse None."""
-    m = re.search(r"(?<![\d.])v?(\d+)\.(\d+)(?:\.(\d+))?", str(metin or ""))
-    return (int(m.group(1)), int(m.group(2)), int(m.group(3) or 0)) if m else None
+    """`1.6.1` · `2` · `axet-code version 1.6.1` → üçlü; eksik parça 0. Çözülemezse None.
+
+    Önce `version` sözcüğüne bağlı sürüm (`ajan_kurulum.surum_coz` ile aynı öncelik; motor arşivinde yalnız bu
+    dosya olduğu için oradan alınamaz): çıktıda başka bir sürüm numarası geçse de motorunki okunur."""
+    metin = str(metin or "").strip()
+    m = (re.search(r"\bversion\s+v?(\d+)\.(\d+)(?:\.(\d+))?", metin, re.I)
+         or re.search(r"(?<![\d.])v?(\d+)\.(\d+)(?:\.(\d+))?", metin)
+         or re.fullmatch(r"(\d+)()()", metin))
+    return (int(m.group(1)), int(m.group(2) or 0), int(m.group(3) or 0)) if m else None
 
 
-def _motor_surumu() -> tuple[int, int, int] | None:
-    """PATH'teki `axet-code -v`. Yok · çalışmıyor · çözülemiyor ⇒ None (ÖLÇÜLEMEDİ, "eski" DEĞİL)."""
+def _motor_surumu() -> tuple[tuple[int, int, int] | None, str]:
+    """(kurulu aXet.code sürümü, ölçülen dosya). Yok · çalışmıyor · çözülemiyor ⇒ None (ÖLÇÜLEMEDİ, "eski" DEĞİL).
+    PATH'te yoksa `kur.ps1` Axet-Bul ile aynı varsayılan kurulum yoluna bakılır."""
     exe = shutil.which("axet-code")
+    if not exe and os.environ.get("LOCALAPPDATA"):
+        aday = Path(os.environ["LOCALAPPDATA"]) / "axet-code" / "bin" / "axet-code.exe"
+        exe = str(aday) if aday.is_file() else None
     if not exe:
-        return None
+        return None, ""
     try:
         r = _run([exe, "-v"], Path(tempfile.gettempdir()), timeout=30)
     except (OSError, subprocess.SubprocessError):
-        return None
-    return _surum_uclu(r.stdout) if r.returncode == 0 else None
+        return None, exe
+    return (_surum_uclu(r.stdout) if r.returncode == 0 else None), exe
 
 
 def _motor_kapisi(klon: Klon, args) -> tuple[str | None, str | None]:
     """Bekleyen yayınların istediği en yüksek `min_axet` ↔ kurulu aXet.code. Döner: (DUR sebebi, bilgi).
 
-    `min_axet` kalemde, yoksa yayında okunur. Motor KESİN eskiyse hiçbir şey yazılmadan durulur: yeni yayın
+    `min_axet` kalemde, yoksa yayında okunur; etiketi çözülemeyen yayın da sayılır (bekliyor olabilir). Motor KESİN eskiyse hiçbir şey yazılmadan durulur: yeni yayın
     eski motorda olmayan özelliklere (kancalar, 1.6.1) dayanır. Motor her koşuda origin'den çıkarıldığı
     için bu kapı eski şablon kullanan klonda da çalışır. Ölçülemeyen sürüm durdurmaz, söylenir
     (`install.py` o durumda kancaları kurmaz).
@@ -3392,16 +3409,20 @@ def _motor_kapisi(klon: Klon, args) -> tuple[str | None, str | None]:
         return None, f"aXet.code sürüm kapısı: ÖLÇÜLEMEDİ ({' '.join(str(e).split())[:200]})"
     istenen = [_surum_uclu(kalem.get("min_axet") or yayinlar.get(etiket, {}).get("min_axet"))
                for etiket, kalem in s.kalem_kaydi.values()]
+    for etiket in s.cozulemeyen:
+        y = yayinlar.get(etiket, {})
+        istenen += [_surum_uclu(o.get("min_axet")) for o in (y, *y.get("kalemler", []))]
     asgari = max((i for i in istenen if i), default=None)
     if asgari is None:
         return None, None
     ister = ".".join(map(str, asgari))
-    motor = _motor_surumu()
+    motor, exe = _motor_surumu()
     if motor is None:
         return None, f"aXet.code sürümü: ÖLÇÜLEMEDİ (bu güncelleme en az {ister} ister)"
     var = ".".join(map(str, motor))
     if motor < asgari:
-        return (f"aXet.code {var} bu güncelleme için eski (en az {ister} gerekir). Hiçbir dosya değiştirilmedi. "
+        return (f"aXet.code {var} bu güncelleme için eski (en az {ister} gerekir; ölçülen: {exe}). "
+                "Bu adım hiçbir dosyayı değiştirmedi. "
                 f"Önce aXet.code'u {ister} ya da üstüne güncelleyip yeniden başlat, sonra %guncelle yaz."), None
     return None, f"aXet.code sürümü: {var} (gereken en az {ister})"
 

@@ -110,7 +110,7 @@ blast-radius / risk. Kanıtsız ilerleme yok.
        varsa (ya da okunamadıysa) kullanıcıya sor; profil/sürüme bağlı kararlar buna göre verilir.
      - **Etkilenen objeler tablosu:** her yeni Z obje için ad önerisi · canlı kontrol sonucu · `ONAY: [ ]`. Ad kuralı
        `%sap-dev` §6: önce yeniden kullanım (standart/released/mevcut Z) → değilse standarda + paket `.rules.md` öneklerine
-       uygun ad (tablo ≤ 16, NR objesi ≤ 10, genel ≤ 30) → her adı canlıda kontrol et (`adt_search_objects` / `adt_get`;
+       uygun ad (tablo ≤ 16, NR objesi ≤ 10, genel ≤ 30) → her adı canlıda kontrol et (`adt_search_objects`, tip süzgeçsiz; "ulaşılamadı" "yok" değildir;
        varsa başka ad) → tabloyu sun → **ad başına açık onay**. Genel mutabakat ad onayı sayılmaz. Standart objeye append
        alanı adı önerilmez (kesin yasak A).
      - **Tablo yönetim alanları:** yeni tablo varsa oluşturan/zaman, son değiştiren/zaman ve RAP ETag alanı (yerel son

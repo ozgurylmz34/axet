@@ -371,11 +371,13 @@ class MotorSurumKapisiTest(GuncelleTemel):
                 f.chmod(0o755)
             temiz.insert(0, str(d))
         self.env["PATH"] = os.pathsep.join(temiz)
+        self.env["LOCALAPPDATA"] = str(self.tmp / "lad")   # makinedeki gerçek kurulum ölçülmesin
 
-    def yayin_ister(self, surum: str) -> None:
-        """v3 yayınının (yayın düzeyi) `min_axet` değerini değiştirip tüketiciye gösterir."""
+    def yayin_ister(self, surum: str, kalemde: bool = False) -> None:
+        """v3 yayınının (ya da tek kaleminin) `min_axet` değerini değiştirip tüketiciye gösterir."""
         y = json.loads(json.dumps(YAYINLAR))
-        y["yayinlar"][-1]["min_axet"] = surum
+        hedef = y["yayinlar"][-1]
+        (hedef["kalemler"][-1] if kalemde else hedef)["min_axet"] = surum
         (self.f.public / "guncelle" / "yayinlar.json").write_text(
             json.dumps(y, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="")
         self.git(self.f.public, "commit", "-q", "-am", "min_axet")
@@ -394,8 +396,48 @@ class MotorSurumKapisiTest(GuncelleTemel):
         for komut in ("onkontrol", "hazirla"):
             r = self.f.calistir(komut)
             self.assertEqual(r.returncode, 2, self.cikti(r))
-            self.assertIn("aXet.code 1.5.3 bu güncelleme için eski (en az 1.6.1 gerekir)", r.stderr)
+            self.assertIn("aXet.code 1.5.3 bu güncelleme için eski (en az 1.6.1 gerekir; ölçülen: ", r.stderr)
         self.assertEqual(self.iz(), once)
+
+    def test_kalemdeki_deger_yayindakini_ezer(self):
+        self.yayin_ister("1.6.1", kalemde=True)   # yayın düzeyi 1.0.0 kalır
+        self.sahte_motor("1.5.3")
+        self.assertEqual(self.f.calistir("onkontrol").returncode, 2)
+
+    def test_yarim_kalan_turda_sonradan_cikan_yayin_planda_durur(self):
+        self.sahte_motor("1.5.3")
+        self.assertEqual(self.f.calistir("hazirla").returncode, 0)
+        self.yayin_ister("1.6.1")
+        r = self.f.calistir("plan")
+        self.assertEqual(r.returncode, 2, self.cikti(r))
+        self.assertIn("en az 1.6.1 gerekir", r.stderr)
+        self.assertFalse((self.f.durum_dizini() / "plan.json").exists())
+
+    def test_etiketi_cozulemeyen_yayinin_istegi_de_sayilir(self):
+        self.yayin_ister("1.6.1")
+        self.git(self.f.tuketici, "tag", "-d", "v3")
+        self.sahte_motor("1.5.3")
+        r = self.f.calistir("onkontrol")
+        self.assertEqual(r.returncode, 2, self.cikti(r))
+
+    def test_surum_cozme_motorun_kendi_surumunu_okur(self):
+        import guncelle  # noqa: PLC0415
+        self.assertEqual(guncelle._surum_uclu("Update available: 1.7.0\naxet-code version 1.5.3"), (1, 5, 3))
+        self.assertEqual(guncelle._surum_uclu("2"), (2, 0, 0))
+        self.assertIsNone(guncelle._surum_uclu("bilinmiyor"))
+
+    @unittest.skipUnless(os.name == "nt", "varsayılan kurulum yolu yalnız Windows'ta")
+    def test_path_te_olmayan_kurulum_varsayilan_yoldan_olculur(self):
+        import guncelle  # noqa: PLC0415
+        self.sahte_motor(None)
+        exe = Path(self.env["LOCALAPPDATA"]) / "axet-code" / "bin" / "axet-code.exe"
+        exe.parent.mkdir(parents=True)
+        exe.write_bytes(b"")
+        with mock.patch.dict(os.environ, self.env, clear=True), \
+                mock.patch.object(guncelle, "_run", return_value=subprocess.CompletedProcess(
+                    [], 0, "axet-code version 1.5.3", "")) as kosan:
+            self.assertEqual(guncelle._motor_surumu(), ((1, 5, 3), str(exe)))
+        self.assertEqual(kosan.call_args[0][0], [str(exe), "-v"])
 
     def test_yeterli_motor_gecer_ve_surum_sayi_olarak_karsilastirilir(self):
         self.yayin_ister("1.6.1")
