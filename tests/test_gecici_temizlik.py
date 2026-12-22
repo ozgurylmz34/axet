@@ -13,6 +13,8 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
+import subprocess
 import sys
 import time
 import unittest
@@ -57,6 +59,7 @@ class GeciciTemizlikTest(GeciciTest):
             d.mkdir()
             for k in anahtarlar:
                 self.env[k] = str(d)
+        self.hamlar: list[tuple[str, bool]] = []
         self.p = self.tmp / "proje"
         self.p.mkdir()
         self.git(self.p, "init", "-q")
@@ -69,8 +72,19 @@ class GeciciTemizlikTest(GeciciTest):
         self.assertEqual(r.returncode, 0, self.cikti(r))
         return r
 
-    def sil(self, *ek: str):
-        return self.calistir(BETIK, "--sil", "--project-dir", str(self.p), *ek)
+    def sil(self, *ek: str, zincir=(("cmd.exe", None), ("explorer.exe", None))):
+        """`--sil`i ayrı süreçte koşar. Üst süreç zinciri burada SABİTLENİR (varsayılan: kullanıcının terminali): sonuç
+        testin nereden koştuğuna (aXet `run`, Git Bash, CI) bağlı olmasın. `zincir` metinse ZincirOkunamadi fırlatılır.
+        Üründe böyle bir anahtar YOKTUR; gerçek zincir `KipTest`te ölçülür."""
+        if isinstance(zincir, str):
+            taklit = f"def z(pid=None): raise gt.ZincirOkunamadi({zincir!r})\n"
+        else:
+            taklit = f"def z(pid=None): return {list(zincir)!r}\n"
+        kod = (f"import sys; sys.path.insert(0, {str(SCRIPTS)!r})\nimport gecici_temizlik as gt\n{taklit}"
+               "gt.ust_surecler = z\nsys.exit(gt.main([gt.BETIK] + sys.argv[1:]))\n")
+        return subprocess.run([sys.executable, "-c", kod, "--sil", "--project-dir", str(self.p), *ek],
+                              cwd=str(self.tmp), env=self.env, capture_output=True, text=True, encoding="utf-8",
+                              errors="replace", stdin=subprocess.DEVNULL, timeout=300)
 
     def izin_ver(self) -> None:
         self.global_config()
@@ -244,6 +258,119 @@ class GeciciTemizlikTest(GeciciTest):
         self.assertIn(".tmp/kok.log  — artık yok", r.stdout)
         self.assertFalse((self.t / "eski").exists())
 
+    # --- adı gerçekten '.' / ' ' ile biten girdi (Windows: normal yol komşuya çözülür) ---
+    @staticmethod
+    def ham(p: Path, ad: str) -> str:
+        """Win32 ad normalleştirmesini atlayan yol; POSIX'te normal yol."""
+        return ("\\\\?\\" if os.name == "nt" else "") + str(p) + os.sep + ad
+
+    def ham_yaz(self, p: Path, ad: str, klasor: bool = False) -> str:
+        y = self.ham(p, ad)
+        if klasor:
+            os.mkdir(y)
+        else:
+            with open(y, "w", encoding="utf-8") as f:
+                f.write("GERCEK")
+        t = time.time() - ESKI * 86400
+        os.utime(y, (t, t))
+        self.hamlar.append((y, klasor))
+        return y
+
+    def tearDown(self) -> None:
+        for y, klasor in reversed(self.hamlar):               # normal yolla silinemezler → geçici kök kalırdı
+            if os.path.lexists(y):
+                (os.rmdir if klasor else os.unlink)(y)
+        super().tearDown()
+
+    def test_sonda_nokta_ya_da_bosluk_komsuyu_sildirmez(self):
+        for ad in ("sap_scratch.", "kok.log ", "..."):
+            with self.subTest(ad=ad):
+                self.p = self.tmp / f"proje{len(ad)}{ad[0]}".replace(".", "n")
+                self.t = self.p / ".tmp"
+                self.t.mkdir(parents=True)
+                self.git(self.p, "init", "-q")
+                self.kur()
+                self.izin_ver()
+                y = self.ham_yaz(self.t, ad)
+                self.listele()
+                adaylar = [a["yol"] for a in self.plan()["adaylar"]]
+                if os.name == "nt":
+                    self.assertNotIn(ad, adaylar)
+                    self.plana_ekle(ad)                       # plana elle konsa da tek tek atlanır
+                    r = self.sil()
+                    self.assertEqual(r.returncode, 0, self.cikti(r))
+                    self.assertIn(f".tmp/{ad}  — {gt.WIN32_ADRESLENEMEZ}", r.stdout)
+                    self.assertTrue(os.path.lexists(y))
+                else:                                         # POSIX: sıradan ad, kendisi silinir
+                    self.assertIn(ad, adaylar)
+                    r = self.sil()
+                    self.assertEqual(r.returncode, 0, self.cikti(r))
+                    self.assertFalse(os.path.lexists(y))
+                self.assertTrue((self.t / "sap_scratch" / "x.abap").exists())
+                self.assertFalse((self.t / "eski").exists())  # kontrol grubu: geçerli aday silindi
+
+    def test_icinde_adreslenemez_ad_olan_klasor(self):
+        self.kur()
+        self.izin_ver()
+        y = self.ham_yaz(self.t / "eski", "a.txt.")
+        z = self.ham_yaz(self.t / "eski", "...", klasor=True)
+        eskit_t = time.time() - ESKI * 86400
+        os.utime(self.t / "eski", (eskit_t, eskit_t))
+        self.listele()
+        r = self.sil()
+        self.assertEqual(r.returncode, 0, self.cikti(r))
+        if os.name == "nt":                                   # hiç dokunulmaz: yarım silme yok
+            self.assertTrue((self.t / "eski" / "a.txt").exists() and os.path.lexists(y) and os.path.lexists(z))
+            hatalar: list[str] = []
+            gt.kaldir(os.path.join(str(self.t / "eski"), "a.txt."), os.path.realpath(self.t), hatalar)
+            self.assertEqual(len(hatalar), 1, hatalar)        # kaldir'ın kendi koruması
+            self.assertTrue((self.t / "eski" / "a.txt").exists())
+        else:
+            self.assertFalse((self.t / "eski").exists())
+        self.assertFalse((self.t / "kok.log").exists())
+
+    def test_basta_bosluklu_ad_silmeyi_kilitlemez(self):
+        self.kur()
+        self.izin_ver()
+        self.yaz(self.t / " bas", "b")
+        eskit(self.t / " bas")
+        self.listele()
+        r = self.sil()
+        self.assertEqual(r.returncode, 0, self.cikti(r))
+        self.assertFalse((self.t / " bas").exists() or (self.t / "kok.log").exists())
+
+    def test_capa_sondaki_noktasi_atilmis_atif_noktali_girdiyi_de_korur(self):
+        self.assertEqual(gt.capali_mi("rapor.", [("rapor", "k")]), "k")
+        self.assertIsNone(gt.capali_mi("rapor2", [("rapor", "k")]))
+
+    # --- Z263: çalışma kipi — dört kol ---
+    def test_kip_dort_kol(self):
+        self.kur()
+        self.izin_ver()
+        self.listele()
+        axet = "C:/x/axet-code.exe"
+        for zincir, kanit in (
+                ([("cmd.exe", None), ("axet-code.exe", [axet, "run", "--quiet", "gün sonu"])], "`axet-code run` kipi"),
+                ("zincir yarım: deneme", "zincir yarım: deneme"),
+                ([], "üst süreç bilgisi boş"),
+                ([("axet-code.exe", None)], "komut satırı alınamadı"),
+                ([("axet-code", ["axet-code", "tanimsiz"])], "tanınmadı")):
+            r = self.sil(zincir=zincir)
+            self.assertEqual(r.returncode, 2, (zincir, self.cikti(r)))
+            self.assertIn(kanit, r.stderr)
+            self.assertIn("hiçbir şey silinmedi", r.stderr)
+            self.assertTrue((self.t / "eski" / "a.txt").exists() and (self.t / "kok.log").exists(), zincir)
+        self.listele()                                        # listeleme etkilenmez, ret planı bozmaz
+        for zincir, not_ in (([("axet-code.exe", [axet])], "KİP: etkileşimli aXet oturumu"),
+                             ([("cmd.exe", None), ("explorer.exe", None)], "KİP: üst süreçlerde aXet yok")):
+            r = self.sil(zincir=zincir)
+            self.assertEqual(r.returncode, 0, (zincir, self.cikti(r)))
+            self.assertIn(not_, r.stdout)
+            self.assertFalse((self.t / "eski").exists())
+            self.yaz(self.t / "eski" / "a.txt", "a")
+            eskit(self.t / "eski")
+            self.listele()
+
     # --- Ö2: sağ kalan mutantları öldüren testler ---
     def test_olc_bagin_icine_girmez(self):
         hedef = self.tmp / "dis-hedef"
@@ -411,6 +538,85 @@ class GeciciTemizlikTest(GeciciTest):
         self.yaz(sahte / "scripts" / "tests" / "t.py", 'x = ".tmp/test-fikstur"\n')    # tests hariç
         eksik = {a for a, _ in gt.siniflanmamis(gt.koru_taramasi(sahte))}
         self.assertEqual(eksik, {"yeni_durum.json", "baska-ad"})
+
+
+class KipTest(GeciciTest):
+    """Üst süreç zinciri okuması. KAPSAM — bakılmayan: gerçek aXet motoru (adı `axet-code` yapılan Python kopyası)."""
+
+    def test_alt_komut(self):
+        for argv, beklenen in (
+                ([], None), (["-d", "-y"], None), (["-c", "C:/run"], None), (["--cwd", "run"], None),
+                (["--cwd=run"], None), (["-dc", "run"], None), (["-cC:/x", "run"], "run"),
+                (["run", "x"], "run"), (["-c", "C:/a b", "run", "--quiet"], "run"), (["-d", "run"], "run"),
+                (["--agent", "x", "-D", "y", "run"], "run"), (["team"], "team")):
+            self.assertEqual(gt.alt_komut(argv), beklenen, argv)
+
+    def test_zincir_yuru_yarim_tam_ve_en_yakin_axet(self):
+        def yuru(tablo, kok=1):
+            return gt.zincir_yuru(9, lambda n: tablo.get(n), lambda n: [f"argv{n}"], lambda n, _a: n == kok)
+        self.assertEqual(yuru({9: (5, "sh"), 5: (1, "init")}), [("sh", None), ("init", None)])
+        for yarim in ({}, {9: (5, "sh")}, {9: (5, "sh"), 5: (9, "py")}):       # kopuk · kopuk · döngü
+            with self.assertRaises(gt.ZincirOkunamadi):
+                yuru(yarim)
+        # en yakın aXet'te durur; üstü okunamasa da karar verilebilir
+        self.assertEqual(yuru({9: (5, "sh"), 5: (4, "axet-code.exe"), 4: (3, "axet-code.exe")}),
+                         [("sh", None), ("axet-code.exe", ["argv4"])])
+
+    def test_posix_okuyuculari_sahte_veriyle(self):
+        """Linux/macOS okuyucuları gerçek sistemde ÖLÇÜLMEDİ (CI yalnız Windows); ayrıştırma sahte `/proc` ve `ps` ile."""
+        proc = self.tmp / "proc"
+        for no, ad, ust, argv in ((9, "python3", 5, ["python3"]), (5, "axet-code", 4, ["axet-code", "-c", "/a b", "run"]),
+                                  (7, "a) b", 6, ["x"]), (6, "bash", 1, ["bash"]), (1, "systemd", 0, ["init"])):
+            self.yaz(proc / str(no) / "stat", f"{no} ({ad}) S {ust} 1 1\n")
+            self.yaz(proc / str(no) / "cmdline", "\0".join(argv) + "\0")
+        self.assertEqual(gt._zincir_proc(9, str(proc)), [("axet-code", ["axet-code", "-c", "/a b", "run"])])
+        self.assertEqual([a for a, _ in gt._zincir_proc(7, str(proc))], ["bash", "systemd"])
+
+        def karar(args_satiri: str) -> str:
+            def ps(komut, **_k):
+                metin = args_satiri if "-p" in komut else "9 5 python3\n5 1 /My Apps/axet-code\n1 0 /sbin/launchd\n"
+                return subprocess.CompletedProcess(komut, 0, metin.encode(), b"")
+            with mock.patch.object(gt.subprocess, "run", ps):
+                zincir = gt._zincir_ps(9)
+            with mock.patch.object(gt, "ust_surecler", return_value=zincir):
+                return gt.calisma_kipi()[0]
+        self.assertEqual(karar("/My Apps/axet-code run merhaba"), "run")
+        self.assertEqual(karar("/My Apps/axet-code -d"), "etkilesimli")
+        self.assertEqual(karar("/My Apps/axet-code -c /a b run x"), "okunamadi")   # sınır yok → ret yönü
+
+    def test_calisma_kipi_beklenmeyen_hatada_okunamadi(self):
+        with mock.patch.object(gt, "ust_surecler", side_effect=OSError("x")):
+            self.assertEqual(gt.calisma_kipi()[0], "okunamadi")
+
+    def sahte_axet(self) -> Path:
+        """Adı `axet-code` olan gerçek süreç: Python yorumlayıcısının kopyası (Windows) / kopyası ya da bağı (POSIX)."""
+        d = self.tmp / "sahte"
+        d.mkdir()
+        kaynak = Path(getattr(sys, "_base_executable", "") or sys.executable).resolve()
+        if os.name == "nt":
+            shutil.copy2(kaynak, d / "axet-code.exe")
+            for f in kaynak.parent.glob("*.dll"):
+                shutil.copy2(f, d / f.name)
+            self.env["PYTHONHOME"] = sys.base_prefix
+            return d / "axet-code.exe"
+        (d / "axet-code").symlink_to(kaynak)
+        return d / "axet-code"
+
+    def test_gercek_surec_zinciri(self):
+        axet = self.sahte_axet()
+        ic = f"import sys; sys.path.insert(0, {str(SCRIPTS)!r}); import gecici_temizlik as gt; print(gt.calisma_kipi()[0])"
+        dis = f"import subprocess, sys; sys.exit(subprocess.run([{sys.executable!r}, '-c', {ic!r}]).returncode)"
+        betik = self.yaz(self.tmp / "dis.py", dis)
+        # `-c <değer>` hem Python'un hem aXet'in değer alan bayrağıdır: aynı komut satırı ikisinde de anlamlı.
+        calistir = f"exec(open({str(betik)!r}, encoding='utf-8').read())"
+        for ek, beklenen in ((["run", "gün sonu"], "run"), ([], "etkilesimli")):
+            r = subprocess.run([str(axet), "-c", calistir, *ek], env=self.env, cwd=str(self.tmp), capture_output=True,
+                               text=True, encoding="utf-8", errors="replace", stdin=subprocess.DEVNULL, timeout=120)
+            if r.returncode != 0 and "gecici_temizlik" not in r.stderr:
+                self.skipTest(f"ÖLÇÜLEMEDİ: Python kopyası başlamadı: {r.stderr[-200:]}")
+            if sys.platform == "darwin" and r.stdout.strip() == "okunamadi":
+                continue   # macOS `ps` argüman sınırı vermez → ret yönünde belirsizlik kabul
+            self.assertEqual(r.stdout.strip(), beklenen, (ek, self.cikti(r)))
 
 
 if __name__ == "__main__":
