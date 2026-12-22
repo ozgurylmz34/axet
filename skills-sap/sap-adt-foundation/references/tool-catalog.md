@@ -700,7 +700,7 @@ Hepsi: `install.py --sap-write` (kullanıcı çalıştırır) · tier DEV · `--
   `fields_invalid` 5 · `donor_fetch` 101-113 · `donor_status_missing` 120-130 · `merge_fetch` 202-213 · `dynpro_invalid` 300 · `zy_guard` 301 · `mode_invalid` 302; READ'de 2 → `screen_not_found`, diğer 1-99 → `read_failed`) ·
   `nav_remap=OFF` → `error: nav_remap_off` (çağrı yanlış; ekranı kullanmadan düzelt) · sinyal yok → `warnings` (ölçülemedi) · SOAP fault → `soap_fault` · EV_RC yok → `ev_rc_missing`.
 - **Uyarılar:** WRITE yanıtında `menu_kept` yok → üreteç eski sürüm, programın menüleri silinmiş olabilir (SE41) · `mode="DELETE"` silme hatasını
-  bildirmez → `mode="READ"` ile doğrula (`screen_not_found` beklenir) · ⛔ `cua_merge=" "`/`"-"` programın **diğer status/titlebar'larını ve menülerini siler**; `recreate="X"` ve `mode="DELETE"` ekranı siler —
+  bildirmez → `mode="READ"` ile doğrula (`screen_not_found` beklenir, ÖLÇÜLMEDİ; emin değilsen SE51) · ⛔ `cua_merge=" "`/`"-"` programın **diğer status/titlebar'larını ve menülerini siler**; `recreate="X"` ve `mode="DELETE"` ekranı siler —
   bu argümanlar yalnız açıkça verilirse gönderilir ve `warnings`'e yazılır · READ modu da yazma sınıfındadır (`--sap-write` + kapsam) ·
   `TABLES` (`IT_FIELDS`/`IT_BUTTONS`) istekte daima boş etiketle gider · runtime davranışı (buton tepkisi, `00256`/`00264`) yalnız ekran çalıştırılınca
   görünür → `mode="READ"` dökümünü önce/sonra kıyasla · canlı davranış **DOĞRULANMADI** (çevrimdışı test).

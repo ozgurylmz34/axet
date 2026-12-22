@@ -72,7 +72,7 @@ ve `adt_screen_generate` (bu 16 parametreyi gönderir) o üreteçle kullanılmaz
 `WRITE` bantları **aralıktır**: sonuç her zaman ekran rc'si ile toplanır (`300` ve üstü toplanmaz). `EV_RC=2`'nin iki anlamı vardır: `WRITE`'ta bir adımın
 rc'si 2'dir — hangisi olduğu `EV_MESSAGE`'daki `screen(…) rc=` / `status(…) rc=` / `generate rc=` değerlerinden okunur (`screen rc=2` = ekran
 zaten vardı; status yine de yazılmış olabilir). `READ`'de `RPY_DYNPRO_READ subrc=2` = **ekran yok**; `IV_RECREATE` önerilmez.
-`DELETE` silme hatasını bildirmez: `EV_RC=0` silindiğini kanıtlamaz → ardından `READ` koş, "ekran yok" bekle.
+`DELETE` silme hatasını bildirmez: `EV_RC=0` silindiğini kanıtlamaz → ardından `READ` koş, "ekran yok" bekle (olmayan ekranda 2 döndüğü ÖLÇÜLMEDİ; başka sonuçta silmeyi tekrarlama, SE51'de bak).
 
 **Her koşumda `EV_MESSAGE`'da bak:**
 | Sinyal | Doğru | Yanlışsa |
@@ -243,7 +243,7 @@ Yorum temizliği: kişi adları, müşteri program/paket adları, ölçüm tarih
 
 ## 9. DOĞRULANMADI
 - Kit kaynaklarının hiçbiri SAP'de derlenmedi / çalıştırılmadı (yapı DDL'leri, FM, dört program). Kaynak ekipteki canlı kullanım kitin kanıtı değildir.
-- Menü koruması, `302` dalı, `CUA_READ` ve `MENU` kipleri: kitte yalnız kod okuması ve statik test.
+- Menü koruması, `302` dalı, `CUA_READ` ve `MENU` kipleri, olmayan ekranda `READ`'in `EV_RC=2` döndürmesi: kitte yalnız kod okuması ve statik test.
 - Donör çözümlemesindeki iç `IF iv_src_status IS INITIAL` (kaynağın dağıtım kopyasında da derlenmemişti).
 - FM'in `ecc` sürümlerinde derlenmesi: ölçülen sürüm yok (kaynak S/4HANA 2025). Satır içi bildirimler ve tablo ifadeleri
   eski sürümde sözdizimi hatası verebilir → aktivasyon hatasında satırı oku, kullanıcıya bildir.

@@ -263,7 +263,7 @@ def adt_screen_generate(
     if kip == "DELETE":
         uyarilar.append("mode=DELETE — ekran silinir (RS_SCRP_DELETE; howto §9). Üreteç silme hatasını BİLDİRMEZ "
                         "(EV_RC=0 silindiğini kanıtlamaz) → aynı program/dynpro için mode='READ' ile doğrula: "
-                        "ev_rc_band=screen_not_found beklenir.")
+                        "ev_rc_band=screen_not_found beklenir (ÖLÇÜLMEDİ). Başka sonuçta silmeyi tekrarlama, SE51'de bak.")
     if any(str(b.get("FKEY", "")).strip() for b in butonlar):
         uyarilar.append("FKEY dolu verildi — howto §3 boş bırakmayı önerir (donör pfk çakışması denenmedi).")
     if kip == "WRITE" and not (src_prog and str(src_prog).strip()):
