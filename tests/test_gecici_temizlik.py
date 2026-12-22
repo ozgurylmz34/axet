@@ -378,6 +378,15 @@ class GeciciTemizlikTest(GeciciTest):
         self.listele()
         self.assertFalse(set(adlar) & {a["yol"] for a in self.plan()["adaylar"]})
 
+    def test_kabuk_ve_bitisik_yazimla_anilan_ad_korunur(self):
+        for ad, metin in (("benim rapor", ".tmp/benim\\ rapor/a"), ("rapor (1)", ".tmp/rapor\\ \\(1\\)/a"),
+                          ("benim rapor", '.tmp/"benim rapor"/a'), ("benim rapor", "_.tmp/benim rapor_"),
+                          ("benim rapor", ".tmp/benim rapor.Sonra"), ("benim rapor", ".tmp/benim raporda"),
+                          ("alt_c ad", ".tmp/alt\\_c%20ad")):
+            self.assertEqual(gt.capali_mi(ad, [], [(gt.atif_metinleri(metin), "k")]), "k", metin)
+        for ad, metin in (("rapor", ".tmp/rapor2"), ("benim rapor", ".tmp/benim ad")):       # kontrol grubu
+            self.assertIsNone(gt.capali_mi(ad, [], [(gt.atif_metinleri(metin), "k")]), metin)
+
     def test_capa_dosyasi_kodlamasi(self):
         for kodlama in ("utf-8", "utf-8-sig", "cp1254", "utf-16"):
             metin = gt.metin_coz("- .tmp/ışık şemsiye/a".encode(kodlama))

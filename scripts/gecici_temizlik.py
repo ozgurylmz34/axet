@@ -57,7 +57,8 @@ ADAY ÖLÇÜTÜ — `.tmp/` kökündeki her girdi: KORU değilse ve en-yeni-mtim
   `/`-`\\`, `%20` ve Markdown kaçışı farkı yok sayılır — şüphede KORU). `.tmp/` öneki olmadan anılan ad GÖRÜLMEZ. Var
   olan çapa dosyası okunamazsa `--sil` reddedilir. TERS BAĞ: proje ağacında (derinlik `TERS_DERINLIK`, bağ izlenmeden, `.git`/`node_modules`
   içine girilmeden) hedefi bir adayın İÇİNDE olan bağ varsa aday KORUNUR. Tarama `TERS_GIRDI_TAVANI`'na takılırsa
-  `--sil` TAMAMEN reddedilir; hedefi okunamayan bağ varsa da hiçbir girdi silinmez. BELGE BAĞI: git'te izlenen `*.md`'lerde adayın `.tmp/<ad>` yolu geçiyorsa aday
+  `--sil` TAMAMEN reddedilir; hedefi okunamayan bağ varsa da hiçbir girdi silinmez (WSL/Cygwin sembolik bağı da
+  böyledir: Windows Python hedefini okuyamaz). Okunamayan KLASÖR silmeyi durdurmaz, KAPSAM satırında sayılır. BELGE BAĞI: git'te izlenen `*.md`'lerde adayın `.tmp/<ad>` yolu geçiyorsa aday
   silinebilir ama "kırılacak referans: dosya:satır" listelenir. Alt ağacı okunamayan girdi aday değildir.
 
 ⛔⛔ BAĞ GÜVENLİĞİ (junction / symlink / reparse point; dangling dahil): hiçbir bağın İÇİNE girilmez; bağ olan girdi
@@ -325,16 +326,20 @@ def duz(s: str) -> str:
 
 
 def atif_metinleri(metin: str) -> tuple[str, ...]:
-    """Metnin aranacak biçimleri: düz · `%20` çözülmüş · Markdown kaçışı (`\\_`) atılmış · HTML varlığı çözülmüş."""
-    return tuple({duz(m) for m in (metin, unquote(metin), re.sub(r"\\([!-/:-@\[-`{-~])", r"\1", metin),
+    """Metnin aranacak biçimleri: düz · `%20` çözülmüş · Markdown/kabuk kaçışı (`\\_`, `\\ `) atılmış (ikisi birlikte de) ·
+    tırnaksız (`.tmp/"a b"/x`) · HTML varlığı çözülmüş."""
+    kacissiz = re.sub(r"\\([ -/:-@\[-`{-~])", r"\1", metin)
+    return tuple({duz(m) for m in (metin, unquote(metin), kacissiz, unquote(kacissiz), re.sub(r"[\"']", "", metin),
                                    unescape(metin))})
 
 
 def ad_desenleri(ad: str) -> list[re.Pattern[str]]:
     """Gerçek adın `.tmp/<ad>` atfı. Ad, devam eden daha uzun bir adın başıysa (`rapor2`, `rapor-eski`, `rapor.txt`)
-    sayılmaz. Sondaki noktalama atılmış biçimi de aranır (POSIX'te `x.` girdisi)."""
+    sayılmaz; boşluk/parantez/virgül taşıyan adda bu koşul yok (bitişik yazım `benim rapor.Sonra`: şüphede KORU).
+    Sondaki noktalama atılmış biçimi de aranır (POSIX'te `x.` girdisi)."""
     a = duz(ad)
-    return [re.compile(r"\.tmp/" + re.escape(x) + r"(?!\w|[-.]\w)") for x in {a, a.rstrip(".: ")} if x]
+    son = "" if _KESEN_RE.search(a.strip()) else r"(?!\w|[-.]\w)"
+    return [re.compile(r"\.tmp/" + re.escape(x) + son) for x in {a, a.rstrip(".: ")} if x]
 
 
 def adi_geciyor_mu(desenler: list[re.Pattern[str]], metinler: tuple[str, ...]) -> bool:
